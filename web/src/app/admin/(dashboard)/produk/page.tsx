@@ -12,6 +12,7 @@ import { useAdminAuth } from "@/components/admin/admin-auth-provider";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import { PillBadge } from "@/components/ui/pill-badge";
 import { ResilientImage } from "@/components/ui/resilient-image";
+import { StatusDot } from "@/components/ui/status-dot";
 import { TactileSwitch } from "@/components/ui/tactile-switch";
 import { useToast } from "@/components/ui/toast";
 import { DEMO_CATEGORIES } from "@/lib/data/demo-seed";
@@ -23,6 +24,7 @@ interface ProductFormState {
   name: string;
   categoryId: string;
   price: string;
+  stock: string;
   description: string;
   contentsText: string;
   imageUrl: string;
@@ -35,6 +37,7 @@ function emptyProductForm(defaultCategoryId: string): ProductFormState {
     name: "",
     categoryId: defaultCategoryId,
     price: "",
+    stock: "10",
     description: "",
     contentsText: "",
     imageUrl: "",
@@ -135,6 +138,7 @@ export default function AdminProductsPage() {
       name: product.name,
       categoryId: product.categoryId,
       price: String(product.price),
+      stock: typeof product.stock === "number" ? String(product.stock) : "10",
       description: product.description,
       contentsText: (product.contents || []).join(", "),
       imageUrl: product.imageUrl,
@@ -194,6 +198,7 @@ export default function AdminProductsPage() {
   async function handleSaveProduct(e: React.FormEvent) {
     e.preventDefault();
     const numericPrice = Number(form.price.replace(/[^\d]/g, ""));
+    const numericStock = Number(form.stock.replace(/[^\d]/g, ""));
     if (form.name.trim().length < 2) {
       setFormError("Nama produk wajib diisi minimal 2 karakter.");
       return;
@@ -204,6 +209,10 @@ export default function AdminProductsPage() {
     }
     if (!Number.isFinite(numericPrice) || numericPrice < 1000) {
       setFormError("Harga minimal Rp1.000.");
+      return;
+    }
+    if (!Number.isFinite(numericStock) || numericStock < 0) {
+      setFormError("Stok minimal 0.");
       return;
     }
     if (form.description.trim().length < 5) {
@@ -224,6 +233,7 @@ export default function AdminProductsPage() {
       name: form.name.trim(),
       categoryId: form.categoryId,
       price: Math.round(numericPrice),
+      stock: Math.round(numericStock),
       description: form.description.trim(),
       contents,
       imageUrl: form.imageUrl.trim(),
@@ -419,12 +429,13 @@ export default function AdminProductsPage() {
         </div>
       ) : (
         <div className="no-scrollbar mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] shadow-[var(--shadow-table)]">
-          <table className="w-full min-w-[760px] border-collapse text-left">
+          <table className="w-full min-w-[820px] border-collapse text-left">
             <thead>
               <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-12">
                 <th scope="col" className="px-3.5">Produk</th>
                 <th scope="col" className="px-3.5">Kategori</th>
                 <th scope="col" className="px-3.5">Harga</th>
+                <th scope="col" className="px-3.5">Stok</th>
                 <th scope="col" className="px-3.5">Status</th>
                 <th scope="col" className="px-3.5 text-right">Aksi</th>
               </tr>
@@ -462,6 +473,30 @@ export default function AdminProductsPage() {
                   <td className="px-3.5 text-ink-11">{product.categoryName}</td>
                   <td className="tabular-nums px-3.5 text-ink-12">
                     {formatRupiah(product.price)}
+                  </td>
+                  <td className="tabular-nums px-3.5">
+                    {typeof product.stock === "number" ? (
+                      <StatusDot
+                        tone={
+                          product.stock === 0
+                            ? "red"
+                            : product.stock <= 5
+                              ? "amber"
+                              : "green"
+                        }
+                        label={
+                          product.stock === 0
+                            ? "Habis (0)"
+                            : product.stock <= 5
+                              ? `${product.stock} (Menipis)`
+                              : `${product.stock} unit`
+                        }
+                      />
+                    ) : (
+                      <span className="text-[length:var(--text-meta)] text-ink-10">
+                        Belum diatur
+                      </span>
+                    )}
                   </td>
                   <td className="px-3.5">
                     <div className="flex items-center gap-2.5">
@@ -566,7 +601,7 @@ export default function AdminProductsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="prod-category"
@@ -604,6 +639,26 @@ export default function AdminProductsPage() {
                 value={form.price}
                 onChange={(e) => updateField("price", e.target.value)}
                 placeholder="165000"
+                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="prod-stock"
+                className="block text-[length:var(--text-body)] text-ink-12"
+              >
+                Stok tersedia
+              </label>
+              <input
+                id="prod-stock"
+                type="number"
+                min={0}
+                step={1}
+                required
+                value={form.stock}
+                onChange={(e) => updateField("stock", e.target.value)}
+                placeholder="10"
                 className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
               />
             </div>

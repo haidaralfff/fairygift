@@ -21,7 +21,7 @@ Sistem desain untuk **FairyGift – Custom Gift E-Commerce Platform** (PRD v1.2)
 | [tokens.css](./tokens.css) | Token CSS siap pakai (Light & Dark), *surface step-shift*, kurva *motion*, *Tailwind v4 mapping*, dan aturan *touch/phone* |
 | [01-foundations.md](./01-foundations.md) | Skala warna *Sand* + *Hue*, aturan kontras 4.5:1, tipografi (*Inter* & *tabular-nums*), aturan *copy* Indonesia, grid 4px, radius, dan elevasi |
 | [02-components.md](./02-components.md) | Resep komponen untuk FairyGift (Button, Field/Well, Choice Tile/Card, Quantity Stepper, Badge & Status Dot, Table, Modal, Side Panel, Bottom Sheet, Toast) |
-| [03-storefront-screens.md](./03-storefront-screens.md) | Blueprint halaman pelanggan (PRD 4.1–4.7): Homepage, Katalog & Detail, Custom Gift Builder 3 Tahap, Keranjang, Checkout, Konfirmasi + WhatsApp |
+| [03-storefront-screens.md](./03-storefront-screens.md) | Blueprint halaman pelanggan (PRD 4.1–4.7 & Auth): Homepage, Katalog, Custom Gift Builder 3 Tahap, Keranjang, Auth Gate, Login & Daftar, Checkout, Akun Saya, Cek Pesanan, dan Struk + WhatsApp |
 | [04-admin-screens.md](./04-admin-screens.md) | Blueprint dashboard admin (PRD 4.8–4.9 & 9): Login, Shell Rail, Overview, Order Management, Manual Payment Verification, Product & Customization CRUD |
 | [05-motion-mobile-qa.md](./05-motion-mobile-qa.md) | Spesifikasi *motion*, adaptasi *mobile/touch* (`< 768px`, `pointer: coarse`), dan checklist **Never Ship** sebelum rilis |
 | [logo brand/](./logo%20brand/) | Aset logo SVG resmi FairyGift (`#d54f75`, `#f57fa7`, `#fce0ea`, `#d39fc4`) |
@@ -36,4 +36,4 @@ Sistem desain untuk **FairyGift – Custom Gift E-Commerce Platform** (PRD v1.2)
 | Harga dinamis pada Custom Gift Builder (4.3 & 4.4) | Menggunakan `tabular-nums` + format `Intl.NumberFormat('id-ID')` tanpa `.00`, ditampilkan pada *summary card* kanan (desktop) dan *fixed bottom bar* (mobile) agar total selalu terlihat tanpa melompat. |
 | Status pesanan & pembayaran terpisah (PRD §9) | Dikelola sebagai dua kolom/kontrol terpisah: di tabel menggunakan **status dot 8px + label**, di kartu/detail menggunakan **pill badge** (`hue-3` + `hue-11` + `--shadow-badge`). |
 | Detail kustomisasi & kartu ucapan (PRD 4.3, 4.9B) | Ditampilkan di *Side Panel* (desktop `440px`) atau *Bottom Sheet* (mobile) menggunakan kartu baris terangkat (*raised card of rows*) dengan garis `0.5px`. |
-| Pertanyaan terbuka PRD (§12.2: *Guest checkout*) | UI Checkout didesain *guest-first* tanpa kewajiban login (kolom `440px` form + ringkasan pesanan) agar sesuai dengan *Acceptance Criteria* Homepage & Checkout tanpa hambatan. |
+| Keputusan Arsitektur: *Wajib Akun sebelum Checkout* | Eksplorasi katalog & isi keranjang tetap bebas tanpa login. Namun saat checkout, customer **diwajibkan masuk/daftar akun** agar transaksi terikat aman ke `customerUid`, status kado dapat dipantau di dashboard `/akun`, dan data checkout otomatis terisi (*auto-fill*) tanpa menghilangkan item keranjang. |

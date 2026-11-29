@@ -57,6 +57,21 @@ export function StorefrontFooter() {
                   Selesaikan pesanan
                 </Link>
               </li>
+              <li>
+                <Link href="/cek-pesanan" className="transition-colors hover:text-ink-12">
+                  Cek status pesanan (Wajib Akun)
+                </Link>
+              </li>
+              <li>
+                <Link href="/akun" className="transition-colors hover:text-ink-12">
+                  Akun &amp; riwayat pesanan
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="transition-colors hover:text-ink-12">
+                  Masuk / Buat akun
+                </Link>
+              </li>
             </ul>
           </div>
 

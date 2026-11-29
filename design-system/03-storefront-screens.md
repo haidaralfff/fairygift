@@ -1,6 +1,6 @@
-# 3. Storefront Screens — Customer Flow (PRD 4.1 – 4.7)
+# 3. Storefront Screens — Customer Flow (PRD 4.1 – 4.7 & Customer Auth System)
 
-Seluruh halaman pelanggan dapat diakses **tanpa login** (PRD §4.1 & §12.2 guest checkout). Shell storefront menggunakan *Top Bar* tunggal setinggi `52px` desktop (`56px + safe-area-inset-top` di phone) di atas permukaan `--panel`.
+Eksplorasi produk, kustomisasi kado, dan penampungan keranjang dapat diakses **tanpa login**. Namun, untuk menyelesaikan transaksi di halaman checkout, customer **diwajibkan masuk atau membuat akun terlebih dahulu** guna menghilangkan ambiguitas pelacakan pesanan, mencegah pesanan fiktif, mengamankan riwayat invoice pembayaran, dan memungkinkan pengisian otomatis (*auto-fill*) data pemesan. Shell storefront menggunakan *Top Bar* tunggal setinggi `52px` desktop (`56px + safe-area-inset-top` di phone) di atas permukaan `--panel`.
 
 ### Top Navigation Bar (Storefront)
 - **Kiri:** Wordmark/logo `FairyGift` (`16/24 ink-12`, ikon bunga/kado `20px`) + tautan datar `Katalog` dan `Custom Gift` (`13/20 ink-11`, aktif `ink-12` di atas wash `ink-2`/`ink-3` tanpa underline tebal).
@@ -85,45 +85,127 @@ Seluruh halaman pelanggan dapat diakses **tanpa login** (PRD §4.1 & §12.2 gues
 
 ## 3.4 Shopping Cart (`/keranjang`) (PRD §4.5)
 
-- **Kolom:** `800px` (atau `1200px` split daftar item kiri + ringkasan kanan jika desktop).
+- **Kolom:** `1200px` split (daftar item kiri `lg:col-span-8` + sticky summary kanan `lg:col-span-4`).
 - **Daftar Item:** Kartu terangkat (`--shadow-card`) berisi baris item terpisah garis `0.5px`.
   - **Item Paket Siap Pesan:** Foto + nama + harga satuan + *Quantity Stepper* + subtotal + tombol Ghost `"Hapus"`.
   - **Item Custom Gift:** Badge identifikasi `plum` (`"Custom Gift"`) + ringkasan *compact* 3 baris (`Kemasan: ...`, `Isi: ...`, `Kartu: "..."`) + *Quantity Stepper* + subtotal + link `"Ubah"` (kembali ke builder membawa data yang tersimpan) & `"Hapus"`.
-- **Stale Stock / Price Guard:** Jika ada produk atau komponen dalam keranjang yang baru saja dinonaktifkan/habis di database, beri penanda `red-3`/`red-11` inline pada baris tersebut (`"Komponen ini baru saja habis. Ubah atau hapus item untuk melanjutkan."`) dan nonaktifkan `"Lanjut ke checkout"` sampai item diperbaiki.
-- **Empty State:** Panel `ink-2` polos + ikon tas `18px` + `"Keranjang belanja kosong."` / `"Pilih paket hadiah atau buat hadiah custom terlebih dahulu."` + tombol Secondary `"Lihat katalog"`.
-- **Footer / Ringkasan:** Subtotal, total harga (`tabular-nums`), dan satu **Primary `"Lanjut ke checkout"`**.
+- **Stale Stock / Price Guard:** Jika ada produk atau komponen dalam keranjang yang dinonaktifkan/habis di database, beri penanda `red-3`/`red-11` inline pada baris tersebut (`"Komponen ini baru saja habis. Ubah atau hapus item untuk melanjutkan."`) dan nonaktifkan tombol checkout sampai item diperbaiki.
+- **Empty State:** Panel `ink-2` polos + ikon tas `18px` + `"Keranjang Anda masih kosong."` / `"Pilih paket hadiah atau rangkai kado custom terlebih dahulu sebelum mengisi data pengiriman."` + tombol Secondary `"Lihat katalog"`.
+- **Auth State Aware CTA (Wajib Akun):**
+  - **Jika Pengguna Belum Masuk (`!profile`):**
+    - Kotak penjelas taktil di atas tombol: `"Perlu akun untuk checkout — Masuk atau daftar terlebih dahulu agar kado & nota pembayaran tersimpan rapi di akun Anda."`
+    - Tombol Primary: **`"Masuk untuk checkout"`** mengarah ke `/login?next=/checkout`.
+    - Teks tautan sekunder di bawahnya: `"Belum punya akun? Daftar akun baru"` (`/daftar?next=/checkout`).
+  - **Jika Pengguna Sudah Masuk (`profile` aktif):**
+    - Tombol Primary: **`"Lanjut isi data kirim"`** mengarah langsung ke `/checkout`.
+- **Cart Resilience:** Seluruh item keranjang tetap utuh tersimpan di `localStorage` saat pengguna berpindah ke halaman login/daftar dan kembali lagi.
 
 ---
 
-## 3.5 Checkout (`/checkout`) (PRD §4.6)
+## 3.5 Customer Authentication & Registration (`/login`, `/daftar`)
 
-- **Kolom:** `440px` form terpusat (atau `800px` grid: form `440px` kiri + ringkasan pesanan `320px` kanan pada desktop).
-- **Struktur Form (jarak antar field `20px`, semua input *well* `ink-3`, `16px` di touch):**
-  1. **Nama pelanggan** (wajib, `autocomplete="name"`)
-  2. **Nama penerima** `(opsional)`. Keterangan: `"Isi jika berbeda dengan nama pemesan."`
-  3. **Nomor WhatsApp aktif** (wajib, `inputMode="tel"`, `autocomplete="tel"`, contoh placeholder `"081234567890"`)
-  4. **Metode penerimaan:** Segmented Toggle (`"Pengiriman"` / `"Ambil sendiri"`)
-  5. **Alamat pengiriman** (textarea *well*, muncul secara halus `200ms` hanya saat `"Pengiriman"` dipilih; wajib jika pengiriman)
-  6. **Tanggal pengiriman atau pengambilan** (wajib, `min` tanggal hari ini atau H+1 sesuai aturan operasional agar tanggal lampau tercegah)
-  7. **Catatan tambahan** `(opsional)` (textarea *well*)
-- **Ringkasan Pesanan:** Menampilkan daftar item, detail kustomisasi lengkap, dan total harga (`tabular-nums`).
-- **Idempotensi & Pemulihan Error (PRD §7.4):**
-  - Satu **Primary `"Konfirmasi pesanan"`** menggunakan *idempotency token* per sesi checkout agar klik ganda atau jaringan lambat **tidak pernah membuat pesanan duplikat**.
-  - Saat diklik berubah *in-place* menjadi spinner + `"Membuat pesanan…"`, field terkunci *read-only* sementara.
-  - Jika server gagal (`500` / timeout), **seluruh input form tetap terjaga** dan tampilkan banner/toast error jelas dengan tombol `"Coba lagi"`. Server selalu menghitung ulang seluruh harga sebelum menyimpan.
+Halaman autentikasi menggunakan kartu terpusat (`surface-raised`, `max-w-[464px]`–`480px`, `rounded-[var(--radius-container)]`, `p-7` sm:`p-8`) dengan logo brand FairyGift di bagian atas.
+
+### A. Halaman Masuk Terpadu (`/login`)
+- **Peran:** Mendeteksi role pengguna secara dinamis:
+  - Role `admin` otomatis dialihkan ke dashboard `/admin`.
+  - Role `customer` dialihkan ke tujuan `next` (misal `/checkout`) atau default ke dashboard `/akun`.
+- **Contextual Banner (saat `?next=/checkout`):**
+  - Banner lembut merah muda (`bg-[var(--fg-rose-soft)]`, border `0.5px var(--fg-rose-border)`):  
+    *"Satu langkah sebelum checkout — Silakan masuk ke akun Anda. Kado di keranjang belanja tetap aman tersimpan."*
+- **Kontrol Form:** Field email (`autocomplete="email"`) dan field kata sandi dengan ikon *eye* toggle intip/sembunyikan sandi.
+- **Navigasi Sekunder:** Tautan ke pendaftaran (`/daftar?next=...`) dan tautan kembali ke toko.
+
+### B. Halaman Pendaftaran Pelanggan Baru (`/daftar`)
+- **Struktur Form:**
+  1. **Nama lengkap:** `reg-name` (`autocomplete="name"`).
+  2. **Email aktif:** `reg-email` (`type="email"`).
+  3. **Nomor WhatsApp aktif:** `reg-whatsapp` (`inputMode="tel"`).
+  4. **Kata sandi:** `reg-password` (minimal 6 karakter).
+  5. **Konfirmasi kata sandi:** `reg-confirm` (validasi kecocokan instan).
+- **Auto-Login & Redirect Instan:** Setelah akun berhasil dibuat, sesi langsung terbentuk dan halaman seketika mengarahkan kembali ke `next` (misal `/checkout`).
 
 ---
 
-## 3.6 Order Confirmation & WhatsApp Integration (`/pesanan/[orderNumber]`) (PRD §4.7)
+## 3.6 Checkout dengan Auth Gate (`/checkout`) (PRD §4.6)
 
-Halaman konfirmasi memiliki URL tetap berbasis nomor pesanan (dengan token akses/verifikasi nomor WA singkat atau sesi lokal agar data pelanggan terlindungi per PRD §7.2) sehingga pelanggan tetap dapat mengakses tombol WhatsApp meskipun menutup tab sebelumnya.
+Halaman checkout menerapkan perlindungan ganda (Frontend Guard + Server-Side Enforcement 401).
 
-- **Kolom:** `440px` terpusat di atas `--panel`.
-- **Struktur Card (`--shadow-card`, `p-6`):**
-  1. **Status Banner:** Pill badge `green` (`"Pesanan berhasil dibuat"`).
-  2. **Nomor Pesanan:** Ditampilkan menonjol (`20/28 font-mono ink-12`, misal `FG-2026-0001`) + **Utility Pill `"Salin"`** (klik langsung menjadi centang selama `1500ms`, tanpa toast).
-  3. **Ringkasan Tersimpan:** *Raised card of rows* (`0.5px` pemisah) berisi nama pemesan, detail produk/kustomisasi, kartu ucapan, dan **Total Harga** (`tabular-nums`).
-  4. **Catatan Eksplisit (PRD §4.7 & §6.17):** Teks `13/20 ink-11`: `"Pesanan Anda sudah tersimpan. Klik tombol di bawah lalu tekan Kirim di WhatsApp untuk konfirmasi dan instruksi pembayaran."`
-  5. **Aksi Utama (Satu-satunya Primary):** Tombol **`"Hubungi admin via WhatsApp"`** dengan ikon chat `16px` mengarah ke `https://wa.me/<nomoradmin>?text=<encoded_message>`.
-  6. **Fallback & Aksi Sekunder:** Utility Pill `"Salin pesan WhatsApp"` (jika `wa.me` gagal terbuka di perangkat desktop tertentu) + tombol Secondary `"Kembali ke beranda"`.
+### A. Auth Gate Screen (Tampilan Saat Belum Login)
+Jika pengguna mengakses `/checkout` tanpa sesi login, sistem tidak menampilkan form anonim, melainkan merender **Auth Gate Card** terpusat (`max-w-[620px]`, `surface-raised`, `p-7` sm:`p-9`):
+1. **Ikon Gembok Berwarna:** Lingkaran `var(--fg-rose-soft)` dengan ikon gembok `24px` di atas judul.
+2. **Judul Display:** `"Masuk atau Buat Akun Dahulu"` + deskripsi alasan perlindungan data transaksi.
+3. **Poin Keuntungan Akun:**
+   - Status perangkaian kado & nota pembayaran tersimpan rapi di akun Anda.
+   - Data nama dan nomor WhatsApp otomatis terisi untuk checkout berikutnya.
+   - Kado di keranjang belanja tetap aman tersimpan.
+4. **Sepasang Aksi Utama:**
+   - Tombol Primary: **`"Masuk ke Akun"`** (`/login?next=/checkout`).
+   - Tombol Secondary: **`"Daftar Akun Baru"`** (`/daftar?next=/checkout`).
+5. **Aksi Bawah:** Tautan `"← Kembali ke keranjang"`.
+
+### B. Form Checkout Terautentikasi (Tampilan Saat Login Aktif)
+- **Status Profil:** Banner hijau/rose di bagian atas: *"Masuk sebagai **[Nama]** ([Email]). Pesanan ini otomatis tersimpan ke akun Anda."* + link *"Lihat Akun Saya"*.
+- **Auto-Fill Data:** Kolom nama pemesan, nomor WhatsApp, dan alamat default terisi otomatis dari profil customer.
+- **Struktur Form:**
+  1. **Nama lengkap pemesan:** (terisi otomatis, dapat diedit).
+  2. **Nama penerima kado:** (opsional, jika kado dikirimkan untuk orang lain).
+  3. **Nomor WhatsApp aktif:** (terisi otomatis).
+  4. **Metode penerimaan:** Segmented Toggle (`"Diantar ke alamat"` / `"Ambil di toko"`).
+  5. **Alamat pengiriman:** Textarea wajib saat metode `"Diantar ke alamat"` aktif.
+  6. **Tanggal pengiriman/pengambilan:** Kalender dengan batas minimal H+2 (sesuai `MAKE_TO_ORDER_LEAD_DAYS`).
+  7. **Catatan tambahan:** Textarea opsional maksimal 300 karakter.
+- **Ringkasan Pesanan (Sticky Sidebar):** Menampilkan rincian paket, subtotal, dan penjelasan transparan bahwa pembayaran dilakukan via transfer manual setelah konfirmasi WhatsApp.
+- **Proteksi Idempotensi:** Token unik per sesi mencegah duplikasi pesanan jika tombol diklik berulang kali.
+- **Server API:** `POST /api/checkout` memvalidasi otentikasi. Jika unauthenticated, mengembalikan `401 Unauthorized`.
+
+---
+
+## 3.7 Customer Dashboard (`/akun`)
+
+Halaman pusat kelola profil dan pelacakan seluruh pesanan milik customer terautentikasi (`920px` max-width).
+
+- **Header Sambutan:** Judul display `"Halo, [Nama Customer]"` + email akun + tombol Secondary `"Keluar"` (logout).
+- **Grid Dua Kolom (Desktop):**
+  - **Kolom Kiri (Riwayat Pesanan & Pembayaran):**
+    - Kartu daftar transaksi yang ditarik dari `GET /api/orders/mine`.
+    - Setiap kartu pesanan menampilkan:
+      - Nomor pesanan monospace (`FG-2026-0007`).
+      - Pill badge status pembayaran (`Belum Dibayar` kuning / `Lunas` hijau).
+      - Tanggal pemesanan dan jadwal pengiriman minimal.
+      - Ringkasan nama produk/hampers yang dipesan.
+      - Total nominal (`tabular-nums`) + status operasional (`Menunggu`, `Diproses`, `Selesai`).
+      - Tautan aksi: **`"Pantau status & nota →"`** mengarah ke struk digital.
+    - **Empty State:** Jika belum pernah memesan, menampilkan ikon belanja + tombol `"Mulai belanja kado"`.
+  - **Kolom Kanan (Profil & Data Checkout):**
+    - Form data cepat: Nama lengkap, Nomor WhatsApp, dan Alamat pengiriman utama.
+    - Tombol Primary: **`"Simpan profil"`** (`PATCH /api/auth/me`). Data tersimpan akan menjadi default saat checkout berikutnya.
+
+---
+
+## 3.8 Order Tracking & Privacy Gate (`/cek-pesanan`)
+
+Pintu gerbang perlindungan privasi data antar pelanggan (*Customer Data Privacy & Auth Gate*):
+
+- **Prinsip Keamanan & Privasi:** Untuk melindungi privasi penerima kado, pesan ucapan personal, nomor WhatsApp, serta alamat pengiriman, pelacakan status pesanan wajib diakses melalui akun terdaftar.
+- **Unauthenticated State:** Menampilkan kartu edukasi privasi (*Privacy Shield Gate*) dengan penjelasan transparan mengenai perlindungan data pelanggan, disertai tombol aksi **`"Masuk ke Akun Saya"`** (`/login?next=/akun`) dan **`"Daftar Akun Baru"`** (`/daftar?next=/akun`).
+- **Authenticated State:** Pengguna yang telah masuk langsung diarahkan ke dasbor terpusat di `/akun` di mana seluruh riwayat transaksi mereka dimuat secara aman dan real-time via `GET /api/orders/mine`.
+- **API Protection (`POST /api/orders/track`):**
+  - Mengembalikan `401 Unauthorized` jika permintaan tidak memiliki token otentikasi.
+  - Memverifikasi kepemilikan: Mengembalikan `403 Forbidden` jika pelanggan mencoba melacak pesanan milik customer lain (`order.customerUid !== user.uid`).
+
+---
+
+## 3.9 Order Confirmation, Live Timeline & WhatsApp (`/pesanan/[orderNumber]`) (PRD §4.7)
+
+Halaman struk digital resmi yang dapat diakses publik dengan token akses aman atau sesi akun customer.
+
+- **Struktur Kartu Struk (`--shadow-card`, `p-6`):**
+  1. **Linimasa Status Hidup (*Live Timeline*):** Visualisasi tahapan status pemesanan:
+     - *Pesanan Dibuat* ➔ *Menunggu Pembayaran* ➔ *Pembayaran Diverifikasi* ➔ *Kado Dirangkai* ➔ *Siap Dikirim / Diambil* ➔ *Pesanan Selesai*.
+  2. **Nomor Pesanan Monospace:** Format tebal `FG-YYYY-XXXX` + tombol utilitas `"Salin"`.
+  3. **Rincian Transaksi:** Rincian kemasan, komponen isi hadiah, kartu ucapan, total harga (`tabular-nums`), alamat tujuan, dan tanggal estimasi.
+  4. **Instruksi Pembayaran Manual:** Informasi nomor rekening bank toko dan langkah konfirmasi.
+  5. **Tombol Aksi Utama (Primary):** **`"Kirim Pesanan ke WhatsApp Admin"`** yang membuka tautan WhatsApp resmi dengan pesan yang sudah diformat otomatis lengkap dengan nomor pesanan dan tagihan.
+  6. **Riwayat Verifikasi Pembayaran Publik:** Log transparan jika admin telah memverifikasi pembayaran transfer customer.
 

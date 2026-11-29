@@ -5,6 +5,7 @@ import {
   isFirebaseAdminConfigured,
   verifyAdminRequest,
 } from "@/lib/firebase/admin";
+import { expireOverdueOrdersInFirestore } from "@/lib/order-lifecycle";
 import type { Order, OrderStatus } from "@/types/domain";
 
 export async function GET(request: Request) {
@@ -20,15 +21,17 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Sesi admin tidak valid. Silakan masuk kembali." }, { status: 401 });
   }
 
-  const snap = await getAdminDb()
+  const db = getAdminDb();
+  const snap = await db
     .collection(COLLECTIONS.orders)
     .orderBy("createdAt", "desc")
     .get();
 
-  const orders = snap.docs.map((doc) => ({
+  const rawOrders = snap.docs.map((doc) => ({
     ...(doc.data() as Omit<Order, "id">),
     id: doc.id,
   }));
+  const orders = await expireOverdueOrdersInFirestore(db, rawOrders);
 
   const statusDistribution: Record<OrderStatus, number> = {
     Pending: 0,

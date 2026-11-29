@@ -126,3 +126,28 @@ Kontrol `+` / `-` tetap memakai tinggi `var(--control-h-compact)` (`32px` deskto
   - Angka metrik dashboard: tanda pisah `-` berdenyut di `ink-10` sambil mempertahankan labelnya.
 - **Failed Load:** Layout empty state + pesan dua baris (`"Gagal memuat daftar pesanan."` / `"Periksa koneksi Anda lalu coba lagi."`) + satu tombol Secondary `"Coba lagi"`.
 
+---
+
+## 2.10 Auth Gate Card, Contextual Banners, & Order Timelines
+
+### A. Auth Gate Card (Proteksi Halaman Checkout)
+- **Kontainer:** Kartu terangkat (`surface-raised`, `max-w-[620px]`, `rounded-[var(--radius-feature)]` `12px`, border `0.5px var(--line)`, `shadow-[var(--shadow-card)]`, padding `28px` sm:`36px`).
+- **Ikon Kepala:** Lingkaran bulat `48×48px` terpusat warna `var(--fg-rose-soft)` dengan ring `0.5px var(--fg-rose-border)` + ikon gembok Material `24px` warna `var(--fg-rose-text)`.
+- **Tipografi:** Judul Display `24px` (desktop `28px`) `font-semibold tracking-[-0.02em] text-ink-12` + deskripsi `14/22 text-ink-11`.
+- **Card Poin Edukasi:** Permukaan `bg-ink-2`, radius `--radius-container` (`8px`), border `0.5px var(--line)`, padding `16px`. Berisi daftar bullet poin keuntungan akun tanpa visual berlebihan.
+- **Dua Aksi Sejajar:**
+  - Tombol Primary: `bg-[var(--fg-rose)]`, teks putih, panah kanan `17px`, tinggi `var(--control-h)` (`40px` / `44px` touch).
+  - Tombol Secondary: `bg-[var(--raised)]`, border `0.5px var(--line)`, teks `ink-12`.
+
+### B. Contextual Alert Banner (Notifikasi Alur Khusus)
+- **Penggunaan:** Ditampilkan di atas formulir login (`/login`) dan registrasi (`/daftar`) ketika customer dialihkan dari proses checkout (`?next=/checkout`).
+- **Spesifikasi:** `rounded-[var(--radius-control)]`, border `0.5px var(--fg-rose-border)`, background `var(--fg-rose-soft)`, padding `10px 14px`. Judul tebal `13px` warna `var(--fg-rose-text)` + teks penjelasan `12px text-ink-11` yang menegaskan barang keranjang tetap tersimpan.
+
+### C. Live Order Timeline (Linimasa Status Pesanan & Struk)
+- **Komponen:** Rangkaian langkah linier yang menampilkan proses pesanan secara transparan.
+- **Visualisasi Titik:**
+  - *Selesai / Terverifikasi:* Lingkaran `var(--fg-rose)` atau `var(--green-9)` dengan ikon centang putih `12px`.
+  - *Aktif / Sedang Berjalan:* Lingkaran berdenyut halus (*subtle pulse*) dengan ring ganda.
+  - *Menunggu / Mendatang:* Lingkaran abu-abu netral `ink-5` dengan nomor tahap `ink-9`.
+- **Teks Pendamping:** Judul tahap `14px font-medium text-ink-12` + deskripsi penjelasan status dan tanggal waktu verifikasi `12px text-ink-10 tabular-nums`.
+

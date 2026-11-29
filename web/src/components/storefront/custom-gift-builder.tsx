@@ -12,7 +12,11 @@ import { ModalSheet } from "@/components/ui/modal-sheet";
 import { PillBadge } from "@/components/ui/pill-badge";
 import { ResilientImage } from "@/components/ui/resilient-image";
 import { useToast } from "@/components/ui/toast";
-import { COMPONENT_CATEGORIES, CUSTOM_GIFT_CARD_MAX_CHARS } from "@/lib/constants";
+import {
+  COMPONENT_CATEGORIES,
+  CUSTOM_GIFT_CARD_MAX_CHARS,
+  DEFAULT_PACKAGING_MAX_COMPONENTS,
+} from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
 import type {
   CardDesign,
@@ -208,8 +212,13 @@ export function CustomGiftBuilder({
     return packPrice + compsPrice + cardPrice;
   }, [activePackaging, selectedComponents, activeCardDesign]);
 
+  const maxComponents =
+    activePackaging?.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS;
+  const isAtCapacity = selectedComponents.length >= maxComponents;
+
   const step1Valid = Boolean(activePackaging && selectedColor && selectedDesign);
-  const step2Valid = selectedComponents.length >= 1;
+  const step2Valid =
+    selectedComponents.length >= 1 && selectedComponents.length <= maxComponents;
   const step3Valid = Boolean(activeCardDesign);
   const canAddToCart = step1Valid && step2Valid && step3Valid;
 
@@ -217,14 +226,31 @@ export function CustomGiftBuilder({
     setPackagingId(pack.id);
     setSelectedColor(pack.colors[0] ?? null);
     setSelectedDesign(pack.designs[0] ?? null);
+
+    const nextCap = pack.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS;
+    if (selectedComponentIds.length > nextCap) {
+      setSelectedComponentIds((prev) => prev.slice(0, nextCap));
+      showToast(
+        `${pack.name} memuat maks. ${nextCap} isi hadiah. Pilihan isi disesuaikan otomatis.`,
+        "neutral"
+      );
+    }
   }
 
   function toggleComponent(componentId: string) {
-    setSelectedComponentIds((prev) =>
-      prev.includes(componentId)
-        ? prev.filter((id) => id !== componentId)
-        : [...prev, componentId]
-    );
+    setSelectedComponentIds((prev) => {
+      if (prev.includes(componentId)) {
+        return prev.filter((id) => id !== componentId);
+      }
+      if (prev.length >= maxComponents) {
+        showToast(
+          `Kapasitas ${activePackaging?.name || "kemasan"} maksimal ${maxComponents} item agar rangkaian tetap rapi.`,
+          "neutral"
+        );
+        return prev;
+      }
+      return [...prev, componentId];
+    });
   }
 
   function handleReset() {
@@ -522,12 +548,18 @@ export function CustomGiftBuilder({
                           </div>
 
                           <div className="mt-3">
-                            <p className="text-[length:var(--text-body)] text-ink-12">
+                            <p className="text-[length:var(--text-body)] font-medium text-ink-12">
                               {pack.name}
                             </p>
                             <p className="tabular-nums mt-0.5 text-[length:var(--text-meta)] text-ink-11">
-                              {formatRupiah(pack.price)}
+                              {formatRupiah(pack.price)} · Muat maks.{" "}
+                              {pack.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS} item
                             </p>
+                            {typeof pack.stock === "number" && pack.stock <= 5 ? (
+                              <p className="mt-0.5 text-[11px] font-medium text-[var(--amber-11)]">
+                                Sisa {pack.stock} kemasan
+                              </p>
+                            ) : null}
                           </div>
                         </button>
                       );
@@ -630,12 +662,42 @@ export function CustomGiftBuilder({
                       Tahap 2. Pilih isi hadiah
                     </h2>
                     <p className="mt-1 text-[length:var(--text-body)] text-ink-11">
-                      Pilih satu atau beberapa item hadiah yang tersedia.
+                      Pilih 1 hingga {maxComponents} isi hadiah sesuai kapasitas{" "}
+                      <span className="font-medium text-ink-12">
+                        {activePackaging?.name || "kemasan"}
+                      </span>
+                      .
                     </p>
                   </div>
-                  <PillBadge tone="plum" size="md">
-                    <span className="tabular-nums">{selectedComponents.length} dipilih</span>
+                  <PillBadge tone={isAtCapacity ? "amber" : "plum"} size="md">
+                    <span className="tabular-nums">
+                      {selectedComponents.length}/{maxComponents} terisi
+                    </span>
                   </PillBadge>
+                </div>
+
+                {/* Indikator Kapasitas Kemasan */}
+                <div className="rounded-[var(--radius-control)] bg-ink-2 px-3.5 py-2.5">
+                  <div className="flex items-center justify-between gap-2 text-[length:var(--text-meta)]">
+                    <span className="text-ink-11">
+                      {isAtCapacity
+                        ? `Kapasitas ${activePackaging?.name || "kemasan"} sudah penuh agar rangkaian tetap rapi.`
+                        : `Sisa ruang kemasan: ${maxComponents - selectedComponents.length} item lagi.`}
+                    </span>
+                    <span className="tabular-nums font-medium text-ink-12">
+                      {Math.round((selectedComponents.length / maxComponents) * 100)}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ink-4">
+                    <div
+                      className={`h-full rounded-full transition-all duration-200 ${
+                        isAtCapacity ? "bg-[var(--amber-9)]" : "bg-[var(--fg-rose)]"
+                      }`}
+                      style={{
+                        width: `${Math.min(100, (selectedComponents.length / maxComponents) * 100)}%`,
+                      }}
+                    />
+                  </div>
                 </div>
 
                 {/* Filter kategori (& pencarian bila item >= 15) */}
@@ -692,6 +754,7 @@ export function CustomGiftBuilder({
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {filteredComponents.map((comp) => {
                       const checked = selectedComponentIds.includes(comp.id);
+                      const disabledByCap = !checked && isAtCapacity;
                       return (
                         <button
                           key={comp.id}
@@ -702,7 +765,9 @@ export function CustomGiftBuilder({
                           className={`flex items-center justify-between gap-3 rounded-[var(--radius-feature)] p-3 text-left transition-colors ${
                             checked
                               ? "border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] shadow-[0_0_0_1px_var(--fg-rose-border)]"
-                              : "bg-[var(--raised)] shadow-[var(--shadow-card)] hover:bg-ink-2"
+                              : disabledByCap
+                                ? "bg-ink-2 opacity-60"
+                                : "bg-[var(--raised)] shadow-[var(--shadow-card)] hover:bg-ink-2"
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -717,6 +782,11 @@ export function CustomGiftBuilder({
                               </p>
                               <p className="tabular-nums text-[length:var(--text-meta)] text-ink-11">
                                 +{formatRupiah(comp.price)}
+                                {comp.stock <= 5 ? (
+                                  <span className="ml-1.5 text-[11px] font-medium text-[var(--amber-11)]">
+                                    · Sisa {comp.stock}
+                                  </span>
+                                ) : null}
                               </p>
                             </div>
                           </div>

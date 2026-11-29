@@ -25,11 +25,16 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
 
+  const hasNumericStock = typeof product.stock === "number";
+  const stockCount = hasNumericStock ? product.stock! : 50;
+  const isOrderable = product.isAvailable && (!hasNumericStock || stockCount > 0);
+  const maxOrderable = Math.max(1, Math.min(50, stockCount));
+
   function handleAddToCart() {
-    if (!product.isAvailable) return;
-    addReadyMade(product, quantity);
+    if (!isOrderable) return;
+    addReadyMade(product, Math.min(quantity, maxOrderable));
     setJustAdded(true);
-    showToast(`${product.name} (${quantity}x) ditambahkan ke keranjang.`, "green");
+    showToast(`${product.name} (${Math.min(quantity, maxOrderable)}x) ditambahkan ke keranjang.`, "green");
     window.setTimeout(() => setJustAdded(false), 1600);
   }
 
@@ -62,9 +67,23 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 {product.categoryName}
               </PillBadge>
               <StatusDot
-                tone={product.isAvailable ? "green" : "neutral"}
-                label={product.isAvailable ? "Tersedia untuk dipesan" : "Tidak tersedia"}
-                muted={!product.isAvailable}
+                tone={
+                  !isOrderable
+                    ? "neutral"
+                    : hasNumericStock && stockCount <= 5
+                      ? "amber"
+                      : "green"
+                }
+                label={
+                  !product.isAvailable
+                    ? "Tidak tersedia"
+                    : hasNumericStock && stockCount <= 0
+                      ? "Stok habis"
+                      : hasNumericStock && stockCount <= 5
+                        ? `Tersisa ${stockCount} paket`
+                        : "Tersedia untuk dipesan"
+                }
+                muted={!isOrderable}
               />
             </div>
 
@@ -106,14 +125,15 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="hairline-t space-y-4 pt-5">
             <div className="flex items-center gap-3">
               <QuantityStepper
-                value={quantity}
-                disabled={!product.isAvailable}
+                value={Math.min(quantity, maxOrderable)}
+                max={maxOrderable}
+                disabled={!isOrderable}
                 onChange={setQuantity}
               />
 
               <button
                 type="button"
-                disabled={!product.isAvailable}
+                disabled={!isOrderable}
                 onClick={handleAddToCart}
                 className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
               >
@@ -125,15 +145,15 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 ) : (
                   <>
                     <ShoppingBagOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-                    <span>Tambah ke keranjang</span>
+                    <span>{isOrderable ? "Tambah ke keranjang" : "Stok habis"}</span>
                   </>
                 )}
               </button>
             </div>
 
-            {!product.isAvailable ? (
+            {!isOrderable ? (
               <p className="text-[length:var(--text-meta)] text-ink-11">
-                Produk ini sedang habis atau tidak tersedia untuk dipesan sementara waktu.
+                Paket hadiah ini sedang habis atau tidak tersedia untuk dipesan sementara waktu. Anda tetap bisa merangkai kado custom serupa.
               </p>
             ) : null}
 

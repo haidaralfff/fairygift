@@ -13,12 +13,19 @@ export type PaymentStatus =
 
 export type DeliveryMethod = "delivery" | "pickup";
 
+export type DeliveryTimeSlot = "pagi" | "siang" | "sore";
+
+export type UserRole = "admin" | "customer";
+
 export interface UserProfile {
   uid: string;
   name: string;
   email: string;
-  role: "admin";
+  role: UserRole;
+  whatsapp?: string;
+  defaultAddress?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface Category {
@@ -37,6 +44,7 @@ export interface Product {
   description: string;
   contents?: string[];
   price: number;
+  stock?: number;
   imageUrl: string;
   isAvailable: boolean;
   isFeatured?: boolean;
@@ -56,6 +64,8 @@ export interface Packaging {
   colors: PackagingColor[];
   designs: string[];
   price: number;
+  stock?: number;
+  maxComponents?: number;
   imageUrl: string;
   isAvailable: boolean;
 }
@@ -146,7 +156,15 @@ export interface CustomerCheckoutInfo {
   deliveryMethod: DeliveryMethod;
   address: string;
   deliveryDate: string; // YYYY-MM-DD
+  deliveryTimeSlot?: DeliveryTimeSlot;
   notes: string;
+}
+
+export interface PaymentProof {
+  imageUrl: string;
+  senderName?: string;
+  note?: string;
+  uploadedAt: string;
 }
 
 export interface PaymentLog {
@@ -158,16 +176,25 @@ export interface PaymentLog {
   verifiedAt: string;
 }
 
+export type PublicPaymentLog = Omit<PaymentLog, "verifiedBy">;
+
 export interface Order {
   id: string;
   orderNumber: string; // FG-2026-0001
   accessToken: string;
   idempotencyKey: string;
+  customerUid?: string;
   customer: CustomerCheckoutInfo;
   items: OrderItem[];
   totalPrice: number;
+  shippingFee?: number;
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
+  paymentExpiresAt?: string;
+  paymentProof?: PaymentProof;
+  cancelReason?: string;
+  cancelledBy?: "customer" | "admin" | "system";
+  cancelledAt?: string;
   stockRestored?: boolean;
   verifiedAt?: string;
   verifiedBy?: string;

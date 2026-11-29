@@ -1,6 +1,11 @@
 import { z } from "zod";
-import { CUSTOM_GIFT_CARD_MAX_CHARS, MAKE_TO_ORDER_LEAD_DAYS } from "@/lib/constants";
-import { getMinDeliveryDate } from "@/lib/format";
+import {
+  CUSTOM_GIFT_CARD_MAX_CHARS,
+  DEFAULT_PACKAGING_MAX_COMPONENTS,
+  MAKE_TO_ORDER_LEAD_DAYS,
+  MAX_ORDER_ADVANCE_DAYS,
+} from "@/lib/constants";
+import { getMaxDeliveryDate, getMinDeliveryDate } from "@/lib/format";
 
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -21,6 +26,10 @@ export const checkoutCustomerSchema = z
     deliveryDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Pilih tanggal pengiriman atau pengambilan pesanan."),
+    deliveryTimeSlot: z
+      .enum(["pagi", "siang", "sore"])
+      .optional()
+      .default("siang"),
     notes: z
       .string()
       .trim()
@@ -43,6 +52,14 @@ export const checkoutCustomerSchema = z
         code: z.ZodIssueCode.custom,
         path: ["deliveryDate"],
         message: `Pilih tanggal minimal ${MAKE_TO_ORDER_LEAD_DAYS} hari dari hari ini agar tim kami punya waktu merangkai kado Anda.`,
+      });
+    }
+    const maxDate = getMaxDeliveryDate(MAX_ORDER_ADVANCE_DAYS);
+    if (data.deliveryDate > maxDate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["deliveryDate"],
+        message: `Jadwal maksimal ${MAX_ORDER_ADVANCE_DAYS} hari ke depan agar ketersediaan bahan & kualitas rangkaian tetap terjamin.`,
       });
     }
   });
@@ -93,6 +110,12 @@ export const productInputSchema = z.object({
   name: z.string().trim().min(2, "Nama produk wajib diisi minimal 2 huruf."),
   categoryId: z.string().min(1, "Pilih kategori produk terlebih dahulu."),
   price: z.number().int().min(1000, "Harga produk minimal Rp1.000."),
+  stock: z
+    .number()
+    .int()
+    .min(0, "Stok produk tidak boleh kurang dari 0.")
+    .optional()
+    .default(15),
   description: z.string().trim().min(5, "Tuliskan deskripsi produk minimal 5 karakter."),
   contents: z.array(z.string().trim().min(1)).optional().default([]),
   imageUrl: z.string().min(1, "Foto produk wajib diunggah atau diisi tautannya."),
@@ -104,6 +127,19 @@ export const packagingInputSchema = z.object({
   name: z.string().trim().min(2, "Nama kemasan wajib diisi minimal 2 huruf."),
   description: z.string().trim().optional().default(""),
   price: z.number().int().min(0, "Harga tidak boleh kurang dari Rp0."),
+  stock: z
+    .number()
+    .int()
+    .min(0, "Stok kemasan tidak boleh kurang dari 0.")
+    .optional()
+    .default(20),
+  maxComponents: z
+    .number()
+    .int()
+    .min(1, "Kapasitas kemasan minimal 1 isi hadiah.")
+    .max(30, "Kapasitas kemasan maksimal 30 isi hadiah.")
+    .optional()
+    .default(DEFAULT_PACKAGING_MAX_COMPONENTS),
   colors: z
     .array(
       z.object({
@@ -137,9 +173,80 @@ export const cardDesignInputSchema = z.object({
 
 export const orderStatusUpdateSchema = z.object({
   orderStatus: z.enum(["Pending", "Processing", "Ready", "Completed", "Cancelled"]),
+  cancelReason: z.string().trim().max(250).optional(),
+});
+
+export const shippingFeeUpdateSchema = z.object({
+  shippingFee: z
+    .number()
+    .int()
+    .min(0, "Ongkos kirim tidak boleh negatif.")
+    .max(5_000_000, "Nominal ongkos kirim terlalu besar."),
 });
 
 export const paymentVerificationSchema = z.object({
   paymentStatus: z.enum(["Pending", "Paid", "Rejected", "Refunded"]),
   note: z.string().trim().max(250).optional().default(""),
+});
+
+export const customerCancelOrderSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .max(250, "Alasan pembatalan maksimal 250 karakter.")
+    .optional()
+    .default(""),
+});
+
+export const paymentProofMetadataSchema = z.object({
+  senderName: z.string().trim().max(100).optional().default(""),
+  note: z.string().trim().max(250).optional().default(""),
+});
+
+export const orderTrackSchema = z.object({
+  orderNumber: z
+    .string()
+    .trim()
+    .min(4, "Masukkan nomor pesanan Anda (contoh: FG-2026-0001).")
+    .max(40, "Format nomor pesanan terlalu panjang."),
+  whatsapp: z
+    .string()
+    .trim()
+    .regex(
+      /^(?:\+?62|0)8\d{7,12}$/,
+      "Nomor WhatsApp belum sesuai. Gunakan nomor yang Anda masukkan saat checkout (diawali 08 atau 62)."
+    ),
+});
+
+export const customerRegisterSchema = z.object({
+  name: z.string().trim().min(2, "Masukkan nama lengkap minimal 2 huruf.").max(100),
+  email: z.string().trim().email("Format email belum sesuai."),
+  whatsapp: z
+    .string()
+    .trim()
+    .regex(
+      /^(?:\+?62|0)8\d{7,12}$/,
+      "Nomor WhatsApp belum sesuai. Gunakan nomor aktif yang diawali 08 atau 62."
+    ),
+  password: z
+    .string()
+    .min(6, "Kata sandi minimal 6 karakter.")
+    .max(128, "Kata sandi terlalu panjang."),
+});
+
+export const customerProfileUpdateSchema = z.object({
+  name: z.string().trim().min(2, "Masukkan nama lengkap minimal 2 huruf.").max(100),
+  whatsapp: z
+    .string()
+    .trim()
+    .regex(
+      /^(?:\+?62|0)8\d{7,12}$/,
+      "Nomor WhatsApp belum sesuai. Gunakan nomor aktif yang diawali 08 atau 62."
+    ),
+  defaultAddress: z
+    .string()
+    .trim()
+    .max(300, "Alamat maksimal 300 karakter.")
+    .optional()
+    .default(""),
 });

@@ -1,4 +1,5 @@
-import type { Order } from "@/types/domain";
+import { DELIVERY_TIME_SLOT_META } from "@/lib/constants";
+import type { DeliveryTimeSlot, Order } from "@/types/domain";
 
 const rupiahFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -43,6 +44,24 @@ export function getMinDeliveryDate(leadDays = 2): string {
   }).format(target);
 }
 
+export function getMaxDeliveryDate(maxDays = 60): string {
+  const target = new Date(Date.now() + maxDays * 24 * 60 * 60 * 1000);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(target);
+}
+
+export function formatTimeSlotLabel(slot?: DeliveryTimeSlot): string {
+  if (!slot || !(slot in DELIVERY_TIME_SLOT_META)) {
+    return "Siang (12.00 – 15.00 WIB)";
+  }
+  const meta = DELIVERY_TIME_SLOT_META[slot];
+  return `${meta.label} (${meta.window})`;
+}
+
 export function normalizeWhatsAppNumber(raw: string): string {
   const digits = raw.replace(/\D/g, "");
   if (digits.startsWith("0")) {
@@ -64,7 +83,10 @@ export function slugify(text: string): string {
 }
 
 export function buildWhatsAppOrderMessage(
-  order: Pick<Order, "orderNumber" | "customer" | "items" | "totalPrice">
+  order: Pick<
+    Order,
+    "orderNumber" | "customer" | "items" | "totalPrice" | "shippingFee" | "paymentExpiresAt"
+  >
 ): string {
   const itemLines = order.items.map((item, idx) => {
     if (item.type === "ready_made") {
@@ -80,34 +102,59 @@ export function buildWhatsAppOrderMessage(
     return `${idx + 1}. Kado Custom (${item.quantity}x) - ${formatRupiah(item.subtotal)}\n   Kemasan: ${c.packagingName} (${c.selectedColor.name}, ${c.selectedDesign})\n   Isi: ${componentNames}${greetingLine}`;
   });
 
-  const deliveryLabel =
-    order.customer.deliveryMethod === "delivery"
-      ? `Pengiriman ke ${order.customer.address}`
-      : "Ambil sendiri";
+  const isPickup = order.customer.deliveryMethod === "pickup";
+  const deliveryLabel = isPickup
+    ? "Ambil sendiri di studio FairyGift (Bebas Ongkir)"
+    : `Pengiriman ke ${order.customer.address}`;
+
+  const timeSlotLabel = formatTimeSlotLabel(order.customer.deliveryTimeSlot);
+
+  const hasConfirmedShipping =
+    !isPickup && typeof order.shippingFee === "number" && order.shippingFee > 0;
+  const priceLines = isPickup
+    ? [`Total Tagihan: ${formatRupiah(order.totalPrice)} (Bebas ongkir — Ambil di studio)`]
+    : hasConfirmedShipping
+      ? [
+          `Subtotal Produk: ${formatRupiah(order.totalPrice)}`,
+          `Ongkos Kirim: ${formatRupiah(order.shippingFee!)}`,
+          `Total Tagihan: ${formatRupiah(order.totalPrice + order.shippingFee!)}`,
+        ]
+      : [
+          `Subtotal Produk: ${formatRupiah(order.totalPrice)}`,
+          `Ongkos Kirim: Menunggu konfirmasi admin sesuai alamat`,
+        ];
 
   return [
-    `Halo FairyGift, saya ingin mengonfirmasi pesanan.`,
+    `Halo FairyGift, saya ingin konfirmasi pesanan saya.`,
     ``,
-    `Nomor Pesanan: ${order.orderNumber}`,
-    `Nama Pemesan: ${order.customer.buyerName}`,
-    `Nama Penerima: ${order.customer.recipientName}`,
+    `No. Pesanan: ${order.orderNumber}`,
+    `Pemesan: ${order.customer.buyerName}`,
+    `Penerima: ${order.customer.recipientName}`,
     `Metode: ${deliveryLabel}`,
-    `Tanggal Kirim/Ambil: ${formatDateId(order.customer.deliveryDate)}`,
+    `Jadwal: ${formatDateId(order.customer.deliveryDate)}, ${timeSlotLabel}`,
     ``,
-    `Detail Pesanan:`,
+    `Rincian Pesanan:`,
     ...itemLines,
     ``,
-    `Total Harga: ${formatRupiah(order.totalPrice)}`,
+    ...priceLines,
     order.customer.notes ? `Catatan: ${order.customer.notes}` : null,
+    order.paymentExpiresAt
+      ? `Batas Pembayaran: ${formatDateTimeId(order.paymentExpiresAt)} WIB`
+      : null,
     ``,
-    `Mohon informasi selanjutnya mengenai proses pembayaran. Terima kasih.`,
+    isPickup
+      ? `Mohon info rekening pembayaran agar pesanan bisa segera diproses. Terima kasih.`
+      : `Mohon info total ongkos kirim dan rekening pembayaran agar pesanan bisa segera diproses. Terima kasih.`,
   ]
     .filter((line): line is string => line !== null)
     .join("\n");
 }
 
 export function buildWhatsAppOrderUrl(
-  order: Pick<Order, "orderNumber" | "customer" | "items" | "totalPrice">,
+  order: Pick<
+    Order,
+    "orderNumber" | "customer" | "items" | "totalPrice" | "shippingFee" | "paymentExpiresAt"
+  >,
   adminWhatsApp = process.env.NEXT_PUBLIC_WHATSAPP_ADMIN_NUMBER || "6281234567890"
 ): string {
   const cleanPhone = normalizeWhatsAppNumber(adminWhatsApp);

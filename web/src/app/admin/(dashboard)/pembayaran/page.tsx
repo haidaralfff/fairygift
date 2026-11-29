@@ -96,7 +96,9 @@ export default function AdminPaymentsPage() {
       setTargetOrder(null);
       setNote("");
       showToast(
-        `Pembayaran ${targetOrder.orderNumber} diubah menjadi ${PAYMENT_STATUS_META[nextStatus].label}.`,
+        data.autoCancelledFromPayment
+          ? `Pembayaran ${targetOrder.orderNumber} (${PAYMENT_STATUS_META[nextStatus].label}) — pesanan otomatis Dibatalkan & stok dikembalikan.`
+          : `Pembayaran ${targetOrder.orderNumber} diubah menjadi ${PAYMENT_STATUS_META[nextStatus].label}.`,
         "green"
       );
       window.dispatchEvent(new Event("fairygift:admin-refresh-overview"));
@@ -209,10 +211,22 @@ export default function AdminPaymentsPage() {
                       {formatDateId(ord.customer.deliveryDate)}
                     </td>
                     <td className="tabular-nums px-3.5 text-ink-12">
-                      {formatRupiah(ord.totalPrice)}
+                      {formatRupiah(ord.totalPrice + (ord.shippingFee ?? 0))}
+                      {typeof ord.shippingFee === "number" && ord.shippingFee > 0 ? (
+                        <span className="block text-[11px] text-ink-10">
+                          incl. ongkir {formatRupiah(ord.shippingFee)}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="px-3.5">
-                      <StatusDot tone={payMeta.tone} label={payMeta.label} />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusDot tone={payMeta.tone} label={payMeta.label} />
+                        {ord.paymentProof &&
+                        ord.paymentStatus === "Pending" &&
+                        ord.orderStatus !== "Cancelled" ? (
+                          <PillBadge tone="blue">Bukti ada</PillBadge>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="px-3.5">
                       <StatusDot
@@ -290,7 +304,7 @@ export default function AdminPaymentsPage() {
                 : nextStatus === "Paid"
                   ? "Tandai Lunas"
                   : nextStatus === "Rejected"
-                    ? "Tolak Pembayaran"
+                    ? "Tolak & Batalkan"
                     : nextStatus === "Refunded"
                       ? "Simpan Pengembalian Dana"
                       : "Simpan Belum Dibayar"}
@@ -308,8 +322,15 @@ export default function AdminPaymentsPage() {
                 </PillBadge>
               </div>
               <p className="tabular-nums mt-1 text-[length:var(--text-title)] text-ink-12">
-                {formatRupiah(targetOrder.totalPrice)}
+                {formatRupiah(targetOrder.totalPrice + (targetOrder.shippingFee ?? 0))}
               </p>
+              {typeof targetOrder.shippingFee === "number" &&
+              targetOrder.shippingFee > 0 ? (
+                <p className="tabular-nums text-[length:var(--text-meta)] text-ink-10">
+                  Produk {formatRupiah(targetOrder.totalPrice)} + Ongkir{" "}
+                  {formatRupiah(targetOrder.shippingFee)}
+                </p>
+              ) : null}
               <p className="mt-1 text-[length:var(--text-meta)] text-ink-11">
                 {targetOrder.items.map((it) => `${it.name} (${it.quantity}x)`).join(", ")} ·{" "}
                 {formatDateId(targetOrder.customer.deliveryDate)}
@@ -323,7 +344,7 @@ export default function AdminPaymentsPage() {
                   href={`https://wa.me/${normalizeWhatsAppNumber(
                     targetOrder.customer.whatsapp
                   )}?text=${encodeURIComponent(
-                    `Halo ${targetOrder.customer.buyerName}, kami dari FairyGift mengonfirmasi pembayaran pesanan ${targetOrder.orderNumber} sebesar ${formatRupiah(targetOrder.totalPrice)}.`
+                    `Halo ${targetOrder.customer.buyerName}, kami dari FairyGift mengonfirmasi pembayaran pesanan ${targetOrder.orderNumber} sebesar ${formatRupiah(targetOrder.totalPrice + (targetOrder.shippingFee ?? 0))}.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -334,6 +355,46 @@ export default function AdminPaymentsPage() {
                 </a>
               </div>
             </div>
+
+            {targetOrder.paymentProof ? (
+              <div className="flex items-start gap-3 rounded-[var(--radius-control)] bg-ink-2 p-3">
+                <a
+                  href={targetOrder.paymentProof.imageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 overflow-hidden rounded-[8px] border-[0.5px] border-[var(--line)] bg-ink-3"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={targetOrder.paymentProof.imageUrl}
+                    alt="Bukti transfer pelanggan"
+                    className="size-16 object-cover"
+                  />
+                </a>
+                <div className="min-w-0 flex-1 text-[length:var(--text-meta)] text-ink-11">
+                  <p className="font-medium text-ink-12">
+                    {targetOrder.paymentProof.senderName
+                      ? `Pengirim: ${targetOrder.paymentProof.senderName}`
+                      : "Bukti transfer terlampir"}
+                  </p>
+                  <p className="tabular-nums">
+                    Diunggah {formatDateTimeId(targetOrder.paymentProof.uploadedAt)}
+                  </p>
+                  <a
+                    href={targetOrder.paymentProof.imageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--fg-rose-text)] hover:underline"
+                  >
+                    Lihat gambar penuh
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <p className="rounded-[var(--radius-control)] bg-ink-2 px-3 py-2 text-[length:var(--text-meta)] text-ink-10">
+                Pelanggan belum mengunggah foto bukti transfer di halaman nota (cek bukti transfer melalui WhatsApp).
+              </p>
+            )}
 
             {targetOrder.orderStatus === "Cancelled" ? (
               <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
@@ -360,6 +421,12 @@ export default function AdminPaymentsPage() {
                 <option value="Pending">Belum Dibayar (Menunggu transfer)</option>
               </select>
             </div>
+
+            {nextStatus === "Rejected" || nextStatus === "Refunded" ? (
+              <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
+                Pesanan akan otomatis Dibatalkan dan seluruh stok produk, kemasan, serta isi kado akan dikembalikan.
+              </p>
+            ) : null}
 
             <div>
               <label

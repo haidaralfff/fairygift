@@ -1,6 +1,6 @@
 # FairyGift — Platform E-Commerce Kado & Hampers Custom
 
-Platform e-commerce untuk **FairyGift** yang memudahkan pelanggan memilih paket hadiah siap kirim atau merangkai **Kado Custom** 3 langkah dengan estimasi harga langsung, memesan tanpa ribet, dan melakukan konfirmasi via **WhatsApp**, dilengkapi **Dashboard Admin** untuk mengelola operasional pesanan, verifikasi pembayaran, produk, dan komponen kustomisasi.
+Platform e-commerce untuk **FairyGift** yang memudahkan pelanggan memilih paket hadiah siap kirim atau merangkai **Kado Custom** 3 langkah dengan estimasi harga langsung, akun pelanggan sebelum checkout terintegrasi **WhatsApp**, serta dilengkapi **Dashboard Admin** untuk mengelola operasional pesanan, verifikasi pembayaran, produk, dan komponen kustomisasi.
 
 ---
 
@@ -12,8 +12,10 @@ Platform e-commerce untuk **FairyGift** yang memudahkan pelanggan memilih paket 
 - **Perangkai Kado Custom (`/custom-gift`)**: Alur interaktif 3 langkah (**Kemasan** dengan pilihan warna & varian desain → **Isi Hadiah** → **Kartu Ucapan** dengan pratinjau langsung) beserta kalkulasi harga real-time dan simpan draf otomatis.
 - **Keranjang & Pemesanan (`/keranjang`, `/checkout`)**:
   - Validasi ketersediaan stok & harga terbaru sebelum checkout serta aksi ubah/hapus item dengan modal konfirmasi.
-  - Form **Data pemesanan & pengiriman** yang informatif dengan panduan jelas per kolom, ringkasan error fokus otomatis, jadwal kirim/ambil minimal 2 hari, serta proteksi *idempotency* agar pesanan tidak dobel.
-- **Struk & Konfirmasi WhatsApp (`/pesanan/[orderNumber]`)**: Halaman ringkasan transaksi dengan nomor pesanan monospace, status pesanan & pembayaran terpisah, serta tombol kirim konfirmasi langsung ke WhatsApp admin.
+  - Alur checkout wajib masuk atau buat akun baru (`/login?next=/checkout`, `/daftar?next=/checkout`) untuk memastikan setiap pesanan terikat aman pada akun customer.
+  - Form **Data pemesanan & pengiriman** yang informatif dengan pengisian otomatis profil akun, ringkasan error fokus otomatis, jadwal kirim/ambil minimal 2 hari, serta proteksi *idempotency* agar pesanan tidak dobel.
+- **Akun Pelanggan (`/daftar`, `/login`, `/akun`)**: Registrasi & login pelanggan, simpan profil (nama, WhatsApp, alamat utama), dan riwayat pesanan otomatis.
+- **Struk & Pelacakan Status (`/pesanan/[orderNumber]`, `/cek-pesanan`)**: Halaman ringkasan transaksi dengan nomor pesanan monospace, linimasa status pembayaran & pemrosesan langsung (lengkap dengan riwayat verifikasi), tombol kirim ke WhatsApp admin, serta halaman **Cek Pesanan** (riwayat perangkat lokal maupun cari pakai Nomor Pesanan + WhatsApp).
 - **Tema Terang & Gelap**: Dukungan mode tampilan di storefront, halaman login, dan admin.
 
 ### Autentikasi & Dashboard Admin (`/login`, `/admin`)
@@ -76,6 +78,7 @@ web/
     ├── lib/
     │   ├── constants.ts          # Konstanta global (min. hari H-2, batas karakter kartu, kategori)
     │   ├── format.ts             # Formatter Rupiah (IDR), tanggal Indonesia, & link WhatsApp
+    │   ├── order-tracking.ts     # Helper riwayat pesanan terakhir di localStorage browser
     │   ├── storage.ts            # Helper upload gambar ke Cloudinary & validasi ukuran/format
     │   ├── validators.ts         # Skema validasi Zod untuk checkout, produk, dan kustomisasi
     │   ├── firebase/
@@ -84,11 +87,14 @@ web/
     │   └── data/
     │       ├── catalog-service.ts # Query katalog & produk (Firestore dengan fallback demo lokal)
     │       ├── demo-seed.ts      # Data seed katalog, kemasan, isi hadiah, & kartu ucapan bawaan
+    │       ├── dev-auth-store.ts # Penyimpanan akun pelanggan uji coba lokal saat Firebase belum aktif
     │       └── dev-order-store.ts # Penyimpanan pesanan sementara di memori saat mode uji coba lokal
     ├── components/
+    │   ├── auth/
+    │   │   └── auth-provider.tsx     # Context autentikasi global pelanggan & admin (Firebase / dev)
     │   ├── layout/
-    │   │   ├── storefront-header.tsx # Logo, navigasi utama, theme toggle, & tombol keranjang
-    │   │   └── storefront-footer.tsx # Ringkasan brand, tautan belanja, dan komitmen layanan
+    │   │   ├── storefront-header.tsx # Logo, navigasi utama, akun/masuk, theme toggle, & keranjang
+    │   │   └── storefront-footer.tsx # Ringkasan brand, tautan belanja/akun, dan komitmen layanan
     │   ├── storefront/
     │   │   ├── product-card.tsx      # Kartu produk katalog dengan badge kategori, status, & harga
     │   │   ├── catalog-client.tsx    # Filter kategori, status ketersediaan, & pencarian katalog
@@ -97,8 +103,8 @@ web/
     │   ├── cart/
     │   │   └── cart-provider.tsx     # React Context keranjang belanja (sync localStorage & total)
     │   ├── admin/
-    │   │   ├── admin-auth-provider.tsx # Context autentikasi admin & helper fetch ber-token
-    │   │   └── admin-shell.tsx       # Sidebar workspace, top bar, pencarian Ctrl/⌘+K, & proteksi /login
+    │   │   ├── admin-auth-provider.tsx # Context autentikasi & role admin serta helper fetch ber-token
+    │   │   └── admin-shell.tsx       # Sidebar workspace, top bar, pencarian Ctrl/⌘+K, & guard role admin
     │   └── ui/
     │       ├── brand-logo.tsx        # Komponen SVG logo FairyGift responsif
     │       ├── copy-pill.tsx         # Tombol salin cepat nomor pesanan dengan feedback status
@@ -113,12 +119,14 @@ web/
     │       ├── theme-toggle.tsx      # Pengalih mode Terang / Gelap persisten (fg-theme)
     │       └── toast.tsx             # Notifikasi toast global
     └── app/
-        ├── layout.tsx            # Root layout: load font tri-stack, tema awal, Toast & CartProvider
+        ├── layout.tsx            # Root layout: load font tri-stack, tema awal, Auth & CartProvider
         ├── globals.css           # Entry Tailwind v4, helper .font-display, & token rose storefront
         ├── tokens.css            # Design tokens (Radix Sand, radius, shadow, skala tipografi)
         ├── icon.svg              # App icon Next.js
         ├── login/
-        │   └── page.tsx          # Halaman masuk admin (/login) dengan toggle ikon password
+        │   └── page.tsx          # Halaman masuk pelanggan & admin (/login) dengan redirect berbasis role
+        ├── daftar/
+        │   └── page.tsx          # Halaman buat akun pelanggan baru (/daftar)
         ├── (storefront)/
         │   ├── layout.tsx        # Shell storefront (StorefrontHeader + main + StorefrontFooter)
         │   ├── page.tsx          # Beranda editorial (hero, keunggulan, kategori, unggulan, alur, FAQ)
@@ -126,8 +134,10 @@ web/
         │   ├── produk/[slug]/page.tsx    # Halaman detail paket hadiah berdasarkan slug
         │   ├── custom-gift/page.tsx      # Halaman perangkai Kado Custom 3 langkah
         │   ├── keranjang/page.tsx        # Halaman keranjang belanja & validasi stok/harga
-        │   ├── checkout/page.tsx         # Form data pemesanan, pengiriman, & ringkasan order
-        │   └── pesanan/[orderNumber]/page.tsx # Struk pesanan & tombol konfirmasi WhatsApp
+        │   ├── checkout/page.tsx         # Form data pemesanan (mode akun / tamu) & ringkasan order
+        │   ├── akun/page.tsx             # Profil pelanggan & daftar riwayat pesanan akun
+        │   ├── cek-pesanan/page.tsx      # Halaman lacak status pembayaran & pesanan
+        │   └── pesanan/[orderNumber]/page.tsx # Struk, linimasa status, & konfirmasi WhatsApp
         ├── admin/(dashboard)/
         │   ├── layout.tsx        # Pembungkus AdminAuthProvider & AdminShell untuk rute /admin/*
         │   ├── page.tsx          # Ringkasan dashboard admin (KPI, jadwal kirim, status pesanan)
@@ -136,11 +146,17 @@ web/
         │   ├── produk/page.tsx   # Manajemen CRUD produk siap pesan & upload gambar
         │   └── kustomisasi/page.tsx # Manajemen tab Kemasan, Isi Hadiah, & Kartu Ucapan
         └── api/
+            ├── auth/
+            │   ├── register/route.ts     # Daftar akun pelanggan baru (Firestore / dev store)
+            │   ├── dev-login/route.ts    # Masuk akun pelanggan lokal pada mode pratinjau
+            │   └── me/route.ts           # Ambil & perbarui profil pengguna aktif
             ├── health/route.ts           # Cek status layanan, Firebase, & Cloudinary
             ├── products/route.ts         # Publik: daftar produk & komponen kustomisasi
             ├── cart/validate/route.ts    # Publik: validasi ketersediaan & harga item keranjang
-            ├── checkout/route.ts         # Publik: buat pesanan baru dengan proteksi idempotency
-            ├── orders/[orderNumber]/route.ts # Publik: ambil detail struk berdasarkan token akses
+            ├── checkout/route.ts         # Publik: buat pesanan baru (opsional terhubung ke akun)
+            ├── orders/mine/route.ts      # Pelanggan: daftar pesanan milik akun yang sedang masuk
+            ├── orders/track/route.ts     # Publik: verifikasi nomor pesanan + WhatsApp
+            ├── orders/[orderNumber]/route.ts # Publik: ambil detail struk & log pembayaran via token
             ├── seed/route.ts             # Seed katalog awal ke Firestore (butuh x-seed-secret)
             └── admin/
                 ├── overview/route.ts     # Admin: agregasi metrik dashboard & jadwal kirim

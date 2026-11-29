@@ -4,12 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import { useAuth } from "@/components/auth/auth-provider";
 import { useCart } from "@/components/cart/cart-provider";
 import { SegmentedToggle } from "@/components/ui/segmented-toggle";
-import { MAKE_TO_ORDER_LEAD_DAYS } from "@/lib/constants";
-import { formatRupiah, getMinDeliveryDate } from "@/lib/format";
+import {
+  DAILY_ORDER_QUOTA,
+  DELIVERY_TIME_SLOT_META,
+  DELIVERY_TIME_SLOTS,
+  MAKE_TO_ORDER_LEAD_DAYS,
+  MAX_ORDER_ADVANCE_DAYS,
+  PAYMENT_EXPIRY_HOURS,
+} from "@/lib/constants";
+import { formatRupiah, getMaxDeliveryDate, getMinDeliveryDate } from "@/lib/format";
+import { saveRecentOrder } from "@/lib/order-tracking";
 import { checkoutCustomerSchema } from "@/lib/validators";
-import type { DeliveryMethod } from "@/types/domain";
+import type { DeliveryMethod, DeliveryTimeSlot } from "@/types/domain";
 
 type FieldName =
   | "buyerName"
@@ -19,11 +30,22 @@ type FieldName =
   | "deliveryDate"
   | "notes";
 
+interface DateAvailability {
+  date: string;
+  quota: number;
+  activeOrders: number;
+  remaining: number;
+  isFull: boolean;
+  outOfRange?: boolean;
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
+  const { profile, loading: authLoading, authFetch } = useAuth();
   const { items, hydrated, totalPrice, clearCart } = useCart();
 
   const minDate = getMinDeliveryDate(MAKE_TO_ORDER_LEAD_DAYS);
+  const maxDate = getMaxDeliveryDate(MAX_ORDER_ADVANCE_DAYS);
 
   const [buyerName, setBuyerName] = useState("");
   const [recipientName, setRecipientName] = useState("");
@@ -31,13 +53,60 @@ export default function CheckoutPage() {
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("delivery");
   const [address, setAddress] = useState("");
   const [deliveryDate, setDeliveryDate] = useState(minDate);
+  const [deliveryTimeSlot, setDeliveryTimeSlot] = useState<DeliveryTimeSlot>("siang");
   const [notes, setNotes] = useState("");
+
+  const [dateAvailability, setDateAvailability] = useState<DateAvailability | null>(null);
+  const [checkingDate, setCheckingDate] = useState(false);
 
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [submittedWithErrors, setSubmittedWithErrors] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const errorSummaryRef = useRef<HTMLDivElement | null>(null);
+
+  // Auto-fill customer fields once signed-in profile loads (without overwriting user edits)
+  useEffect(() => {
+    if (!profile) return;
+    if (profile.name) {
+      setBuyerName((prev) => prev || profile.name);
+    }
+    if (profile.whatsapp) {
+      setWhatsapp((prev) => prev || profile.whatsapp || "");
+    }
+    if (profile.defaultAddress) {
+      setAddress((prev) => prev || profile.defaultAddress || "");
+    }
+  }, [profile]);
+
+  // Check daily studio quota whenever deliveryDate changes
+  useEffect(() => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(deliveryDate)) {
+      setDateAvailability(null);
+      return;
+    }
+    let cancelled = false;
+    setCheckingDate(true);
+    fetch(`/api/checkout/availability?date=${encodeURIComponent(deliveryDate)}`, {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && typeof data.remaining === "number") {
+          setDateAvailability(data as DateAvailability);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setDateAvailability(null);
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingDate(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [deliveryDate]);
 
   // One stable idempotency token per checkout session
   const idempotencyKeyRef = useRef<string>("");
@@ -58,6 +127,7 @@ export default function CheckoutPage() {
       deliveryMethod,
       address,
       deliveryDate,
+      deliveryTimeSlot,
       notes,
     });
 
@@ -75,6 +145,18 @@ export default function CheckoutPage() {
     e.preventDefault();
     setServerError(null);
 
+    if (dateAvailability?.isFull && !dateAvailability.outOfRange) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        deliveryDate: `Kuota perangkaian di tanggal ini sudah penuh (${dateAvailability.quota}/${dateAvailability.quota}). Pilih tanggal berikutnya.`,
+      }));
+      setSubmittedWithErrors(true);
+      requestAnimationFrame(() => {
+        errorSummaryRef.current?.focus();
+      });
+      return;
+    }
+
     const parsed = checkoutCustomerSchema.safeParse({
       buyerName,
       recipientName,
@@ -82,6 +164,7 @@ export default function CheckoutPage() {
       deliveryMethod,
       address,
       deliveryDate,
+      deliveryTimeSlot,
       notes,
     });
 
@@ -132,7 +215,7 @@ export default function CheckoutPage() {
         };
       });
 
-      const res = await fetch("/api/checkout", {
+      const res = await authFetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -148,6 +231,17 @@ export default function CheckoutPage() {
         setSubmitting(false);
         return;
       }
+
+      saveRecentOrder({
+        orderNumber: data.orderNumber,
+        accessToken: data.accessToken,
+        buyerName: data.order?.customer?.buyerName ?? parsed.data.buyerName,
+        totalPrice: data.order?.totalPrice ?? totalPrice,
+        orderStatus: data.order?.orderStatus ?? "Pending",
+        paymentStatus: data.order?.paymentStatus ?? "Pending",
+        createdAt: data.order?.createdAt ?? new Date().toISOString(),
+        updatedAt: data.order?.updatedAt ?? new Date().toISOString(),
+      });
 
       clearCart();
       router.push(
@@ -172,10 +266,11 @@ export default function CheckoutPage() {
     ] as Array<[FieldName, string, string | undefined]>
   ).filter((entry): entry is [FieldName, string, string] => Boolean(entry[2]));
 
-  if (!hydrated) {
+  if (!hydrated || authLoading) {
     return (
       <div className="mx-auto max-w-[800px] px-4 py-8 md:px-6">
         <div className="h-7 w-40 animate-pulse rounded-[var(--radius-control)] bg-ink-4" />
+        <div className="mt-6 h-64 animate-pulse rounded-[var(--radius-container)] bg-ink-2" />
       </div>
     );
   }
@@ -201,6 +296,60 @@ export default function CheckoutPage() {
     );
   }
 
+  if (!profile) {
+    return (
+      <div className="mx-auto max-w-[620px] px-4 py-12 md:px-6">
+        <div className="surface-raised rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-7 shadow-[var(--shadow-card)] sm:p-9">
+          <div className="text-center">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)] shadow-[0_0_0_1px_var(--fg-rose-border)]">
+              <LockOutlinedIcon style={{ fontSize: 24 }} aria-hidden="true" />
+            </span>
+            <h1 className="font-display mt-4 text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]">
+              Masuk atau Buat Akun Dahulu
+            </h1>
+            <p className="mt-2 text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
+              Untuk kenyamanan pelacakan status pesanan dan verifikasi invoice pembayaran, Anda diwajibkan masuk ke akun sebelum melanjutkan checkout.
+            </p>
+          </div>
+
+          <div className="mt-6 rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] bg-ink-2 p-4 text-[length:var(--text-meta)] text-ink-11">
+            <p className="font-medium text-ink-12">Mengapa customer diwajibkan memiliki akun?</p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-ink-11">
+              <li>Status perangkaian kado &amp; nota pembayaran tersimpan rapi di akun Anda</li>
+              <li>Data nama dan nomor WhatsApp otomatis terisi untuk checkout berikutnya</li>
+              <li>{items.length} kado di keranjang Anda tetap aman tersimpan</li>
+            </ul>
+          </div>
+
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/login?next=/checkout"
+              className="touch-target inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+            >
+              <span>Masuk ke Akun</span>
+              <ArrowForwardRoundedIcon style={{ fontSize: 17 }} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/daftar?next=/checkout"
+              className="touch-target inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.98]"
+            >
+              <span>Daftar Akun Baru</span>
+            </Link>
+          </div>
+
+          <div className="mt-6 text-center">
+            <Link
+              href="/keranjang"
+              className="text-[length:var(--text-meta)] text-ink-11 underline underline-offset-4 hover:text-ink-12"
+            >
+              ← Kembali ke keranjang
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[920px] px-4 py-8 md:px-6">
       <h1 className="font-display text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[30px]">
@@ -209,6 +358,15 @@ export default function CheckoutPage() {
       <p className="mt-1.5 text-[length:var(--text-body)] font-normal text-ink-11">
         Lengkapi data di bawah ini agar tim kami dapat menyiapkan kado dan mengirimkan rincian pembayaran melalui WhatsApp.
       </p>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-container)] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] px-4 py-3 text-[length:var(--text-meta)] text-[var(--fg-rose-text)]">
+        <p>
+          Masuk sebagai <strong className="font-semibold">{profile.name}</strong> ({profile.email}). Pesanan ini otomatis tersimpan ke akun Anda.
+        </p>
+        <Link href="/akun" className="font-medium underline underline-offset-2">
+          Lihat Akun Saya
+        </Link>
+      </div>
 
       <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12">
         <form
@@ -413,20 +571,21 @@ export default function CheckoutPage() {
             ) : null}
           </AnimatePresence>
 
-          {/* 6. Tanggal kirim/ambil */}
+          {/* 6. Tanggal & slot waktu kirim/ambil */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="field-deliveryDate" className="text-[length:var(--text-body)] font-medium text-ink-12">
               {deliveryMethod === "delivery"
                 ? "Tanggal pengiriman yang diinginkan"
-                : "Tanggal pengambilan di toko"}
+                : "Tanggal pengambilan di studio"}
             </label>
             <input
               id="field-deliveryDate"
               type="date"
               min={minDate}
+              max={maxDate}
               required
               aria-required="true"
-              aria-invalid={Boolean(fieldErrors.deliveryDate)}
+              aria-invalid={Boolean(fieldErrors.deliveryDate || dateAvailability?.isFull)}
               aria-describedby={
                 fieldErrors.deliveryDate
                   ? "hint-deliveryDate err-deliveryDate"
@@ -437,19 +596,70 @@ export default function CheckoutPage() {
               onChange={(e) => setDeliveryDate(e.target.value)}
               onBlur={() => validateSingleField("deliveryDate")}
               className={`tabular-nums h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none ${
-                fieldErrors.deliveryDate ? "shadow-[0_0_0_1px_var(--red-11)]" : ""
+                fieldErrors.deliveryDate || dateAvailability?.isFull
+                  ? "shadow-[0_0_0_1px_var(--red-11)]"
+                  : ""
               }`}
             />
-            <p id="hint-deliveryDate" className="text-[length:var(--text-meta)] text-ink-11">
-              {deliveryMethod === "delivery"
-                ? `Pilih tanggal minimal ${MAKE_TO_ORDER_LEAD_DAYS} hari dari hari ini agar tim kami sempat merangkai dan menjadwalkan pengantaran.`
-                : `Pilih tanggal minimal ${MAKE_TO_ORDER_LEAD_DAYS} hari dari hari ini agar pesanan sudah siap saat Anda ambil di toko.`}
-            </p>
+            <div id="hint-deliveryDate" className="space-y-1 text-[length:var(--text-meta)]">
+              <p className="text-ink-11">
+                {deliveryMethod === "delivery"
+                  ? `Tersedia mulai H+${MAKE_TO_ORDER_LEAD_DAYS} hingga ${MAX_ORDER_ADVANCE_DAYS} hari ke depan agar kado dirangkai segar.`
+                  : `Tersedia mulai H+${MAKE_TO_ORDER_LEAD_DAYS} hingga ${MAX_ORDER_ADVANCE_DAYS} hari ke depan agar pesanan siap diambil tepat waktu.`}
+              </p>
+              {checkingDate ? (
+                <p className="text-ink-10">Mengecek kuota perangkaian studio…</p>
+              ) : dateAvailability && !dateAvailability.outOfRange ? (
+                dateAvailability.isFull ? (
+                  <p role="alert" className="font-medium text-[var(--red-11)]">
+                    Kuota perangkaian pada tanggal ini sudah penuh ({dateAvailability.quota}/{DAILY_ORDER_QUOTA} pesanan). Silakan pilih tanggal lain.
+                  </p>
+                ) : (
+                  <p
+                    className={`tabular-nums font-medium ${
+                      dateAvailability.remaining <= 3
+                        ? "text-[var(--amber-11)]"
+                        : "text-[var(--green-11)]"
+                    }`}
+                  >
+                    Tersedia {dateAvailability.remaining} dari {dateAvailability.quota} slot perangkaian di tanggal ini.
+                  </p>
+                )
+              ) : null}
+            </div>
             {fieldErrors.deliveryDate ? (
               <p id="err-deliveryDate" role="alert" className="text-[length:var(--text-meta)] text-[var(--red-11)]">
                 {fieldErrors.deliveryDate}
               </p>
             ) : null}
+          </div>
+
+          {/* 6b. Slot Waktu Pengiriman / Pengambilan */}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[length:var(--text-body)] font-medium text-ink-12">
+              {deliveryMethod === "delivery"
+                ? "Pilih sesi jam pengiriman"
+                : "Pilih sesi jam pengambilan"}
+            </span>
+            <div className="pt-0.5">
+              <SegmentedToggle
+                ariaLabel="Sesi jam pengiriman atau pengambilan"
+                value={deliveryTimeSlot}
+                onChange={setDeliveryTimeSlot}
+                options={DELIVERY_TIME_SLOTS.map((slot) => ({
+                  value: slot,
+                  label: DELIVERY_TIME_SLOT_META[slot].shortLabel,
+                }))}
+              />
+            </div>
+            <p className="text-[length:var(--text-meta)] text-ink-11">
+              Terpilih:{" "}
+              <span className="font-medium text-ink-12">
+                {DELIVERY_TIME_SLOT_META[deliveryTimeSlot].label} (
+                {DELIVERY_TIME_SLOT_META[deliveryTimeSlot].window})
+              </span>
+              . Memudahkan koordinasi kejutan atau penerimaan paket.
+            </p>
           </div>
 
           {/* 7. Catatan tambahan (opsional) */}
@@ -470,24 +680,24 @@ export default function CheckoutPage() {
               readOnly={submitting}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Contoh: Kirim siang pukul 13.00-15.00, atau titipkan ke resepsionis/satpam"
+              placeholder="Contoh: Titipkan ke resepsionis lobi, atau jangan sebut nama pengirim (kejutan)"
               className="min-h-18 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none [overflow-wrap:break-word]"
             />
             <p id="hint-notes" className="text-[length:var(--text-meta)] text-ink-11">
-              Tulis preferensi jam pengiriman, instruksi serah terima, atau permintaan khusus lainnya.
+              Tulis instruksi serah terima, permintaan kejutan, atau detail khusus lainnya.
             </p>
           </div>
 
           <div className="space-y-2 pt-1">
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || Boolean(dateAvailability?.isFull && !dateAvailability.outOfRange)}
               className="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98] disabled:opacity-60"
             >
-              {submitting ? "Menyimpan pesanan…" : "Buat pesanan & lanjut ke WhatsApp"}
+              {submitting ? "Menyimpan pesanan…" : "Buat pesanan & buka nota pembayaran"}
             </button>
             <p className="text-center text-[length:var(--text-meta)] text-ink-11">
-              Belum langsung membayar. Setelah pesanan tercatat, Anda akan diarahkan ke nota untuk konfirmasi via WhatsApp.
+              Anda belum langsung membayar. Stok diamankan otomatis selama {PAYMENT_EXPIRY_HOURS} jam agar Anda bisa konfirmasi ongkir &amp; transfer dengan tenang.
             </p>
           </div>
         </form>
@@ -495,7 +705,7 @@ export default function CheckoutPage() {
         {/* Order Summary Column */}
         <aside className="md:col-span-5">
           <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)]">
-            <h2 className="text-[length:var(--text-title)] text-ink-12">
+            <h2 className="text-[length:var(--text-title)] font-semibold text-ink-12">
               Ringkasan pesanan
             </h2>
 
@@ -520,18 +730,48 @@ export default function CheckoutPage() {
               ))}
             </ul>
 
+            <dl className="hairline-t mt-3 space-y-2 pt-3 text-[length:var(--text-body)]">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-ink-11">Subtotal produk</dt>
+                <dd className="tabular-nums font-medium text-ink-12">
+                  {formatRupiah(totalPrice)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-ink-11">Ongkos kirim</dt>
+                <dd className="text-right text-[length:var(--text-meta)] font-medium text-ink-12">
+                  {deliveryMethod === "pickup" ? (
+                    <span className="text-[var(--green-11)]">Gratis (Rp0) · Ambil di studio</span>
+                  ) : (
+                    <span>Dihitung via WhatsApp</span>
+                  )}
+                </dd>
+              </div>
+            </dl>
+
             <div className="hairline-t mt-3 flex items-baseline justify-between pt-3">
-              <span className="text-[length:var(--text-body)] text-ink-11">
-                Total pembayaran
+              <span className="text-[length:var(--text-body)] font-medium text-ink-11">
+                {deliveryMethod === "pickup" ? "Total tagihan" : "Estimasi subtotal"}
               </span>
               <span className="tabular-nums text-[length:var(--text-figure)] font-semibold leading-[var(--leading-figure)] text-[var(--fg-rose-text)]">
                 {formatRupiah(totalPrice)}
               </span>
             </div>
 
-            <p className="mt-3 rounded-[var(--radius-control)] bg-[var(--fg-rose-soft)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--fg-rose-text)]">
-              Setelah membuat pesanan, Anda langsung menerima nomor pesanan beserta tombol kirim ke WhatsApp FairyGift.
-            </p>
+            {deliveryMethod === "delivery" ? (
+              <p className="mt-1 text-[length:var(--text-micro)] text-ink-10">
+                * Belum termasuk ongkos kirim kurir. Tarif ongkir diinfokan admin di WhatsApp sebelum Anda transfer.
+              </p>
+            ) : null}
+
+            <div className="mt-4 space-y-1.5 rounded-[var(--radius-control)] bg-[var(--fg-rose-soft)] px-3.5 py-3 text-[length:var(--text-meta)] text-[var(--fg-rose-text)]">
+              <p className="font-semibold">Alur praktis setelah buat pesanan:</p>
+              <ol className="list-decimal space-y-1 pl-4 leading-relaxed">
+                <li>Stok kado langsung diamankan selama {PAYMENT_EXPIRY_HOURS} jam.</li>
+                <li>Konfirmasi pesanan ke WhatsApp admin untuk info rekening &amp; ongkir.</li>
+                <li>Unggah bukti transfer langsung di halaman nota dan pantau progresnya di menu <strong>Pesanan Saya</strong>.</li>
+              </ol>
+            </div>
           </div>
         </aside>
       </div>

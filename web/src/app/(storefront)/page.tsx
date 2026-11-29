@@ -83,9 +83,9 @@ const FAQ_ITEMS = [
       "Tentu. Melalui layanan Rangkai Kado Custom, Anda bebas menentukan jenis kemasan, warna pita/kotak, kombinasi isi hadiah, hingga desain kartu ucapannya.",
   },
   {
-    question: "Bagaimana cara melakukan pembayaran setelah memesan?",
+    question: "Bagaimana cara melakukan pembayaran dan memantau statusnya?",
     answer:
-      "Setelah menyelesaikan pemesanan, nomor pesanan Anda langsung tercatat. Anda cukup menekan tombol Konfirmasi pesanan via WhatsApp untuk menerima panduan pembayaran resmi.",
+      "Setelah menyelesaikan pemesanan, nomor pesanan Anda langsung tercatat. Tekan tombol Konfirmasi pesanan via WhatsApp untuk menerima panduan transfer resmi, lalu pantau status verifikasi pembayaran kapan saja melalui menu Cek Pesanan.",
   },
   {
     question: "Bisakah hadiah dikirim langsung ke alamat penerima?",

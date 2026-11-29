@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentStatus } from "@/types/domain";
+import type { DeliveryTimeSlot, OrderStatus, PaymentStatus } from "@/types/domain";
 
 export const COLLECTIONS = {
   users: "users",
@@ -67,7 +67,23 @@ export const PAYMENT_STATUS_META: Record<
 };
 
 export const MAKE_TO_ORDER_LEAD_DAYS = 2;
+export const MAX_ORDER_ADVANCE_DAYS = 60;
+export const DAILY_ORDER_QUOTA = 15;
+export const PAYMENT_EXPIRY_HOURS = 24;
+export const DEFAULT_PACKAGING_MAX_COMPONENTS = 6;
 export const CUSTOM_GIFT_CARD_MAX_CHARS = 250;
+
+export const DELIVERY_TIME_SLOTS: DeliveryTimeSlot[] = ["pagi", "siang", "sore"];
+
+export const DELIVERY_TIME_SLOT_META: Record<
+  DeliveryTimeSlot,
+  { label: string; window: string; shortLabel: string }
+> = {
+  pagi: { label: "Pagi", window: "09.00 – 12.00 WIB", shortLabel: "Pagi (09–12)" },
+  siang: { label: "Siang", window: "12.00 – 15.00 WIB", shortLabel: "Siang (12–15)" },
+  sore: { label: "Sore", window: "15.00 – 18.00 WIB", shortLabel: "Sore (15–18)" },
+};
+
 export const COMPONENT_CATEGORIES = [
   "Semua",
   "Bunga",

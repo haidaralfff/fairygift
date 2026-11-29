@@ -1,6 +1,6 @@
 # FairyGift — Kado & Hampers Custom
 
-Platform web e-commerce untuk **FairyGift** yang menyediakan katalog hadiah siap pesan, perangkai **Kado Custom** 3 langkah dengan estimasi harga langsung, pemesanan tamu terintegrasi **WhatsApp**, serta **Dashboard Admin** untuk mengelola pesanan, verifikasi pembayaran manual, produk, kemasan, dan isi kado.
+Platform web e-commerce untuk **FairyGift** yang menyediakan katalog hadiah siap pesan, perangkai **Kado Custom** 3 langkah dengan estimasi harga langsung, akun pelanggan wajib sebelum checkout terintegrasi **WhatsApp**, serta **Dashboard Admin** untuk mengelola pesanan, verifikasi pembayaran manual, produk, kemasan, dan isi kado.
 
 ---
 
@@ -12,13 +12,15 @@ Platform web e-commerce untuk **FairyGift** yang menyediakan katalog hadiah siap
 - **Rangkai Kado Custom (`/custom-gift`)**: Alur bertahap (**Langkah 1–3**) untuk memilih **Kemasan** (beserta pilihan warna dan varian desain), **Isi Hadiah**, dan **Kartu Ucapan** dengan pratinjau langsung dan ringkasan harga real-time.
 - **Keranjang & Pemesanan (`/keranjang`, `/checkout`)**:
   - Validasi ketersediaan produk/komponen sebelum checkout serta aksi ubah/hapus item dengan modal konfirmasi.
-  - Form **Data pemesanan & pengiriman** yang informatif dengan panduan jelas per kolom, ringkasan error fokus otomatis, dan jadwal kirim/ambil minimal 2 hari.
+  - Alur checkout wajib masuk atau buat akun baru (`/login?next=/checkout`, `/daftar?next=/checkout`) untuk memastikan setiap pesanan terikat aman pada akun customer.
+  - Form **Data pemesanan & pengiriman** yang informatif dengan pengisian data otomatis dari profil akun, ringkasan error fokus otomatis, dan jadwal kirim/ambil minimal 2 hari.
   - Proteksi *idempotency key* untuk mencegah pesanan ganda saat klik berulang.
-- **Struk & Konfirmasi WhatsApp (`/pesanan/[orderNumber]`)**: Halaman ringkasan transaksi lengkap dengan nomor pesanan monospace dan tautan langsung konfirmasi pembayaran ke WhatsApp admin.
-- **Tema Terang & Gelap**: Mendukung pergantian tema di storefront, halaman login, maupun admin.
+- **Akun Pelanggan (`/daftar`, `/login`, `/akun`)**: Pelanggan dapat membuat akun atau masuk untuk menyimpan profil (nama, WhatsApp, alamat utama), mengisi form checkout otomatis, serta melihat seluruh riwayat pesanan dan status pembayarannya di satu tempat.
+- **Struk & Pelacakan Status (`/pesanan/[orderNumber]`, `/cek-pesanan`)**: Halaman ringkasan transaksi dengan nomor pesanan monospace, linimasa status pembayaran & pemrosesan langsung beserta riwayat verifikasi admin, tautan WhatsApp, serta halaman **Cek Pesanan** untuk melacak status kembali via riwayat perangkat atau Nomor Pesanan + WhatsApp.
+- **Tema Terang & Gelap**: Mendukung pergantian tema di storefront, halaman login/daftar, maupun admin.
 
 ### Autentikasi & Dashboard Admin (`/login`, `/admin`)
-- **Halaman Masuk Admin (`/login`)**: Autentikasi Firebase Auth Email/Password dengan logo terpusat dan tombol ikon lihat/sembunyikan kata sandi.
+- **Halaman Masuk & Daftar Terpadu (`/login`, `/daftar`)**: Autentikasi Firebase Auth Email/Password (dengan mode pratinjau lokal) yang otomatis mengarahkan akun pelanggan ke `/akun` (atau halaman tujuan) dan akun admin ke `/admin`.
 - **Workspace Sidebar & Top Bar**:
   - Sidebar terkelompok (**Ringkasan**, **Operasional**, **Katalog**) dengan indikator antrean pembayaran tertunda.
   - Utilitas cepat **Lihat Toko**, pengalih **Mode Gelap / Terang**, serta menu akun di bagian bawah sidebar (info akun + tombol **Keluar dari Admin**).
@@ -51,11 +53,13 @@ web/
     ├── lib/
     │   ├── constants.ts          # Konstanta bisnis (lead time 2 hari, batas karakter, kategori)
     │   ├── format.ts             # Formatter Rupiah, tanggal Indonesia, & builder URL WhatsApp
+    │   ├── order-tracking.ts     # Helper riwayat pesanan di localStorage browser
     │   ├── storage.ts            # Helper upload gambar ke Cloudinary & validasi ukuran/format
     │   ├── validators.ts         # Skema validasi Zod API & form
     │   ├── firebase/             # Konfigurasi Firebase Client SDK & Firebase Admin SDK
-    │   └── data/                 # Layanan katalog Firestore, demo seed, & dev order store
+    │   └── data/                 # Layanan katalog Firestore, demo seed, dev auth & order store
     ├── components/
+    │   ├── auth/                 # Context autentikasi global pelanggan & admin
     │   ├── layout/               # Header & footer storefront
     │   ├── storefront/           # Kartu produk, filter katalog, detail produk, & custom gift builder
     │   ├── cart/                 # Context & provider keranjang belanja
@@ -65,10 +69,11 @@ web/
         ├── layout.tsx            # Root layout (Playfair Display, Plus Jakarta Sans, JetBrains Mono)
         ├── globals.css           # Entry Tailwind v4, .font-display, & token rose storefront
         ├── tokens.css            # Design tokens Radix Sand, radius, shadow, & skala tipografi
-        ├── login/                # Halaman autentikasi admin (/login)
-        ├── (storefront)/         # Halaman publik pembeli (/, /katalog, /produk, /custom-gift, /keranjang, /checkout, /pesanan)
+        ├── login/                # Halaman masuk pelanggan & admin (/login)
+        ├── daftar/               # Halaman registrasi akun pelanggan (/daftar)
+        ├── (storefront)/         # Halaman publik pembeli (/, /katalog, /produk, /custom-gift, /keranjang, /checkout, /akun, /cek-pesanan, /pesanan)
         ├── admin/(dashboard)/    # Halaman terproteksi admin (/admin, pesanan, pembayaran, produk, kustomisasi)
-        └── api/                  # Route Handlers publik (/api/products, /api/checkout, dll.) & admin (/api/admin/*)
+        └── api/                  # Route Handlers publik (/api/auth/*, /api/products, /api/checkout, dll.) & admin (/api/admin/*)
 ```
 
 ---
@@ -77,7 +82,7 @@ web/
 
 - **Frontend & API Server**: Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS v4
 - **Tipografi, Ikon, Validasi & Animasi**: `Playfair Display` + `Plus Jakarta Sans` + `JetBrains Mono`, `@mui/icons-material`, Zod, Motion
-- **Database & Autentikasi Admin**: Firebase Spark (Cloud Firestore + Firebase Auth Email/Password)
+- **Database & Autentikasi**: Firebase Spark (Cloud Firestore + Firebase Auth Email/Password)
 - **Penyimpanan Gambar**: Cloudinary Free Tier (`JPG`/`PNG`/`WebP`, maksimal `2 MB`)
 - **Hosting**: Vercel Hobby
 
@@ -110,10 +115,13 @@ Nilai kode internal di Firestore/API tetap dipertahankan untuk kompatibilitas da
   - `/produk/[slug]` — Detail produk siap pesan
   - `/custom-gift` — Perangkai Kado Custom (3 langkah)
   - `/keranjang` — Keranjang belanja
-  - `/checkout` — Data pemesanan & pengiriman
-  - `/pesanan/[orderNumber]` — Struk pesanan & kirim konfirmasi WhatsApp
+  - `/checkout` — Data pemesanan & pengiriman (mendukung akun & tamu)
+  - `/akun` — Profil pelanggan & riwayat pesanan akun
+  - `/cek-pesanan` — Lacak status pembayaran & pesanan (Nomor Pesanan + WhatsApp / riwayat perangkat)
+  - `/pesanan/[orderNumber]` — Struk pesanan, linimasa status, riwayat pembayaran, & konfirmasi WhatsApp
 - **Autentikasi & Admin**:
-  - `/login` — Halaman masuk admin
+  - `/login` — Halaman masuk pelanggan & admin
+  - `/daftar` — Halaman pendaftaran akun pelanggan baru
   - `/admin` — Beranda Admin (ringkasan operasional)
   - `/admin/pesanan` — Daftar & detail pesanan
   - `/admin/pembayaran` — Verifikasi pembayaran manual
@@ -121,12 +129,17 @@ Nilai kode internal di Firestore/API tetap dipertahankan untuk kompatibilitas da
   - `/admin/kustomisasi` — Kelola kemasan, isi hadiah, dan kartu ucapan
 
 ### API Endpoints
-- **Publik**:
+- **Publik & Pelanggan**:
+  - `POST /api/auth/register` — Buat profil akun pelanggan baru
+  - `POST /api/auth/dev-login` — Masuk akun pelanggan pada mode pratinjau lokal
+  - `GET / PATCH /api/auth/me` — Ambil & perbarui profil akun yang sedang masuk
+  - `GET /api/orders/mine` — Ambil daftar pesanan milik akun pelanggan yang sedang masuk
   - `GET /api/health` — Cek status layanan & integrasi Firebase/Cloudinary
   - `GET /api/products` — Ambil daftar produk & komponen kustomisasi
   - `POST /api/cart/validate` — Validasi stok, harga, dan ketersediaan item keranjang
-  - `POST /api/checkout` — Buat pesanan baru (dengan *idempotency key*)
-  - `GET /api/orders/[orderNumber]` — Ambil detail struk pesanan
+  - `POST /api/checkout` — Buat pesanan baru (dengan *idempotency key* dan `customerUid` opsional)
+  - `POST /api/orders/track` — Verifikasi Nomor Pesanan + WhatsApp pembeli untuk membuka halaman pantau status
+  - `GET /api/orders/[orderNumber]` — Ambil detail struk & log verifikasi pembayaran berdasarkan token akses
   - `POST /api/seed` — Seed data katalog awal (memerlukan header `x-seed-secret`)
 - **Admin** *(memerlukan Bearer Token Firebase Auth dengan role `admin`)*:
   - `GET /api/admin/overview` — Metrik operasional & jadwal kirim terdekat

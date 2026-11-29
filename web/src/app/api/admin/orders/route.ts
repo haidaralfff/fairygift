@@ -5,6 +5,7 @@ import {
   isFirebaseAdminConfigured,
   verifyAdminRequest,
 } from "@/lib/firebase/admin";
+import { expireOverdueOrdersInFirestore } from "@/lib/order-lifecycle";
 import type { Order } from "@/types/domain";
 
 export async function GET(request: Request) {
@@ -26,15 +27,17 @@ export async function GET(request: Request) {
   const sort = searchParams.get("sort") || "newest";
   const q = (searchParams.get("q") || "").trim().toLowerCase();
 
-  const snap = await getAdminDb()
+  const db = getAdminDb();
+  const snap = await db
     .collection(COLLECTIONS.orders)
     .orderBy("createdAt", "desc")
     .get();
 
-  let orders: Order[] = snap.docs.map((doc) => ({
+  const rawOrders: Order[] = snap.docs.map((doc) => ({
     ...(doc.data() as Omit<Order, "id">),
     id: doc.id,
   }));
+  let orders: Order[] = await expireOverdueOrdersInFirestore(db, rawOrders);
 
   if (orderStatus !== "Semua") {
     orders = orders.filter((o) => o.orderStatus === orderStatus);

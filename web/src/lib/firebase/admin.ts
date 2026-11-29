@@ -2,6 +2,8 @@ import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { COLLECTIONS } from "@/lib/constants";
+import { getDevUserByToken } from "@/lib/data/dev-auth-store";
+import type { UserProfile } from "@/types/domain";
 
 function getAdminConfig() {
   const projectId = process.env.FIREBASE_PROJECT_ID;
@@ -48,6 +50,15 @@ export interface VerifiedAdmin {
   name: string;
 }
 
+export function extractBearerToken(request: Request): string | null {
+  const authHeader = request.headers.get("authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return null;
+  }
+  const token = authHeader.slice("Bearer ".length).trim();
+  return token || null;
+}
+
 export async function verifyAdminRequest(
   request: Request
 ): Promise<VerifiedAdmin | null> {
@@ -55,12 +66,7 @@ export async function verifyAdminRequest(
     return null;
   }
 
-  const authHeader = request.headers.get("authorization");
-  if (!authHeader?.startsWith("Bearer ")) {
-    return null;
-  }
-
-  const token = authHeader.slice("Bearer ".length).trim();
+  const token = extractBearerToken(request);
   if (!token) return null;
 
   try {
@@ -78,6 +84,52 @@ export async function verifyAdminRequest(
       uid: decoded.uid,
       email: decoded.email || String(userDoc.data()?.email || ""),
       name: String(userDoc.data()?.name || "Admin"),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function verifyRequestUser(
+  request: Request
+): Promise<UserProfile | null> {
+  const token = extractBearerToken(request);
+  if (!token) return null;
+
+  if (!isFirebaseAdminConfigured()) {
+    if (process.env.NODE_ENV === "production") {
+      return null;
+    }
+    return getDevUserByToken(token);
+  }
+
+  try {
+    const decoded = await getAdminAuth().verifyIdToken(token);
+    const userDoc = await getAdminDb()
+      .collection(COLLECTIONS.users)
+      .doc(decoded.uid)
+      .get();
+
+    if (userDoc.exists) {
+      const data = userDoc.data()!;
+      return {
+        uid: decoded.uid,
+        email: decoded.email || String(data.email || ""),
+        name: String(data.name || decoded.name || "Pelanggan"),
+        role: data.role === "admin" ? "admin" : "customer",
+        whatsapp: data.whatsapp ? String(data.whatsapp) : undefined,
+        defaultAddress: data.defaultAddress ? String(data.defaultAddress) : "",
+        createdAt: String(data.createdAt || new Date().toISOString()),
+        updatedAt: data.updatedAt ? String(data.updatedAt) : undefined,
+      };
+    }
+
+    return {
+      uid: decoded.uid,
+      email: decoded.email || "",
+      name: String(decoded.name || decoded.email?.split("@")[0] || "Pelanggan"),
+      role: "customer",
+      createdAt: new Date().toISOString(),
     };
   } catch {
     return null;

@@ -37,7 +37,7 @@ const ROUTE_TITLES: Array<{ prefix: string; title: string; parent?: string }> = 
 export function AdminShell({ children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading, configured, adminFetch, logout } = useAdminAuth();
+  const { user, role, loading, configured, adminFetch, logout } = useAdminAuth();
 
   const [pendingCount, setPendingCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -88,12 +88,12 @@ export function AdminShell({ children }: AdminShellProps) {
 
   useEffect(() => {
     if (!loading && configured && !user) {
-      router.replace("/login");
+      router.replace("/login?next=/admin");
     }
   }, [loading, configured, user, router]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || role !== "admin") return;
     let active = true;
 
     const refreshOverview = () => {
@@ -113,7 +113,7 @@ export function AdminShell({ children }: AdminShellProps) {
       active = false;
       window.removeEventListener("fairygift:admin-refresh-overview", refreshOverview);
     };
-  }, [user, pathname, adminFetch]);
+  }, [user, role, pathname, adminFetch]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -173,6 +173,39 @@ export function AdminShell({ children }: AdminShellProps) {
         <p className="text-[length:var(--text-body)] text-ink-11">
           {loading ? "Memeriksa sesi admin…" : "Mengalihkan ke halaman masuk…"}
         </p>
+      </div>
+    );
+  }
+
+  if (configured && user && role !== "admin") {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[var(--ground)] px-4">
+        <div className="surface-raised w-full max-w-[440px] rounded-[var(--radius-container)] bg-[var(--raised)] p-8 text-center shadow-[var(--shadow-card)]">
+          <p className="text-[length:var(--text-title)] font-semibold text-ink-12">
+            Akses khusus Admin FairyGift
+          </p>
+          <p className="mt-2 text-[length:var(--text-body)] text-ink-11">
+            Akun Anda saat ini masuk sebagai pelanggan. Untuk melihat pesanan Anda, buka halaman Akun Saya atau keluar lalu masuk dengan akun admin.
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+            <Link
+              href="/akun"
+              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-[var(--primary-bg)] px-4 text-[length:var(--text-body)] text-[var(--primary-fg)] shadow-[var(--shadow-primary)] hover:bg-[var(--primary-hover)]"
+            >
+              Ke Akun Saya
+            </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                router.replace("/login?next=/admin");
+              }}
+              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-ink-2 px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
+            >
+              Keluar &amp; Ganti Akun
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

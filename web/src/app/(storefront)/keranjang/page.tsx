@@ -11,6 +11,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import { useAuth } from "@/components/auth/auth-provider";
 import { useCart } from "@/components/cart/cart-provider";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import { PillBadge } from "@/components/ui/pill-badge";
@@ -31,6 +32,7 @@ export default function KeranjangPage() {
     removeItem,
     clearCart,
   } = useCart();
+  const { profile, loading: authLoading } = useAuth();
   const { showToast } = useToast();
 
   const [stockIssues, setStockIssues] = useState<Record<string, string>>({});
@@ -353,30 +355,48 @@ export default function KeranjangPage() {
                       className="text-ink-10"
                       aria-hidden="true"
                     />
-                    <span>Penyiapan</span>
+                    <span>Estimasi perangkaian</span>
                   </dt>
                   <dd className="text-[length:var(--text-meta)] text-ink-11">
-                    Min. {MAKE_TO_ORDER_LEAD_DAYS} hari
+                    Min. H+{MAKE_TO_ORDER_LEAD_DAYS}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-ink-11">Ongkos kirim</dt>
+                  <dd className="text-right text-[length:var(--text-meta)] text-ink-11">
+                    Gratis (Ambil di toko) / via WA
                   </dd>
                 </div>
               </dl>
 
               <div className="hairline-t mt-4 flex items-baseline justify-between gap-4 pt-4">
                 <span className="text-[length:var(--text-body)] font-medium text-ink-11">
-                  Total harga
+                  Subtotal produk
                 </span>
                 <span className="tabular-nums text-[length:var(--text-figure)] font-semibold leading-[var(--leading-figure)] text-[var(--fg-rose-text)]">
                   {formatRupiah(totalPrice)}
                 </span>
               </div>
+              <p className="mt-1 text-[length:var(--text-micro)] text-ink-10">
+                Belum termasuk ongkir kurir bila memilih antar ke alamat. Stok diamankan 24 jam setelah checkout.
+              </p>
 
               {hasIssues ? (
                 <p className="mt-3 rounded-[var(--radius-control)] bg-[var(--red-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--red-11)]">
-                  Sesuaikan atau hapus hadiah yang stoknya sedang kosong sebelum lanjut ke data pengiriman.
+                  Perbaiki atau hapus item yang bermasalah pada daftar di samping agar Anda bisa lanjut ke pengiriman.
                 </p>
               ) : null}
 
               <div className="mt-5 space-y-2.5">
+                {!authLoading && !profile ? (
+                  <div className="rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 py-2 text-[length:var(--text-meta)] text-ink-11">
+                    <p className="font-medium text-ink-12">Perlu akun untuk checkout</p>
+                    <p className="mt-0.5 text-[length:var(--text-micro)]">
+                      Masuk atau daftar terlebih dahulu agar kado &amp; nota pembayaran tersimpan rapi di akun Anda.
+                    </p>
+                  </div>
+                ) : null}
+
                 {hasIssues || validating ? (
                   <button
                     type="button"
@@ -393,6 +413,28 @@ export default function KeranjangPage() {
                       />
                     ) : null}
                   </button>
+                ) : !authLoading && !profile ? (
+                  <>
+                    <Link
+                      href="/login?next=/checkout"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+                    >
+                      <span>Masuk untuk checkout</span>
+                      <ArrowForwardRoundedIcon
+                        style={{ fontSize: 17 }}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                    <p className="text-center text-[length:var(--text-meta)] text-ink-11">
+                      Belum punya akun?{" "}
+                      <Link
+                        href="/daftar?next=/checkout"
+                        className="font-medium text-[var(--fg-rose-text)] underline underline-offset-2 hover:opacity-85"
+                      >
+                        Daftar akun baru
+                      </Link>
+                    </p>
+                  </>
                 ) : (
                   <Link
                     href="/checkout"

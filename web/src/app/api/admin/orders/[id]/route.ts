@@ -6,8 +6,17 @@ import {
   verifyAdminRequest,
 } from "@/lib/firebase/admin";
 import {
+  applyInventoryAdjustment,
+  assertSufficientStock,
+  expireOverdueOrderInFirestore,
+  extractOrderInventoryUsage,
+  readInventoryInTransaction,
+  validateAdminOrderTransition,
+} from "@/lib/order-lifecycle";
+import {
   orderStatusUpdateSchema,
   paymentVerificationSchema,
+  shippingFeeUpdateSchema,
 } from "@/lib/validators";
 import type { Order, PaymentLog } from "@/types/domain";
 
@@ -24,11 +33,15 @@ export async function GET(
 
   const admin = await verifyAdminRequest(request);
   if (!admin) {
-    return NextResponse.json({ error: "Sesi admin tidak valid. Silakan masuk kembali." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Sesi admin tidak valid. Silakan masuk kembali." },
+      { status: 401 }
+    );
   }
 
   const { id } = await context.params;
-  const orderRef = getAdminDb().collection(COLLECTIONS.orders).doc(id);
+  const db = getAdminDb();
+  const orderRef = db.collection(COLLECTIONS.orders).doc(id);
   const [orderSnap, logsSnap] = await Promise.all([
     orderRef.get(),
     orderRef.collection("paymentLogs").orderBy("verifiedAt", "desc").get(),
@@ -38,13 +51,19 @@ export async function GET(
     return NextResponse.json({ error: "Pesanan tidak ditemukan." }, { status: 404 });
   }
 
+  const rawOrder: Order = {
+    ...(orderSnap.data() as Omit<Order, "id">),
+    id: orderSnap.id,
+  };
+  const order = await expireOverdueOrderInFirestore(db, rawOrder);
+
   const paymentLogs = logsSnap.docs.map((d) => ({
     ...(d.data() as Omit<PaymentLog, "id">),
     id: d.id,
   }));
 
   return NextResponse.json({
-    order: { ...(orderSnap.data() as Omit<Order, "id">), id: orderSnap.id },
+    order,
     paymentLogs,
   });
 }
@@ -62,7 +81,10 @@ export async function PATCH(
 
   const admin = await verifyAdminRequest(request);
   if (!admin) {
-    return NextResponse.json({ error: "Sesi admin tidak valid. Silakan masuk kembali." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Sesi admin tidak valid. Silakan masuk kembali." },
+      { status: 401 }
+    );
   }
 
   const { id } = await context.params;
@@ -78,7 +100,9 @@ export async function PATCH(
 
   const hasOrderStatus = "orderStatus" in body;
   const hasPaymentStatus = "paymentStatus" in body;
-  if (!hasOrderStatus && !hasPaymentStatus) {
+  const hasShippingFee = "shippingFee" in body;
+
+  if (!hasOrderStatus && !hasPaymentStatus && !hasShippingFee) {
     return NextResponse.json(
       { error: "Tidak ada perubahan yang dikirim." },
       { status: 400 }
@@ -105,6 +129,20 @@ export async function PATCH(
     );
   }
 
+  const parsedShippingFee = hasShippingFee
+    ? shippingFeeUpdateSchema.safeParse(body)
+    : null;
+  if (parsedShippingFee && !parsedShippingFee.success) {
+    return NextResponse.json(
+      {
+        error:
+          parsedShippingFee.error.flatten().fieldErrors.shippingFee?.[0] ||
+          "Nominal ongkos kirim tidak valid.",
+      },
+      { status: 400 }
+    );
+  }
+
   const db = getAdminDb();
   const orderRef = db.collection(COLLECTIONS.orders).doc(id);
   const nowIso = new Date().toISOString();
@@ -116,101 +154,57 @@ export async function PATCH(
         return { notFound: true as const };
       }
 
-      const currentOrder = orderSnap.data() as Order;
-      const nextOrderStatus = parsedOrderStatus?.success
-        ? parsedOrderStatus.data.orderStatus
-        : currentOrder.orderStatus;
-      const nextPaymentStatus = parsedPaymentStatus?.success
-        ? parsedPaymentStatus.data.paymentStatus
-        : currentOrder.paymentStatus;
+      const currentOrder: Order = {
+        ...(orderSnap.data() as Omit<Order, "id">),
+        id: orderSnap.id,
+      };
 
-      const wasRestored = Boolean(currentOrder.stockRestored);
-      const willBeInactive =
-        nextOrderStatus === "Cancelled" || nextPaymentStatus === "Rejected";
-      const shouldRestoreStock = !wasRestored && willBeInactive;
-      const shouldReserveStock = wasRestored && !willBeInactive;
+      const transition = validateAdminOrderTransition({
+        currentOrder,
+        requestedOrderStatus: parsedOrderStatus?.success
+          ? parsedOrderStatus.data.orderStatus
+          : undefined,
+        requestedPaymentStatus: parsedPaymentStatus?.success
+          ? parsedPaymentStatus.data.paymentStatus
+          : undefined,
+      });
 
-      const componentUsage = new Map<string, number>();
-      for (const item of currentOrder.items || []) {
-        if (
-          item.type === "custom_gift" &&
-          Array.isArray(item.customization?.components)
-        ) {
-          for (const comp of item.customization.components) {
-            const qty = Number(comp.quantity || 1) * Number(item.quantity || 1);
-            if (qty > 0 && comp.componentId) {
-              componentUsage.set(
-                comp.componentId,
-                (componentUsage.get(comp.componentId) || 0) + qty
-              );
-            }
-          }
-        }
+      if (!transition.valid) {
+        throw new Error(transition.error);
       }
 
-      const componentSnaps = new Map<
-        string,
-        FirebaseFirestore.DocumentSnapshot
-      >();
-      if ((shouldRestoreStock || shouldReserveStock) && componentUsage.size > 0) {
-        const entries = Array.from(componentUsage.keys());
-        const snaps = await Promise.all(
-          entries.map((compId) =>
-            tx.get(db.collection(COLLECTIONS.giftComponents).doc(compId))
-          )
-        );
-        entries.forEach((compId, idx) => {
-          componentSnaps.set(compId, snaps[idx]);
-        });
+      const {
+        nextOrderStatus,
+        nextPaymentStatus,
+        shouldRestoreStock,
+        shouldReserveStock,
+        autoCancelledFromPayment,
+      } = transition;
 
+      const usage = extractOrderInventoryUsage(currentOrder.items || []);
+      const hasAnyInventory =
+        usage.products.size > 0 ||
+        usage.packagings.size > 0 ||
+        usage.components.size > 0;
+
+      let invSnaps: Awaited<ReturnType<typeof readInventoryInTransaction>> | null =
+        null;
+
+      if ((shouldRestoreStock || shouldReserveStock) && hasAnyInventory) {
+        invSnaps = await readInventoryInTransaction(tx, db, usage);
         if (shouldReserveStock) {
-          for (const [compId, neededQty] of componentUsage.entries()) {
-            const snap = componentSnaps.get(compId);
-            if (!snap?.exists) {
-              throw new Error(
-                "Sebagian isi kado pada pesanan ini sudah dihapus dari katalog sehingga pesanan belum dapat diaktifkan kembali."
-              );
-            }
-            const data = snap.data()!;
-            const currentStock = Number(data.stock || 0);
-            if (!data.isAvailable || currentStock < neededQty) {
-              throw new Error(
-                `Stok "${String(data.name || "isi kado")}" tinggal ${currentStock} buah (dibutuhkan ${neededQty}) sehingga pesanan belum bisa diaktifkan kembali.`
-              );
-            }
-          }
+          assertSufficientStock(usage, invSnaps);
         }
       }
 
       // Perform all writes after all reads
-      if (shouldRestoreStock && componentUsage.size > 0) {
-        for (const [compId, usedQty] of componentUsage.entries()) {
-          const snap = componentSnaps.get(compId);
-          if (!snap?.exists) continue;
-          const data = snap.data()!;
-          const currentStock = Number(data.stock || 0);
-          const nextStock = currentStock + usedQty;
-          tx.update(snap.ref, {
-            stock: nextStock,
-            isAvailable:
-              currentStock === 0 && nextStock > 0
-                ? true
-                : Boolean(data.isAvailable),
-          });
-        }
-      } else if (shouldReserveStock && componentUsage.size > 0) {
-        for (const [compId, usedQty] of componentUsage.entries()) {
-          const snap = componentSnaps.get(compId)!;
-          const data = snap.data()!;
-          const currentStock = Number(data.stock || 0);
-          const nextStock = currentStock - usedQty;
-          tx.update(snap.ref, {
-            stock: nextStock,
-            isAvailable: nextStock > 0 ? Boolean(data.isAvailable) : false,
-          });
-        }
+      if (shouldRestoreStock && invSnaps) {
+        applyInventoryAdjustment(tx, usage, invSnaps, "restore");
+      } else if (shouldReserveStock && invSnaps) {
+        applyInventoryAdjustment(tx, usage, invSnaps, "reserve");
       }
 
+      const wasRestored = Boolean(currentOrder.stockRestored);
       const nextStockRestored = shouldRestoreStock
         ? true
         : shouldReserveStock
@@ -222,8 +216,25 @@ export async function PATCH(
         stockRestored: nextStockRestored,
       };
 
-      if (parsedOrderStatus?.success) {
+      if (parsedOrderStatus?.success || autoCancelledFromPayment) {
         orderUpdate.orderStatus = nextOrderStatus;
+      }
+
+      if (
+        nextOrderStatus === "Cancelled" &&
+        currentOrder.orderStatus !== "Cancelled"
+      ) {
+        orderUpdate.cancelledBy = "admin";
+        orderUpdate.cancelledAt = nowIso;
+        const reason =
+          parsedOrderStatus?.success && parsedOrderStatus.data.cancelReason
+            ? parsedOrderStatus.data.cancelReason
+            : autoCancelledFromPayment
+              ? nextPaymentStatus === "Refunded"
+                ? "Pesanan dibatalkan seiring pengembalian dana (Refunded)."
+                : "Pesanan dibatalkan karena pembayaran ditolak."
+              : "Dibatalkan oleh admin.";
+        orderUpdate.cancelReason = reason;
       }
 
       if (parsedPaymentStatus?.success) {
@@ -241,39 +252,65 @@ export async function PATCH(
         });
       }
 
+      if (parsedShippingFee?.success) {
+        if (currentOrder.customer.deliveryMethod === "pickup") {
+          orderUpdate.shippingFee = 0;
+        } else {
+          orderUpdate.shippingFee = parsedShippingFee.data.shippingFee;
+        }
+      }
+
       tx.update(orderRef, orderUpdate);
 
       return {
         notFound: false as const,
         orderStatus: nextOrderStatus,
         paymentStatus: nextPaymentStatus,
+        shippingFee:
+          typeof orderUpdate.shippingFee === "number"
+            ? (orderUpdate.shippingFee as number)
+            : currentOrder.shippingFee,
         stockRestored: nextStockRestored,
-        stockDeltaApplied:
-          componentUsage.size > 0 && (shouldRestoreStock || shouldReserveStock),
-        verifiedAt: parsedPaymentStatus?.success ? nowIso : undefined,
-        verifiedBy: parsedPaymentStatus?.success ? admin.name : undefined,
+        autoCancelledFromPayment,
+        verifiedAt: parsedPaymentStatus?.success ? nowIso : currentOrder.verifiedAt,
+        verifiedBy: parsedPaymentStatus?.success ? admin.name : currentOrder.verifiedBy,
+        cancelReason:
+          typeof orderUpdate.cancelReason === "string"
+            ? (orderUpdate.cancelReason as string)
+            : currentOrder.cancelReason,
+        cancelledBy:
+          typeof orderUpdate.cancelledBy === "string"
+            ? (orderUpdate.cancelledBy as Order["cancelledBy"])
+            : currentOrder.cancelledBy,
+        cancelledAt:
+          typeof orderUpdate.cancelledAt === "string"
+            ? (orderUpdate.cancelledAt as string)
+            : currentOrder.cancelledAt,
       };
     });
 
     if (result.notFound) {
-      return NextResponse.json(
-        { error: "Pesanan tidak ditemukan." },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Pesanan tidak ditemukan." }, { status: 404 });
     }
 
     return NextResponse.json({
       ok: true,
       orderStatus: result.orderStatus,
       paymentStatus: result.paymentStatus,
+      shippingFee: result.shippingFee,
       stockRestored: result.stockRestored,
-      ...(result.verifiedAt ? { verifiedAt: result.verifiedAt } : {}),
-      ...(result.verifiedBy ? { verifiedBy: result.verifiedBy } : {}),
+      autoCancelledFromPayment: result.autoCancelledFromPayment,
+      verifiedAt: result.verifiedAt,
+      verifiedBy: result.verifiedBy,
+      cancelReason: result.cancelReason,
+      cancelledBy: result.cancelledBy,
+      cancelledAt: result.cancelledAt,
+      updatedAt: nowIso,
     });
-  } catch (error) {
+  } catch (err) {
     const message =
-      error instanceof Error
-        ? error.message
+      err instanceof Error
+        ? err.message
         : "Gagal memperbarui status pesanan.";
     return NextResponse.json({ error: message }, { status: 400 });
   }

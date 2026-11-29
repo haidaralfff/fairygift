@@ -21,6 +21,7 @@ import {
   formatDateId,
   formatDateTimeId,
   formatRupiah,
+  formatTimeSlotLabel,
   normalizeWhatsAppNumber,
 } from "@/lib/format";
 import type { Order, OrderStatus, PaymentLog, PaymentStatus } from "@/types/domain";
@@ -52,6 +53,9 @@ function OrdersContent() {
   const [paymentLogs, setPaymentLogs] = useState<PaymentLog[]>([]);
   const [draftOrderStatus, setDraftOrderStatus] = useState<OrderStatus>("Pending");
   const [savingStatus, setSavingStatus] = useState(false);
+
+  const [draftShippingFee, setDraftShippingFee] = useState("");
+  const [savingShippingFee, setSavingShippingFee] = useState(false);
 
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [draftPaymentStatus, setDraftPaymentStatus] = useState<PaymentStatus>("Paid");
@@ -130,10 +134,22 @@ function OrdersContent() {
   function openOrderDetail(order: Order) {
     setSelectedOrder(order);
     setDraftOrderStatus(order.orderStatus);
+    setDraftShippingFee(
+      typeof order.shippingFee === "number" ? String(order.shippingFee) : ""
+    );
     setPaymentLogs([]);
     adminFetch(`/api/admin/orders/${encodeURIComponent(order.id)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
+        if (data?.order) {
+          const fresh = data.order as Order;
+          setSelectedOrder(fresh);
+          setDraftOrderStatus(fresh.orderStatus);
+          setDraftShippingFee(
+            typeof fresh.shippingFee === "number" ? String(fresh.shippingFee) : ""
+          );
+          setOrders((prev) => prev.map((o) => (o.id === fresh.id ? fresh : o)));
+        }
         if (data?.paymentLogs) setPaymentLogs(data.paymentLogs);
       })
       .catch(() => {});
@@ -154,18 +170,17 @@ function OrdersContent() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Gagal memperbarui status pesanan.");
 
+      const patch: Partial<Order> = {
+        orderStatus: data.orderStatus || draftOrderStatus,
+        stockRestored: data.stockRestored,
+        cancelReason: data.cancelReason,
+        cancelledBy: data.cancelledBy,
+        cancelledAt: data.cancelledAt,
+      };
       setOrders((prev) =>
-        prev.map((o) =>
-          o.id === selectedOrder.id
-            ? { ...o, orderStatus: draftOrderStatus, stockRestored: data.stockRestored }
-            : o
-        )
+        prev.map((o) => (o.id === selectedOrder.id ? { ...o, ...patch } : o))
       );
-      setSelectedOrder((prev) =>
-        prev
-          ? { ...prev, orderStatus: draftOrderStatus, stockRestored: data.stockRestored }
-          : null
-      );
+      setSelectedOrder((prev) => (prev ? { ...prev, ...patch } : null));
       window.dispatchEvent(new Event("fairygift:admin-refresh-overview"));
       showToast(
         `Status pesanan diubah menjadi ${ORDER_STATUS_META[draftOrderStatus].label}.`,
@@ -178,6 +193,52 @@ function OrdersContent() {
       );
     } finally {
       setSavingStatus(false);
+    }
+  }
+
+  async function handleSaveShippingFee() {
+    if (!selectedOrder) return;
+    const numericFee = Number(draftShippingFee.replace(/[^\d]/g, "") || "0");
+    if (!Number.isFinite(numericFee) || numericFee < 0) {
+      showToast("Nominal ongkos kirim tidak valid.", "red");
+      return;
+    }
+
+    setSavingShippingFee(true);
+    try {
+      const res = await adminFetch(
+        `/api/admin/orders/${encodeURIComponent(selectedOrder.id)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ shippingFee: Math.round(numericFee) }),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Gagal menyimpan ongkos kirim.");
+
+      const nextFee =
+        typeof data.shippingFee === "number"
+          ? data.shippingFee
+          : Math.round(numericFee);
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === selectedOrder.id ? { ...o, shippingFee: nextFee } : o
+        )
+      );
+      setSelectedOrder((prev) => (prev ? { ...prev, shippingFee: nextFee } : null));
+      setDraftShippingFee(String(nextFee));
+      showToast(
+        `Ongkos kirim disimpan (${nextFee === 0 ? "Gratis" : formatRupiah(nextFee)}).`,
+        "green"
+      );
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Gagal menyimpan ongkos kirim.",
+        "red"
+      );
+    } finally {
+      setSavingShippingFee(false);
     }
   }
 
@@ -201,10 +262,14 @@ function OrdersContent() {
 
       const updatedOrder: Order = {
         ...selectedOrder,
-        paymentStatus: nextStatus,
+        paymentStatus: data.paymentStatus || nextStatus,
+        orderStatus: data.orderStatus || selectedOrder.orderStatus,
         stockRestored: data.stockRestored,
         verifiedAt: data.verifiedAt,
         verifiedBy: data.verifiedBy,
+        cancelReason: data.cancelReason,
+        cancelledBy: data.cancelledBy,
+        cancelledAt: data.cancelledAt,
       };
       setOrders((prev) =>
         prev.map((o) => (o.id === selectedOrder.id ? updatedOrder : o))
@@ -214,7 +279,9 @@ function OrdersContent() {
       openOrderDetail(updatedOrder);
       window.dispatchEvent(new Event("fairygift:admin-refresh-overview"));
       showToast(
-        `Status pembayaran diubah menjadi ${PAYMENT_STATUS_META[nextStatus].label}.`,
+        data.autoCancelledFromPayment
+          ? `Pembayaran ${PAYMENT_STATUS_META[nextStatus].label} — pesanan otomatis Dibatalkan & stok dikembalikan.`
+          : `Status pembayaran diubah menjadi ${PAYMENT_STATUS_META[nextStatus].label}.`,
         "green"
       );
     } catch (err) {
@@ -242,12 +309,7 @@ function OrdersContent() {
 
   const totalPages = Math.max(1, Math.ceil(orders.length / PAGE_SIZE));
   const pagedOrders = orders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const showUnpaidWarning =
-    selectedOrder &&
-    selectedOrder.paymentStatus === "Pending" &&
-    (draftOrderStatus === "Processing" ||
-      draftOrderStatus === "Ready" ||
-      draftOrderStatus === "Completed");
+  const isPaymentPaid = selectedOrder?.paymentStatus === "Paid";
 
   const receiptPath = selectedOrder?.accessToken
     ? `/pesanan/${encodeURIComponent(selectedOrder.orderNumber)}?t=${encodeURIComponent(
@@ -406,12 +468,29 @@ function OrdersContent() {
                       </td>
                       <td className="tabular-nums px-3.5 text-ink-11">
                         {formatDateId(ord.customer.deliveryDate)}
+                        {ord.customer.deliveryTimeSlot ? (
+                          <span className="block text-[11px] text-ink-10">
+                            {formatTimeSlotLabel(ord.customer.deliveryTimeSlot)}
+                          </span>
+                        ) : null}
                       </td>
                       <td className="tabular-nums px-3.5 text-ink-12">
-                        {formatRupiah(ord.totalPrice)}
+                        {formatRupiah(ord.totalPrice + (ord.shippingFee ?? 0))}
+                        {typeof ord.shippingFee === "number" && ord.shippingFee > 0 ? (
+                          <span className="block text-[11px] text-ink-10">
+                            incl. ongkir {formatRupiah(ord.shippingFee)}
+                          </span>
+                        ) : null}
                       </td>
                       <td className="px-3.5">
-                        <StatusDot tone={payMeta.tone} label={payMeta.label} />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StatusDot tone={payMeta.tone} label={payMeta.label} />
+                          {ord.paymentProof &&
+                          ord.paymentStatus === "Pending" &&
+                          ord.orderStatus !== "Cancelled" ? (
+                            <PillBadge tone="blue">Bukti ada</PillBadge>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-3.5">
                         <StatusDot
@@ -521,16 +600,77 @@ function OrdersContent() {
               ) : null}
             </div>
 
+            {selectedOrder.orderStatus === "Pending" &&
+            selectedOrder.paymentStatus === "Pending" &&
+            selectedOrder.paymentExpiresAt ? (
+              <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
+                Batas bayar: {formatDateTimeId(selectedOrder.paymentExpiresAt)} (batal otomatis jika belum diverifikasi).
+              </p>
+            ) : null}
+
+            {selectedOrder.orderStatus === "Cancelled" && selectedOrder.cancelReason ? (
+              <p className="rounded-[var(--radius-control)] bg-[var(--red-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--red-11)]">
+                Alasan pembatalan: {selectedOrder.cancelReason}
+              </p>
+            ) : null}
+
             {selectedOrder.stockRestored ? (
               <p className="rounded-[var(--radius-control)] bg-ink-2 px-3 py-2 text-[length:var(--text-meta)] text-ink-11">
-                Stok isi kado custom untuk pesanan ini sudah dikembalikan otomatis.
+                Stok produk, kemasan, dan isi kado untuk pesanan ini sudah dikembalikan otomatis.
               </p>
+            ) : null}
+
+            {/* Bukti Transfer Pelanggan */}
+            {selectedOrder.paymentProof ? (
+              <div className="hairline-frame rounded-[var(--radius-control)] bg-ink-2 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[length:var(--text-meta)] font-semibold text-ink-12">
+                    Bukti transfer pelanggan
+                  </p>
+                  <a
+                    href={selectedOrder.paymentProof.imageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)] hover:underline"
+                  >
+                    Buka gambar penuh
+                  </a>
+                </div>
+                <div className="mt-2 flex items-start gap-3">
+                  <a
+                    href={selectedOrder.paymentProof.imageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 overflow-hidden rounded-[8px] border-[0.5px] border-[var(--line)] bg-ink-3"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={selectedOrder.paymentProof.imageUrl}
+                      alt="Bukti transfer pelanggan"
+                      className="size-16 object-cover"
+                    />
+                  </a>
+                  <div className="min-w-0 flex-1 text-[length:var(--text-meta)] text-ink-11">
+                    {selectedOrder.paymentProof.senderName ? (
+                      <p className="text-ink-12">
+                        Pengirim: {selectedOrder.paymentProof.senderName}
+                      </p>
+                    ) : null}
+                    <p className="tabular-nums">
+                      Diunggah {formatDateTimeId(selectedOrder.paymentProof.uploadedAt)}
+                    </p>
+                    {selectedOrder.paymentProof.note ? (
+                      <p className="mt-0.5">{selectedOrder.paymentProof.note}</p>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
             ) : null}
 
             {/* Customer & Delivery */}
             <div className="hairline-frame divide-y-[0.5px] divide-[var(--line)] rounded-[var(--radius-control)] bg-ink-2 text-[length:var(--text-body)]">
               <div className="px-3.5 py-2.5">
-                <p className="text-[length:var(--text-meta)] text-ink-10">Pemesan & Penerima</p>
+                <p className="text-[length:var(--text-meta)] text-ink-10">Pemesan &amp; Penerima</p>
                 <p className="mt-0.5 text-ink-12">
                   {selectedOrder.customer.buyerName}
                   {selectedOrder.customer.recipientName &&
@@ -547,7 +687,7 @@ function OrdersContent() {
                     href={`https://wa.me/${normalizeWhatsAppNumber(
                       selectedOrder.customer.whatsapp
                     )}?text=${encodeURIComponent(
-                      `Halo ${selectedOrder.customer.buyerName}, kami dari FairyGift menginformasikan pesanan ${selectedOrder.orderNumber} (${formatRupiah(selectedOrder.totalPrice)}).`
+                      `Halo ${selectedOrder.customer.buyerName}, kami dari FairyGift menginformasikan pesanan ${selectedOrder.orderNumber} (${formatRupiah(selectedOrder.totalPrice + (selectedOrder.shippingFee ?? 0))}).`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -561,13 +701,16 @@ function OrdersContent() {
 
               <div className="px-3.5 py-2.5">
                 <p className="text-[length:var(--text-meta)] text-ink-10">
-                  Metode & Jadwal
+                  Metode &amp; Jadwal
                 </p>
                 <p className="mt-0.5 text-ink-12">
                   {selectedOrder.customer.deliveryMethod === "delivery"
                     ? "Diantar ke alamat"
                     : "Ambil di toko"}{" "}
                   · {formatDateId(selectedOrder.customer.deliveryDate)}
+                  {selectedOrder.customer.deliveryTimeSlot
+                    ? ` · ${formatTimeSlotLabel(selectedOrder.customer.deliveryTimeSlot)}`
+                    : ""}
                 </p>
                 {selectedOrder.customer.address ? (
                   <p className="mt-1 break-words text-[length:var(--text-meta)] text-ink-11">
@@ -636,15 +779,73 @@ function OrdersContent() {
                   ) : null}
                 </div>
               ))}
-              <div className="flex items-center justify-between px-3.5 py-2.5">
-                <span className="text-ink-11">Total tagihan</span>
-                <span className="tabular-nums text-[length:var(--text-title)] text-ink-12">
-                  {formatRupiah(selectedOrder.totalPrice)}
-                </span>
+              <div className="space-y-1 px-3.5 py-2.5">
+                <div className="flex items-center justify-between text-[length:var(--text-meta)]">
+                  <span className="text-ink-11">Subtotal produk</span>
+                  <span className="tabular-nums text-ink-12">
+                    {formatRupiah(selectedOrder.totalPrice)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[length:var(--text-meta)]">
+                  <span className="text-ink-11">Ongkos kirim</span>
+                  <span className="tabular-nums text-ink-12">
+                    {selectedOrder.customer.deliveryMethod === "pickup"
+                      ? "Gratis (Ambil di toko)"
+                      : typeof selectedOrder.shippingFee === "number"
+                        ? selectedOrder.shippingFee === 0
+                          ? "Gratis"
+                          : formatRupiah(selectedOrder.shippingFee)
+                        : "Belum diinput"}
+                  </span>
+                </div>
+                <div className="hairline-t flex items-center justify-between pt-1.5">
+                  <span className="font-medium text-ink-12">Total tagihan</span>
+                  <span className="tabular-nums text-[length:var(--text-title)] font-semibold text-ink-12">
+                    {formatRupiah(
+                      selectedOrder.totalPrice + (selectedOrder.shippingFee ?? 0)
+                    )}
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Separate Order Status Control */}
+            {/* Input Ongkos Kirim (Khusus Diantar) */}
+            {selectedOrder.customer.deliveryMethod === "delivery" &&
+            selectedOrder.orderStatus !== "Cancelled" ? (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="detail-shipping-fee"
+                  className="block text-[length:var(--text-body)] text-ink-12"
+                >
+                  Catat ongkos kirim (Rp)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="detail-shipping-fee"
+                    type="number"
+                    min={0}
+                    step={1000}
+                    value={draftShippingFee}
+                    onChange={(e) => setDraftShippingFee(e.target.value)}
+                    placeholder="Contoh: 20000"
+                    className="tabular-nums h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingShippingFee}
+                    onClick={() => void handleSaveShippingFee()}
+                    className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-3.5 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2 disabled:opacity-45"
+                  >
+                    {savingShippingFee ? "Menyimpan…" : "Simpan ongkir"}
+                  </button>
+                </div>
+                <p className="text-[11px] text-ink-10">
+                  Nominal ongkir akan langsung tampil di nota pelanggan agar total transfer transparan.
+                </p>
+              </div>
+            ) : null}
+
+            {/* Separate Order Status Control with State Machine Guard */}
             <div className="space-y-2.5">
               <label
                 htmlFor="detail-order-status"
@@ -659,11 +860,27 @@ function OrdersContent() {
                   onChange={(e) => setDraftOrderStatus(e.target.value as OrderStatus)}
                   className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-body)] text-ink-12 focus:bg-ink-4 focus:outline-none"
                 >
-                  {ORDER_STATUS_LIST.map((st) => (
-                    <option key={st} value={st}>
-                      {ORDER_STATUS_META[st].label}
-                    </option>
-                  ))}
+                  {ORDER_STATUS_LIST.map((st) => {
+                    const requiresPaid =
+                      st === "Processing" || st === "Ready" || st === "Completed";
+                    const blockedByUnpaid =
+                      requiresPaid && !isPaymentPaid && st !== selectedOrder.orderStatus;
+                    const blockedByCompleted =
+                      st === "Cancelled" &&
+                      selectedOrder.orderStatus === "Completed";
+                    const isDisabled = blockedByUnpaid || blockedByCompleted;
+
+                    return (
+                      <option key={st} value={st} disabled={isDisabled}>
+                        {ORDER_STATUS_META[st].label}
+                        {blockedByUnpaid
+                          ? " (Verifikasi Lunas dulu)"
+                          : blockedByCompleted
+                            ? " (Gunakan Refund)"
+                            : ""}
+                      </option>
+                    );
+                  })}
                 </select>
                 <button
                   type="button"
@@ -675,9 +892,9 @@ function OrdersContent() {
                 </button>
               </div>
 
-              {showUnpaidWarning ? (
+              {!isPaymentPaid && selectedOrder.orderStatus !== "Cancelled" ? (
                 <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
-                  Pembayaran masih menunggu konfirmasi. Pastikan dana atau bukti transfer sudah diterima sebelum menyiapkan atau menyelesaikan pesanan.
+                  Status Diproses, Siap, dan Selesai terkunci hingga pembayaran diverifikasi Lunas. Klik &ldquo;Konfirmasi pembayaran&rdquo; di bawah setelah mutasi diterima.
                 </p>
               ) : null}
             </div>
@@ -743,7 +960,7 @@ function OrdersContent() {
                 : draftPaymentStatus === "Paid"
                   ? "Tandai sudah dibayar"
                   : draftPaymentStatus === "Rejected"
-                    ? "Tolak pembayaran"
+                    ? "Tolak & batalkan pesanan"
                     : draftPaymentStatus === "Refunded"
                       ? "Simpan pengembalian dana"
                       : "Kembalikan ke menunggu"}
@@ -752,6 +969,42 @@ function OrdersContent() {
         }
       >
         <div className="space-y-4">
+          {selectedOrder?.paymentProof ? (
+            <div className="flex items-start gap-3 rounded-[var(--radius-control)] bg-ink-2 p-2.5">
+              <a
+                href={selectedOrder.paymentProof.imageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 overflow-hidden rounded-[8px] border-[0.5px] border-[var(--line)] bg-ink-3"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={selectedOrder.paymentProof.imageUrl}
+                  alt="Bukti transfer pelanggan"
+                  className="size-16 object-cover"
+                />
+              </a>
+              <div className="min-w-0 flex-1 text-[length:var(--text-meta)] text-ink-11">
+                <p className="font-medium text-ink-12">
+                  {selectedOrder.paymentProof.senderName
+                    ? `Pengirim: ${selectedOrder.paymentProof.senderName}`
+                    : "Bukti transfer terlampir"}
+                </p>
+                <p className="tabular-nums">
+                  {formatDateTimeId(selectedOrder.paymentProof.uploadedAt)}
+                </p>
+                <a
+                  href={selectedOrder.paymentProof.imageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[var(--fg-rose-text)] hover:underline"
+                >
+                  Lihat gambar penuh
+                </a>
+              </div>
+            </div>
+          ) : null}
+
           <div>
             <label
               htmlFor="verify-payment-select"
@@ -772,12 +1025,18 @@ function OrdersContent() {
             </select>
           </div>
 
+          {draftPaymentStatus === "Rejected" || draftPaymentStatus === "Refunded" ? (
+            <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
+              Pesanan akan otomatis diubah ke status Dibatalkan dan seluruh stok produk, kemasan, serta isi kado akan dikembalikan.
+            </p>
+          ) : null}
+
           <div>
             <label
               htmlFor="verify-note"
               className="block text-[length:var(--text-body)] text-ink-12"
             >
-              Catatan untuk internal <span className="text-ink-10">(opsional)</span>
+              Catatan verifikasi <span className="text-ink-10">(opsional, tampil di riwayat pelanggan)</span>
             </label>
             <textarea
               id="verify-note"

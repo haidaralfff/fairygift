@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionConfig } from "motion/react";
+import { AuthProvider } from "@/components/auth/auth-provider";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
@@ -64,7 +65,9 @@ export default function RootLayout({
         </a>
         <MotionConfig reducedMotion="user">
           <ToastProvider>
-            <CartProvider>{children}</CartProvider>
+            <AuthProvider>
+              <CartProvider>{children}</CartProvider>
+            </AuthProvider>
           </ToastProvider>
         </MotionConfig>
       </body>

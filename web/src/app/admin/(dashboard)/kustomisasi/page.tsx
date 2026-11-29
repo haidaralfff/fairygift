@@ -14,7 +14,10 @@ import { SegmentedToggle } from "@/components/ui/segmented-toggle";
 import { StatusDot } from "@/components/ui/status-dot";
 import { TactileSwitch } from "@/components/ui/tactile-switch";
 import { useToast } from "@/components/ui/toast";
-import { COMPONENT_CATEGORIES } from "@/lib/constants";
+import {
+  COMPONENT_CATEGORIES,
+  DEFAULT_PACKAGING_MAX_COMPONENTS,
+} from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from "@/lib/validators";
 import type {
@@ -36,7 +39,8 @@ interface FormState {
   colors: PackagingColor[];
   designs: string[];
   designInput: string;
-  // GiftComponent
+  maxComponents: string;
+  // Packaging & GiftComponent
   category: string;
   stock: string;
 }
@@ -56,6 +60,7 @@ function createEmptyForm(resource: TabResource): FormState {
     ],
     designs: ["Minimalis", "Pita Satin"],
     designInput: "",
+    maxComponents: String(DEFAULT_PACKAGING_MAX_COMPONENTS),
     category: DEFAULT_COMPONENT_CATEGORIES[0] || "Bunga",
     stock: "15",
   };
@@ -174,6 +179,8 @@ export default function AdminCustomizationsPage() {
       isAvailable: item.isAvailable,
       colors: item.colors.length > 0 ? item.colors : [{ name: "Cream", hex: "#F5F0E6" }],
       designs: item.designs.length > 0 ? item.designs : ["Minimalis"],
+      stock: typeof item.stock === "number" ? String(item.stock) : "15",
+      maxComponents: String(item.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS),
     });
     setFormError(null);
     setDirty(false);
@@ -324,10 +331,22 @@ export default function AdminCustomizationsPage() {
         setFormError("Minimal 1 varian desain kemasan.");
         return;
       }
+      const numericStock = Number(form.stock.replace(/[^\d]/g, ""));
+      if (!Number.isFinite(numericStock) || numericStock < 0) {
+        setFormError("Stok kemasan minimal 0.");
+        return;
+      }
+      const numericMax = Number(form.maxComponents.replace(/[^\d]/g, ""));
+      if (!Number.isFinite(numericMax) || numericMax < 1 || numericMax > 20) {
+        setFormError("Kapasitas maksimal isi kado harus antara 1 sampai 20 item.");
+        return;
+      }
       dataPayload = {
         name: form.name.trim(),
         description: form.description.trim(),
         price: Math.max(0, Math.round(numericPrice)),
+        stock: Math.round(numericStock),
+        maxComponents: Math.round(numericMax),
         colors: cleanColors,
         designs,
         imageUrl: form.imageUrl.trim(),
@@ -609,12 +628,13 @@ export default function AdminCustomizationsPage() {
           />
         ) : (
           <div className="no-scrollbar mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] shadow-[var(--shadow-table)]">
-            <table className="w-full min-w-[780px] border-collapse text-left">
+            <table className="w-full min-w-[860px] border-collapse text-left">
               <thead>
                 <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-12">
                   <th scope="col" className="px-3.5">Kemasan</th>
                   <th scope="col" className="px-3.5">Warna</th>
                   <th scope="col" className="px-3.5">Varian desain</th>
+                  <th scope="col" className="px-3.5">Kapasitas &amp; Stok</th>
                   <th scope="col" className="px-3.5">Harga</th>
                   <th scope="col" className="px-3.5">Status</th>
                   <th scope="col" className="px-3.5 text-right">Aksi</th>
@@ -662,8 +682,33 @@ export default function AdminCustomizationsPage() {
                         ))}
                       </div>
                     </td>
-                    <td className="max-w-[26ch] truncate px-3.5 text-ink-11">
+                    <td className="max-w-[24ch] truncate px-3.5 text-ink-11">
                       {item.designs.join(", ")}
+                    </td>
+                    <td className="tabular-nums px-3.5">
+                      <p className="text-[length:var(--text-meta)] text-ink-11">
+                        Maks. {item.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS} item
+                      </p>
+                      {typeof item.stock === "number" ? (
+                        <StatusDot
+                          tone={
+                            item.stock === 0
+                              ? "red"
+                              : item.stock <= 5
+                                ? "amber"
+                                : "green"
+                          }
+                          label={
+                            item.stock === 0
+                              ? "Habis (0)"
+                              : item.stock <= 5
+                                ? `${item.stock} (Menipis)`
+                                : `${item.stock} unit`
+                          }
+                        />
+                      ) : (
+                        <span className="text-[11px] text-ink-10">Stok belum diatur</span>
+                      )}
                     </td>
                     <td className="tabular-nums px-3.5 text-ink-12">
                       {formatRupiah(item.price)}
@@ -975,13 +1020,13 @@ export default function AdminCustomizationsPage() {
               />
             </div>
 
-            {formResource === "giftComponents" ? (
+            {formResource === "giftComponents" || formResource === "packagings" ? (
               <div>
                 <label
                   htmlFor="cust-stock"
                   className="block text-[length:var(--text-body)] text-ink-12"
                 >
-                  Stok tersedia
+                  {formResource === "packagings" ? "Stok kemasan" : "Stok tersedia"}
                 </label>
                 <input
                   id="cust-stock"
@@ -996,6 +1041,31 @@ export default function AdminCustomizationsPage() {
               </div>
             ) : null}
           </div>
+
+          {formResource === "packagings" ? (
+            <div>
+              <label
+                htmlFor="cust-max-components"
+                className="block text-[length:var(--text-body)] text-ink-12"
+              >
+                Kapasitas maks. isi kado (item)
+              </label>
+              <input
+                id="cust-max-components"
+                type="number"
+                min={1}
+                max={20}
+                step={1}
+                required
+                value={form.maxComponents}
+                onChange={(e) => updateField("maxComponents", e.target.value)}
+                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+              />
+              <p className="mt-1 text-[length:var(--text-meta)] text-ink-10">
+                Batas maksimal total item isi kado yang muat dirangkai dalam kemasan ini (1–20 item).
+              </p>
+            </div>
+          ) : null}
 
           {formResource === "giftComponents" ? (
             <div>

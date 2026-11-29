@@ -1,61 +1,142 @@
 import { NextResponse } from "next/server";
 import { COLLECTIONS } from "@/lib/constants";
-import { getDevOrderByNumber } from "@/lib/data/dev-order-store";
-import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import {
+  getDevOrderByNumber,
+  getDevPaymentLogs,
+} from "@/lib/data/dev-order-store";
+import {
+  getAdminDb,
+  isFirebaseAdminConfigured,
+  verifyRequestUser,
+} from "@/lib/firebase/admin";
 import { buildWhatsAppOrderMessage, buildWhatsAppOrderUrl } from "@/lib/format";
-import type { Order } from "@/types/domain";
+import { expireOverdueOrderInFirestore } from "@/lib/order-lifecycle";
+import type { Order, PaymentLog, PublicPaymentLog } from "@/types/domain";
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ orderNumber: string }> }
 ) {
   const { orderNumber } = await context.params;
+  const normalizedOrderNumber = decodeURIComponent(orderNumber).trim().toUpperCase();
   const { searchParams } = new URL(request.url);
   const token = searchParams.get("t") || "";
 
   let order: Order | null = null;
+  let paymentLogs: PublicPaymentLog[] = [];
+  let orderDocRef: FirebaseFirestore.DocumentReference | null = null;
 
   if (!isFirebaseAdminConfigured()) {
     if (process.env.NODE_ENV !== "production") {
-      order = getDevOrderByNumber(orderNumber) ?? null;
+      order = getDevOrderByNumber(normalizedOrderNumber) ?? null;
+      if (order) {
+        paymentLogs = getDevPaymentLogs(order.orderNumber);
+      }
     }
   } else {
-    const snap = await getAdminDb()
+    const db = getAdminDb();
+    const snap = await db
       .collection(COLLECTIONS.orders)
-      .where("orderNumber", "==", orderNumber)
+      .where("orderNumber", "==", normalizedOrderNumber)
       .limit(1)
       .get();
 
     if (!snap.empty) {
       const doc = snap.docs[0]!;
-      order = { ...(doc.data() as Omit<Order, "id">), id: doc.id };
+      orderDocRef = doc.ref;
+      const rawOrder: Order = {
+        ...(doc.data() as Omit<Order, "id">),
+        id: doc.id,
+      };
+      order = await expireOverdueOrderInFirestore(db, rawOrder);
     }
   }
 
   if (!order) {
-    return NextResponse.json({ error: "Pesanan tidak ditemukan." }, { status: 404 });
-  }
-
-  // PRD 7.2 privacy guard: require matching accessToken
-  if (!token || order.accessToken !== token) {
     return NextResponse.json(
-      { error: "Tautan nota pesanan tidak valid atau sudah tidak sesuai. Pastikan Anda membuka tautan lengkap dari halaman konfirmasi." },
-      { status: 403 }
+      { error: "Pesanan tidak ditemukan." },
+      { status: 404, headers: { "Cache-Control": "no-store" } }
     );
   }
 
-  return NextResponse.json({
-    order: {
-      id: order.id,
-      orderNumber: order.orderNumber,
-      customer: order.customer,
-      items: order.items,
-      totalPrice: order.totalPrice,
-      orderStatus: order.orderStatus,
-      paymentStatus: order.paymentStatus,
-      createdAt: order.createdAt,
+  const authenticatedUser = await verifyRequestUser(request);
+
+  if (
+    authenticatedUser &&
+    authenticatedUser.role !== "admin" &&
+    order.customerUid &&
+    order.customerUid !== authenticatedUser.uid
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Anda tidak memiliki akses ke pesanan pelanggan lain demi menjaga privasi data.",
+      },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const isOwnerOrAdmin =
+    Boolean(authenticatedUser) &&
+    (authenticatedUser!.role === "admin" ||
+      (order.customerUid && order.customerUid === authenticatedUser!.uid));
+
+  const hasValidToken = Boolean(token && order.accessToken === token);
+
+  // Must either be authenticated owner/admin or hold matching accessToken
+  if (!isOwnerOrAdmin && !hasValidToken) {
+    return NextResponse.json(
+      {
+        error:
+          "Untuk menjaga privasi data antar pelanggan, silakan masuk ke akun pemilik pesanan untuk melihat nota.",
+      },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  // Load paymentLogs for both authenticated owner/admin AND valid token holders
+  if (orderDocRef) {
+    const logsSnap = await orderDocRef
+      .collection("paymentLogs")
+      .orderBy("verifiedAt", "desc")
+      .get();
+
+    paymentLogs = logsSnap.docs.map((logDoc) => {
+      const logData = logDoc.data() as Omit<PaymentLog, "id">;
+      return {
+        id: logDoc.id,
+        fromStatus: logData.fromStatus,
+        toStatus: logData.toStatus,
+        note: logData.note || "",
+        verifiedAt: logData.verifiedAt,
+      };
+    });
+  }
+
+  return NextResponse.json(
+    {
+      order: {
+        id: order.id,
+        orderNumber: order.orderNumber,
+        customer: order.customer,
+        items: order.items,
+        totalPrice: order.totalPrice,
+        shippingFee: order.shippingFee,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+        paymentExpiresAt: order.paymentExpiresAt,
+        paymentProof: order.paymentProof,
+        cancelReason: order.cancelReason,
+        cancelledBy: order.cancelledBy,
+        cancelledAt: order.cancelledAt,
+        verifiedAt: order.verifiedAt,
+        createdAt: order.createdAt,
+        updatedAt: order.updatedAt,
+      },
+      paymentLogs,
+      whatsappUrl: buildWhatsAppOrderUrl(order),
+      whatsappMessage: buildWhatsAppOrderMessage(order),
     },
-    whatsappUrl: buildWhatsAppOrderUrl(order),
-    whatsappMessage: buildWhatsAppOrderMessage(order),
-  });
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
