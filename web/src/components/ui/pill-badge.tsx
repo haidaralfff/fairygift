@@ -1,6 +1,7 @@
 interface PillBadgeProps {
   tone?: "plum" | "amber" | "blue" | "green" | "red" | "neutral";
   size?: "sm" | "md";
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -16,13 +17,14 @@ const TONE_STYLES: Record<NonNullable<PillBadgeProps["tone"]>, string> = {
 export function PillBadge({
   tone = "neutral",
   size = "sm",
+  className,
   children,
 }: PillBadgeProps) {
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 text-[length:var(--text-meta)] leading-[var(--leading-meta)] ${
         size === "md" ? "h-6" : "h-[var(--badge-h)]"
-      } ${TONE_STYLES[tone]}`}
+      } ${TONE_STYLES[tone]} ${className ?? ""}`}
     >
       {children}
     </span>

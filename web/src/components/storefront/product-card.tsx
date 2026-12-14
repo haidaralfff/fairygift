@@ -2,7 +2,6 @@ import Link from "next/link";
 import NorthEastRoundedIcon from "@mui/icons-material/NorthEastRounded";
 import { PillBadge } from "@/components/ui/pill-badge";
 import { ResilientImage } from "@/components/ui/resilient-image";
-import { StatusDot } from "@/components/ui/status-dot";
 import { formatRupiah } from "@/lib/format";
 import type { Product } from "@/types/domain";
 
