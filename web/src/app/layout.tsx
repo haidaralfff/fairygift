@@ -16,7 +16,6 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
   display: "swap",
   variable: "--font-display-loaded",
 });
