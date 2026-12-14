@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+// @ts-expect-error - firebase/firestore subpath has no bundled types; declarations provided in src/types/firebase.d.ts
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -31,6 +32,6 @@ export function getClientAuth(): Auth {
   return getAuth(getFirebaseClientApp());
 }
 
-export function getClientDb(): Firestore {
+export function getClientDb(): ReturnType<typeof getFirestore> {
   return getFirestore(getFirebaseClientApp());
 }

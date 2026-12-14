@@ -41,9 +41,9 @@ export function AdminShell({ children }: AdminShellProps) {
 
   const [pendingCount, setPendingCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const accountMenuRef = useRef<HTMLDivElement>(null);
 
@@ -212,8 +212,8 @@ export function AdminShell({ children }: AdminShellProps) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--ground)] md:flex-row">
-      {/* Desktop Left Rail (252px) — Clean Workspace Concept */}
-      <aside className="surface-rail hidden h-dvh w-[252px] shrink-0 flex-col justify-between px-3 py-4 md:sticky md:top-0 md:flex">
+      {/* Desktop Left Rail (292px) — Clean Workspace Concept */}
+      <aside className="surface-rail hidden h-dvh w-[292px] shrink-0 flex-col justify-between px-3 py-4 md:sticky md:top-0 md:flex">
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center justify-between px-2.5 py-1">
             <Link
@@ -226,6 +226,14 @@ export function AdminShell({ children }: AdminShellProps) {
                 Admin
               </span>
             </Link>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Cari pesanan cepat (⌘K)"
+              className="touch-target inline-flex size-9 items-center justify-center rounded-[var(--radius-control)] bg-[var(--raised)] text-ink-11 shadow-[var(--shadow-button)] hover:text-ink-12"
+            >
+              <SearchRoundedIcon style={{ fontSize: 16 }} aria-hidden="true" />
+            </button>
           </div>
 
           <nav aria-label="Navigasi Admin" className="mt-5 flex-1 space-y-5 overflow-y-auto pr-0.5">
@@ -274,6 +282,22 @@ export function AdminShell({ children }: AdminShellProps) {
             ))}
           </nav>
         </div>
+
+        {/* Rail Notice (pinned foot) — hanya saat ada pembayaran menunggu */}
+        {pendingCount > 0 ? (
+          <div className="mt-4 rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-body)] text-[var(--amber-11)]">
+            <div className="flex items-center justify-between gap-2">
+              <span>{pendingCount} pembayaran menunggu verifikasi</span>
+              <button
+                type="button"
+                onClick={() => router.push("/admin/pembayaran")}
+                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] bg-ink-2 px-2.5 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
+              >
+                Periksa
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         {/* Bottom Utility Links & Profile Switcher */}
         <div className="hairline-t mt-3 space-y-1 pt-3">
@@ -387,14 +411,6 @@ export function AdminShell({ children }: AdminShellProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Cari pesanan cepat"
-            className="touch-target inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] bg-[var(--raised)] text-ink-11 shadow-[var(--shadow-button)] hover:text-ink-12"
-          >
-            <SearchRoundedIcon style={{ fontSize: 18 }} aria-hidden="true" />
-          </button>
           <ThemeToggle />
           <button
             type="button"
@@ -509,22 +525,15 @@ export function AdminShell({ children }: AdminShellProps) {
             <h1 className="truncate text-ink-12">{currentMeta.title}</h1>
           </div>
 
-          <div className="flex items-center gap-3">
+         <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Cari pesanan cepat (Ctrl+K)"
-              className="inline-flex h-[var(--control-h-compact)] w-64 items-center justify-between rounded-[var(--radius-control)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-10 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-3 hover:text-ink-12"
+              aria-label="Cari pesanan cepat (⌘K)"
+              className="touch-target inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] bg-[var(--raised)] text-ink-11 shadow-[var(--shadow-button)] hover:text-ink-12"
             >
-              <span className="inline-flex items-center gap-2 truncate">
-                <SearchRoundedIcon style={{ fontSize: 15 }} className="shrink-0 text-ink-9" aria-hidden="true" />
-                <span className="truncate">Cari pesanan / pelanggan…</span>
-              </span>
-              <kbd className="rounded-[var(--radius-xs)] bg-[var(--raised)] px-1.5 py-0.5 font-mono text-[11px] text-ink-10 shadow-[var(--shadow-button)]">
-                ⌘K
-              </kbd>
+              <SearchRoundedIcon style={{ fontSize: 18 }} aria-hidden="true" />
             </button>
-
             <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-2 px-2.5 py-1 text-[length:var(--text-meta)] text-ink-11">
               <span
                 aria-hidden="true"
@@ -547,73 +556,73 @@ export function AdminShell({ children }: AdminShellProps) {
           ) : null}
           {children}
         </main>
-      </div>
 
-      {/* Quick Order Search Modal (⌘K) */}
-      <ModalSheet
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        title="Cari cepat & pintasan"
-        size="confirm"
-      >
-        <form onSubmit={handleSearchSubmit} className="space-y-4">
-          <div className="relative">
-            <SearchRoundedIcon
-              style={{ fontSize: 17 }}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-9"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Ketik no. pesanan (FG-2026-0001), nama, atau WhatsApp…"
-              className="h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 pr-3 pl-9 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--primary-bg)] px-4 text-[length:var(--text-body)] text-[var(--primary-fg)] shadow-[var(--shadow-primary)]"
-          >
-            Cari di daftar pesanan
-          </button>
-
-          <div className="hairline-t pt-3">
-            <p className="text-[length:var(--text-meta)] text-ink-10">Pintasan menu</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <Link
-                href="/admin/pembayaran"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
-              >
-                Antrean pembayaran
-              </Link>
-              <Link
-                href="/admin/pesanan?orderStatus=Processing"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
-              >
-                Sedang disiapkan
-              </Link>
-              <Link
-                href="/admin/produk"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
-              >
-                Kelola produk
-              </Link>
-              <Link
-                href="/admin/kustomisasi"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
-              >
-                Kemasan & isi kado
-              </Link>
+        {/* Quick Order Search Modal (⌘K) */}
+        <ModalSheet
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          title="Cari cepat & pintasan"
+          size="confirm"
+        >
+          <form onSubmit={handleSearchSubmit} className="space-y-4">
+            <div className="relative">
+              <SearchRoundedIcon
+                style={{ fontSize: 17 }}
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-9"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Ketik no. pesanan (FG-2026-0001), nama, atau WhatsApp…"
+                className="h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 pr-3 pl-9 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
+              />
             </div>
-          </div>
-        </form>
-      </ModalSheet>
+
+            <button
+              type="submit"
+              className="inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--primary-bg)] px-4 text-[length:var(--text-body)] text-[var(--primary-fg)] shadow-[var(--shadow-primary)]"
+            >
+              Cari di daftar pesanan
+            </button>
+
+            <div className="hairline-t pt-3">
+              <p className="text-[length:var(--text-meta)] text-ink-10">Pintasan menu</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link
+                  href="/admin/pembayaran"
+                  onClick={() => setSearchOpen(false)}
+                  className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
+                >
+                  Antrean pembayaran
+                </Link>
+                <Link
+                  href="/admin/pesanan?orderStatus=Processing"
+                  onClick={() => setSearchOpen(false)}
+                  className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
+                >
+                  Sedang disiapkan
+                </Link>
+                <Link
+                  href="/admin/produk"
+                  onClick={() => setSearchOpen(false)}
+                  className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
+                >
+                  Kelola produk
+                </Link>
+                <Link
+                  href="/admin/kustomisasi"
+                  onClick={() => setSearchOpen(false)}
+                  className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
+                >
+                  Kemasan & isi kado
+                </Link>
+              </div>
+            </div>
+          </form>
+        </ModalSheet>
+      </div>
     </div>
   );
 }

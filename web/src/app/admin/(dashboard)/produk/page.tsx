@@ -10,7 +10,6 @@ import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import { useAdminAuth } from "@/components/admin/admin-auth-provider";
 import { ModalSheet } from "@/components/ui/modal-sheet";
-import { PillBadge } from "@/components/ui/pill-badge";
 import { ResilientImage } from "@/components/ui/resilient-image";
 import { StatusDot } from "@/components/ui/status-dot";
 import { TactileSwitch } from "@/components/ui/tactile-switch";
@@ -29,7 +28,6 @@ interface ProductFormState {
   contentsText: string;
   imageUrl: string;
   isAvailable: boolean;
-  isFeatured: boolean;
 }
 
 function emptyProductForm(defaultCategoryId: string): ProductFormState {
@@ -42,7 +40,6 @@ function emptyProductForm(defaultCategoryId: string): ProductFormState {
     contentsText: "",
     imageUrl: "",
     isAvailable: true,
-    isFeatured: false,
   };
 }
 
@@ -57,7 +54,7 @@ export default function AdminProductsPage() {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<
-    "all" | "available" | "inactive" | "featured"
+    "all" | "available" | "inactive"
   >("all");
 
   // Add / Edit Modal state
@@ -113,7 +110,6 @@ export default function AdminProductsPage() {
       }
       if (statusFilter === "available" && !p.isAvailable) return false;
       if (statusFilter === "inactive" && p.isAvailable) return false;
-      if (statusFilter === "featured" && !p.isFeatured) return false;
       if (!needle) return true;
       return (
         p.name.toLowerCase().includes(needle) ||
@@ -143,7 +139,6 @@ export default function AdminProductsPage() {
       contentsText: (product.contents || []).join(", "),
       imageUrl: product.imageUrl,
       isAvailable: product.isAvailable,
-      isFeatured: Boolean(product.isFeatured),
     });
     setFormError(null);
     setDirty(false);
@@ -238,7 +233,6 @@ export default function AdminProductsPage() {
       contents,
       imageUrl: form.imageUrl.trim(),
       isAvailable: form.isAvailable,
-      isFeatured: form.isFeatured,
     };
 
     setSaving(true);
@@ -375,7 +369,7 @@ export default function AdminProductsPage() {
             value={statusFilter}
             onChange={(e) =>
               setStatusFilter(
-                e.target.value as "all" | "available" | "inactive" | "featured"
+                e.target.value as "all" | "available" | "inactive"
               )
             }
             aria-label="Filter status produk"
@@ -384,7 +378,6 @@ export default function AdminProductsPage() {
             <option value="all">Semua status</option>
             <option value="available">Tersedia</option>
             <option value="inactive">Nonaktif</option>
-            <option value="featured">Unggulan</option>
           </select>
         </div>
 
@@ -455,16 +448,13 @@ export default function AdminProductsPage() {
                         alt={product.name}
                         className="size-8 shrink-0 rounded-[var(--radius-control)]"
                       />
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="max-w-[26ch] truncate text-ink-12">
-                            {product.name}
-                          </p>
-                          {product.isFeatured ? (
-                            <PillBadge tone="plum">Unggulan</PillBadge>
-                          ) : null}
-                        </div>
-                        <p className="max-w-[36ch] truncate text-[length:var(--text-meta)] text-ink-10">
+                       <div className="min-w-0">
+                         <div className="flex flex-wrap items-center gap-1.5">
+                           <p className="max-w-[26ch] truncate text-ink-12">
+                             {product.name}
+                           </p>
+                         </div>
+                         <p className="max-w-[36ch] truncate text-[length:var(--text-meta)] text-ink-10">
                           {product.description}
                         </p>
                       </div>
@@ -752,22 +742,6 @@ export default function AdminProductsPage() {
                 checked={form.isAvailable}
                 onCheckedChange={(v) => updateField("isAvailable", v)}
                 ariaLabel="Tersedia untuk dipesan"
-              />
-            </div>
-
-            <div className="hairline-t flex items-center justify-between gap-3 pt-3">
-              <div>
-                <p className="text-[length:var(--text-body)] text-ink-12">
-                  Tampilkan di Produk Unggulan
-                </p>
-                <p className="text-[length:var(--text-meta)] text-ink-10">
-                  Muncul pada bagian unggulan di beranda toko.
-                </p>
-              </div>
-              <TactileSwitch
-                checked={form.isFeatured}
-                onCheckedChange={(v) => updateField("isFeatured", v)}
-                ariaLabel="Tampilkan di Produk Unggulan"
               />
             </div>
           </div>

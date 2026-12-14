@@ -179,7 +179,7 @@ export default function AdminCustomizationsPage() {
       isAvailable: item.isAvailable,
       colors: item.colors.length > 0 ? item.colors : [{ name: "Cream", hex: "#F5F0E6" }],
       designs: item.designs.length > 0 ? item.designs : ["Minimalis"],
-      stock: typeof item.stock === "number" ? String(item.stock) : "15",
+      designInput: "",
       maxComponents: String(item.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS),
     });
     setFormError(null);
@@ -1020,52 +1020,27 @@ export default function AdminCustomizationsPage() {
               />
             </div>
 
-            {formResource === "giftComponents" || formResource === "packagings" ? (
-              <div>
-                <label
-                  htmlFor="cust-stock"
-                  className="block text-[length:var(--text-body)] text-ink-12"
-                >
-                  {formResource === "packagings" ? "Stok kemasan" : "Stok tersedia"}
-                </label>
-                <input
-                  id="cust-stock"
-                  type="number"
-                  min={0}
-                  step={1}
-                  required
-                  value={form.stock}
-                  onChange={(e) => updateField("stock", e.target.value)}
-                  className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
-                />
-              </div>
-            ) : null}
+             {formResource === "giftComponents" || formResource === "packagings" ? (
+                <div>
+                  <label
+                    htmlFor="cust-stock"
+                    className="block text-[length:var(--text-body)] text-ink-12"
+                  >
+                    {formResource === "packagings" ? "Stok kemasan" : "Stok tersedia"}
+                  </label>
+                  <input
+                    id="cust-stock"
+                    type="number"
+                    min={0}
+                    step={1}
+                    required
+                    value={form.stock}
+                    onChange={(e) => updateField("stock", e.target.value)}
+                    className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+                  />
+                </div>
+              ) : null}
           </div>
-
-          {formResource === "packagings" ? (
-            <div>
-              <label
-                htmlFor="cust-max-components"
-                className="block text-[length:var(--text-body)] text-ink-12"
-              >
-                Kapasitas maks. isi kado (item)
-              </label>
-              <input
-                id="cust-max-components"
-                type="number"
-                min={1}
-                max={20}
-                step={1}
-                required
-                value={form.maxComponents}
-                onChange={(e) => updateField("maxComponents", e.target.value)}
-                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
-              />
-              <p className="mt-1 text-[length:var(--text-meta)] text-ink-10">
-                Batas maksimal total item isi kado yang muat dirangkai dalam kemasan ini (1–20 item).
-              </p>
-            </div>
-          ) : null}
 
           {formResource === "giftComponents" ? (
             <div>
@@ -1090,60 +1065,77 @@ export default function AdminCustomizationsPage() {
             </div>
           ) : null}
 
-          {formResource === "packagings" ? (
-            <>
-              {/* Dynamic Colors */}
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[length:var(--text-body)] text-ink-12">
-                    Pilihan warna
-                  </span>
-                  <button
-                    type="button"
-                    onClick={addColorRow}
-                    className="inline-flex h-[var(--control-h-inline)] items-center gap-1 rounded-full bg-[var(--raised)] px-2.5 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
-                  >
-                    <AddRoundedIcon style={{ fontSize: 15 }} aria-hidden="true" />
-                    Tambah warna
-                  </button>
-                </div>
-                <div className="mt-2 space-y-2">
-                  {form.colors.map((col, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <input
-                        type="color"
-                        value={col.hex.startsWith("#") && col.hex.length === 7 ? col.hex : "#F5F0E6"}
-                        onChange={(e) => updateColorRow(idx, { hex: e.target.value })}
-                        aria-label={`Pilih warna ${idx + 1}`}
-                        className="h-[var(--control-h)] w-11 shrink-0 cursor-pointer rounded-[var(--radius-control)] border-0 bg-ink-3 p-1"
-                      />
-                      <input
-                        type="text"
-                        value={col.name}
-                        onChange={(e) => updateColorRow(idx, { name: e.target.value })}
-                        placeholder="Nama warna"
-                        aria-label={`Nama warna ${idx + 1}`}
-                        className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
-                      />
-                      <input
-                        type="text"
-                        value={col.hex}
-                        onChange={(e) => updateColorRow(idx, { hex: e.target.value })}
-                        placeholder="#F5F0E6"
-                        aria-label={`Kode warna ${idx + 1}`}
-                        className="font-mono h-[var(--control-h)] w-24 rounded-[var(--radius-control)] border-0 bg-ink-3 px-2.5 text-[length:var(--text-meta)] text-ink-12"
-                      />
-                      <button
-                        type="button"
-                        disabled={form.colors.length <= 1}
-                        onClick={() => removeColorRow(idx)}
-                        aria-label={`Hapus warna ${col.name}`}
-                        className="touch-target inline-flex size-8 items-center justify-center rounded-[var(--radius-control)] bg-ink-3 text-ink-10 hover:text-[var(--red-11)] disabled:opacity-40"
-                      >
-                        <CloseRoundedIcon style={{ fontSize: 16 }} aria-hidden="true" />
-                      </button>
-                    </div>
-                  ))}
+           {formResource === "packagings" ? (
+             <div>
+               <label
+                 htmlFor="cust-max-components"
+                 className="block text-[length:var(--text-body)] text-ink-12"
+               >
+                 Kapasitas maks. isi kado (item)
+               </label>
+               <input
+                 id="cust-max-components"
+                 type="number"
+                 min={1}
+                 max={20}
+                 step={1}
+                 required
+                 value={form.maxComponents}
+                 onChange={(e) => updateField("maxComponents", e.target.value)}
+                 className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+               />
+               <p className="mt-1 text-[length:var(--text-meta)] text-ink-10">
+                 Batas maksimal total item isi kado yang muat dirangkai dalam kemasan ini (1–20 item).
+               </p>
+             </div>
+           ) : null}
+
+           {formResource === "packagings" ? (
+             <>
+               {/* Dynamic Colors */}
+               <div>
+                 <div className="flex items-center justify-between">
+                   <span className="text-[length:var(--text-body)] text-ink-12">
+                     Pilihan warna
+                   </span>
+                   <button
+                     type="button"
+                     onClick={addColorRow}
+                     className="inline-flex h-[var(--control-h-inline)] items-center gap-1 rounded-full bg-[var(--raised)] px-2.5 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
+                   >
+                     <AddRoundedIcon style={{ fontSize: 15 }} aria-hidden="true" />
+                     Tambah warna
+                   </button>
+                 </div>
+                 <div className="mt-2 space-y-2">
+                    {form.colors.map((col, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          value={col.hex.startsWith("#") && col.hex.length === 7 ? col.hex : "#F5F0E6"}
+                          onChange={(e) => updateColorRow(idx, { hex: e.target.value })}
+                          aria-label={`Pilih warna ${idx + 1}`}
+                          className="h-[var(--control-h)] w-11 shrink-0 cursor-pointer rounded-[var(--radius-control)] border-0 bg-ink-3 p-1"
+                        />
+                        <input
+                          type="text"
+                          value={col.name}
+                          onChange={(e) => updateColorRow(idx, { name: e.target.value })}
+                          placeholder="Nama warna"
+                          aria-label={`Nama warna ${idx + 1}`}
+                          className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+                        />
+                        <button
+                          type="button"
+                          disabled={form.colors.length <= 1}
+                          onClick={() => removeColorRow(idx)}
+                          aria-label={`Hapus warna ${col.name}`}
+                          className="touch-target inline-flex size-8 items-center justify-center rounded-[var(--radius-control)] bg-ink-3 text-ink-10 hover:text-[var(--red-11)] disabled:opacity-40"
+                        >
+                          <CloseRoundedIcon style={{ fontSize: 16 }} aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))}
                 </div>
               </div>
 

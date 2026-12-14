@@ -340,20 +340,6 @@ function OrdersContent() {
 
           <div className="flex flex-wrap items-center gap-2">
             <select
-              aria-label="Filter status pembayaran"
-              value={paymentFilter}
-              onChange={(e) => setPaymentFilter(e.target.value)}
-              className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-body)] text-ink-12 focus:bg-ink-4 focus:outline-none"
-            >
-              <option value="Semua">Semua status bayar</option>
-              {PAYMENT_STATUS_LIST.map((ps) => (
-                <option key={ps} value={ps}>
-                  {PAYMENT_STATUS_META[ps].label}
-                </option>
-              ))}
-            </select>
-
-            <select
               aria-label="Urutkan pesanan"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "newest" | "deadline")}
