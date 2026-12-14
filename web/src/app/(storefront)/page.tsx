@@ -10,7 +10,6 @@ import FavoriteBorderRoundedIcon from "@mui/icons-material/FavoriteBorderRounded
 import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
 import InventoryOutlinedIcon from "@mui/icons-material/InventoryOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
-import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ResilientImage } from "@/components/ui/resilient-image";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
@@ -161,7 +160,7 @@ export default async function HomePage() {
                 href="/custom-gift"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
               >
-                <AutoAwesomeOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
+                <CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
                 <span>Rangkai kado custom</span>
               </Link>
 
@@ -203,16 +202,11 @@ export default async function HomePage() {
       <section aria-label="Keunggulan FairyGift">
         <div className="mx-auto max-w-[1200px] px-4 md:px-6">
           <div className="hairline-b grid grid-cols-1 gap-x-8 gap-y-7 py-10 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUE_PILLARS.map((pillar, idx) => {
+            {VALUE_PILLARS.map((pillar) => {
               const Icon = pillar.icon;
               return (
-                <ScrollReveal
-                  key={pillar.title}
-                  delay={idx * 0.06}
-                  y={18}
-                  className="flex flex-col items-start"
-                >
-                  <span className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)]">
+                <div key={pillar.title} className="flex flex-col items-start">
+                  <span className="inline-flex size-9 items-center justify-center rounded-[var(--radius-container)] bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)]">
                     <Icon style={{ fontSize: 18 }} aria-hidden="true" />
                   </span>
                   <h2 className="mt-3.5 text-[length:var(--text-title)] font-semibold leading-[var(--leading-title)] text-ink-12">
@@ -221,7 +215,7 @@ export default async function HomePage() {
                   <p className="mt-1.5 text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
                     {pillar.description}
                   </p>
-                </ScrollReveal>
+                </div>
               );
             })}
           </div>
@@ -234,7 +228,7 @@ export default async function HomePage() {
         className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 md:pt-14"
       >
         <div className="hairline-b grid grid-cols-1 items-center gap-6 pb-12 lg:grid-cols-12">
-          <ScrollReveal y={18} className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <h2
               id="categories-heading"
               className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]"
@@ -251,19 +245,19 @@ export default async function HomePage() {
               <span>Lihat semua kategori</span>
               <ArrowForwardRoundedIcon style={{ fontSize: 17 }} aria-hidden="true" />
             </Link>
-          </ScrollReveal>
+          </div>
 
           <ul className="flex flex-wrap items-center gap-2.5 lg:col-span-7 lg:justify-end">
-            {categories.map((cat, idx) => {
+            {categories.map((cat) => {
               const Icon = getCategoryIcon(cat.slug);
               const count = categoryCounts.get(cat.id) ?? 0;
               return (
-                <ScrollReveal key={cat.id} as="li" delay={idx * 0.045} y={14}>
+                <li key={cat.id} className="motion-reduce:hover:translate-y-0">
                   <Link
                     href={`/katalog?kategori=${encodeURIComponent(cat.slug)}`}
-                    className="group inline-flex items-center gap-2.5 rounded-full border-[0.5px] border-[var(--line)] bg-[var(--raised)] py-1.5 pr-3.5 pl-1.5 shadow-[var(--shadow-button)] transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--fg-rose-border)] hover:bg-[var(--fg-rose-soft)] motion-reduce:hover:translate-y-0"
+                    className="group inline-flex items-center gap-2.5 rounded-full border-[0.5px] border-[var(--line)] bg-[var(--raised)] py-1.5 pr-3.5 pl-1.5 shadow-[var(--shadow-button)] transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--fg-rose-border)] hover:bg-[var(--fg-rose-soft)]"
                   >
-                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)] transition-colors group-hover:bg-[var(--fg-rose)] group-hover:text-[var(--fg-rose-fg)]">
+                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-container)] bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)] transition-colors group-hover:bg-[var(--fg-rose)] group-hover:text-[var(--fg-rose-fg)]">
                       <Icon style={{ fontSize: 17 }} aria-hidden="true" />
                     </span>
                     <span className="text-[length:var(--text-body)] font-medium text-ink-12 transition-colors group-hover:text-[var(--fg-rose-text)]">
@@ -273,7 +267,7 @@ export default async function HomePage() {
                       {count} paket
                     </span>
                   </Link>
-                </ScrollReveal>
+                </li>
               );
             })}
           </ul>
@@ -285,7 +279,7 @@ export default async function HomePage() {
         aria-labelledby="featured-heading"
         className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16"
       >
-        <ScrollReveal y={18} className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2
               id="featured-heading"
@@ -305,16 +299,11 @@ export default async function HomePage() {
             <span>Lihat semua paket</span>
             <ArrowForwardRoundedIcon className="text-ink-10" style={{ fontSize: 15 }} aria-hidden="true" />
           </Link>
-        </ScrollReveal>
+        </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {displayProducts.map((product, idx) => (
-            <ScrollReveal key={product.id} delay={(idx % 3) * 0.07} y={22} className="h-full">
-              <ProductCard
-                product={product}
-                priority={idx < 3}
-              />
-            </ScrollReveal>
+          {displayProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>
@@ -325,7 +314,7 @@ export default async function HomePage() {
         className="border-y-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] py-12 md:py-16"
       >
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 md:px-6 lg:grid-cols-12">
-          <ScrollReveal y={20} className="lg:col-span-6">
+          <div className="lg:col-span-6">
             <h2
               id="custom-spotlight-heading"
               className="font-display max-w-[20ch] text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink-12 md:text-[32px]"
@@ -372,7 +361,7 @@ export default async function HomePage() {
                 href="/custom-gift"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
               >
-                <AutoAwesomeOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
+                <CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
                 <span>Mulai rangkai hadiah</span>
               </Link>
 
@@ -385,10 +374,10 @@ export default async function HomePage() {
                 </p>
               ) : null}
             </div>
-          </ScrollReveal>
+          </div>
 
           {/* Staggered Unboxed Editorial Diptych */}
-          <ScrollReveal delay={0.1} y={24} className="grid grid-cols-2 items-start gap-4 lg:col-span-6">
+          <div className="grid grid-cols-2 items-start gap-4 lg:col-span-6">
             <figure>
               <div className="aspect-square overflow-hidden rounded-[16px] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--panel)]">
                 <ResilientImage
@@ -413,7 +402,7 @@ export default async function HomePage() {
                 Kemasan &amp; Hardbox Eksklusif
               </figcaption>
             </figure>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
 
@@ -423,21 +412,19 @@ export default async function HomePage() {
         className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-12"
       >
         <div className="lg:col-span-6">
-          <ScrollReveal y={18}>
             <h2
               id="how-it-works-heading"
               className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]"
             >
               Dari memilih hingga terkirim rapi
             </h2>
-          </ScrollReveal>
 
           <ol className="relative mt-7 ml-3 space-y-7 border-l-[0.5px] border-[var(--fg-rose-border)] pl-7">
-            {HOW_IT_WORKS.map((item, idx) => (
-              <ScrollReveal key={item.step} as="li" delay={idx * 0.08} y={16} className="relative">
+            {HOW_IT_WORKS.map((item) => (
+              <li key={item.step} className="relative">
                 <span
                   aria-hidden="true"
-                  className="tabular-nums absolute -left-[41px] top-0.5 inline-flex size-7 items-center justify-center rounded-full border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] text-[length:var(--text-meta)] font-semibold text-[var(--fg-rose-text)]"
+                  className="tabular-nums absolute -left-[41px] top-0.5 inline-flex size-7 items-center justify-center rounded-[var(--radius-container)] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] text-[length:var(--text-meta)] font-semibold text-[var(--fg-rose-text)]"
                 >
                   {item.step}
                 </span>
@@ -447,12 +434,12 @@ export default async function HomePage() {
                 <p className="mt-1.5 max-w-[48ch] text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
                   {item.description}
                 </p>
-              </ScrollReveal>
+              </li>
             ))}
           </ol>
         </div>
 
-        <ScrollReveal delay={0.08} y={20} className="lg:col-span-6">
+        <div className="lg:col-span-6">
           <h2 className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]">
             Pertanyaan yang sering diajukan
           </h2>
@@ -474,12 +461,12 @@ export default async function HomePage() {
               </details>
             ))}
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
       {/* 7. Open Typographic Closing CTA (zero outer box) */}
       <section className="hairline-t fg-hero-surface">
-        <ScrollReveal y={20} duration={0.55} className="mx-auto max-w-[1200px] px-4 py-14 text-center md:px-6 md:py-20">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 text-center md:px-6 md:py-20">
           <h2 className="font-display mx-auto max-w-[22ch] text-[26px] font-semibold leading-[1.16] tracking-[-0.02em] text-ink-12 md:text-[32px]">
             Siap merangkai hadiah yang paling berkesan untuk orang terdekat?
           </h2>
@@ -493,8 +480,8 @@ export default async function HomePage() {
               href="/custom-gift"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
             >
-              <AutoAwesomeOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-              <span>Rangkai kado sekarang</span>
+<CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
+                <span>Rangkai kado sekarang</span>
             </Link>
 
             <Link
@@ -504,7 +491,7 @@ export default async function HomePage() {
               <span>Lihat katalog paket</span>
             </Link>
           </div>
-        </ScrollReveal>
+        </div>
       </section>
     </div>
   );
