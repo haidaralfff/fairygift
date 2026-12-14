@@ -27,16 +27,16 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           className="size-full transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
 
-        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
-          <PillBadge tone={product.isFeatured ? "plum" : "neutral"}>
+        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-1.5">
+          <PillBadge tone={product.isFeatured ? "plum" : "neutral"} className="max-w-[110px] overflow-hidden whitespace-nowrap">
             {product.categoryName}
           </PillBadge>
-          <span className="inline-flex h-[var(--badge-h)] items-center rounded-full bg-[color-mix(in_oklab,var(--panel)_92%,transparent)] px-2 shadow-[var(--shadow-button)] backdrop-blur-sm">
-            <StatusDot
-              tone={product.isAvailable ? "green" : "neutral"}
-              label={product.isAvailable ? "Tersedia" : "Habis"}
-              muted={!product.isAvailable}
-            />
+          <span className="inline-flex h-[var(--badge-h)] items-center rounded-full bg-[var(--plum-3)] text-[var(--plum-11)] px-2.5 text-[10px] font-medium">
+            {product.isAvailable ? (
+              <span className="align-middle">Tersedia</span>
+            ) : (
+              <span className="align-middle">Habis</span>
+            )}
           </span>
         </div>
       </div>

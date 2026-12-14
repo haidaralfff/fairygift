@@ -27,9 +27,10 @@ export function ResilientImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex items-center justify-center bg-ink-2 text-ink-9 ${className}`}
+        className={`flex items-center justify-center rounded-[var(--radius-control)] bg-[var(--ink-3)] border border-[var(--line)] text-[var(--ink-8)] shadow-sm ${className}`}
       >
-        <CardGiftcardOutlinedIcon style={{ fontSize: 20 }} aria-hidden="true" />
+        <CardGiftcardOutlinedIcon style={{ fontSize: 20, color: "var(--ink-11)" }} aria-hidden="true" />
+        <span className="ml-1 text-xs font-medium text-[var(--ink-11)]">Gambar gagal muat</span>
       </div>
     );
   }
