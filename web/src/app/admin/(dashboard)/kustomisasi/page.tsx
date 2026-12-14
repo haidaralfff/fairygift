@@ -707,7 +707,7 @@ export default function AdminCustomizationsPage() {
                           }
                         />
                       ) : (
-                        <span className="text-[11px] text-ink-10">Stok belum diatur</span>
+                        <span className="text-[length:var(--text-meta)] text-ink-10">Stok belum diatur</span>
                       )}
                     </td>
                     <td className="tabular-nums px-3.5 text-ink-12">
@@ -996,7 +996,7 @@ export default function AdminCustomizationsPage() {
                     ? "Ferrero Rocher 3 pcs"
                     : "Minimalist Warm Wishes"
               }
-              className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
 
@@ -1016,7 +1016,7 @@ export default function AdminCustomizationsPage() {
                 required
                 value={form.price}
                 onChange={(e) => updateField("price", e.target.value)}
-                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
               />
             </div>
 
@@ -1036,7 +1036,7 @@ export default function AdminCustomizationsPage() {
                   required
                   value={form.stock}
                   onChange={(e) => updateField("stock", e.target.value)}
-                  className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+                  className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
                 />
               </div>
             ) : null}
@@ -1059,7 +1059,7 @@ export default function AdminCustomizationsPage() {
                 required
                 value={form.maxComponents}
                 onChange={(e) => updateField("maxComponents", e.target.value)}
-                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
               />
               <p className="mt-1 text-[length:var(--text-meta)] text-ink-10">
                 Batas maksimal total item isi kado yang muat dirangkai dalam kemasan ini (1–20 item).
@@ -1079,7 +1079,7 @@ export default function AdminCustomizationsPage() {
                 id="cust-category"
                 value={form.category}
                 onChange={(e) => updateField("category", e.target.value)}
-                className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+                className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
               >
                 {DEFAULT_COMPONENT_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -1123,7 +1123,7 @@ export default function AdminCustomizationsPage() {
                         onChange={(e) => updateColorRow(idx, { name: e.target.value })}
                         placeholder="Nama warna"
                         aria-label={`Nama warna ${idx + 1}`}
-                        className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+                        className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
                       />
                       <input
                         type="text"
@@ -1131,7 +1131,7 @@ export default function AdminCustomizationsPage() {
                         onChange={(e) => updateColorRow(idx, { hex: e.target.value })}
                         placeholder="#F5F0E6"
                         aria-label={`Kode warna ${idx + 1}`}
-                        className="font-mono h-[var(--control-h)] w-24 rounded-[var(--radius-control)] border-0 bg-ink-3 px-2.5 text-[length:var(--text-meta)] text-ink-12"
+                        className="font-mono h-[var(--control-h)] w-24 rounded-[var(--radius-control)] border-0 bg-ink-3 px-2.5 text-[length:var(--text-meta)] text-ink-12 focus:bg-ink-4 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1168,7 +1168,7 @@ export default function AdminCustomizationsPage() {
                       }
                     }}
                     placeholder="Contoh: Floral Foil"
-                    className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+                    className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -1212,7 +1212,7 @@ export default function AdminCustomizationsPage() {
                 className="size-16 shrink-0 rounded-[var(--radius-control)]"
               />
               <div className="flex-1 space-y-1.5">
-                <label className="touch-target inline-flex h-[var(--control-h)] cursor-pointer items-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-3 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3">
+                <label className="touch-target inline-flex h-[var(--control-h)] cursor-pointer items-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-3 text-[length:var(--text-field)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3">
                   <FileUploadOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
                   <span>{uploading ? "Mengunggah…" : "Unggah JPG/PNG/WebP"}</span>
                   <input
@@ -1234,7 +1234,7 @@ export default function AdminCustomizationsPage() {
               onChange={(e) => updateField("imageUrl", e.target.value)}
               placeholder="Tempel tautan foto (contoh: /images/catalog/card-design.svg)"
               aria-label="Tautan gambar"
-              className="mt-2 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              className="mt-2 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
 
@@ -1251,7 +1251,7 @@ export default function AdminCustomizationsPage() {
               value={form.description}
               onChange={(e) => updateField("description", e.target.value)}
               placeholder="Detail ukuran, bahan, atau catatan singkat…"
-              className="mt-1.5 min-h-16 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              className="mt-1.5 min-h-16 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
 

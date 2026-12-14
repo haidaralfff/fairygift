@@ -52,7 +52,7 @@ export function CatalogClient({
       {/* Merchandising Header */}
       <div className="hairline-b flex flex-col justify-between gap-5 pb-6 md:flex-row md:items-end">
         <div>
-          <h1 className="font-display text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[30px]">
+          <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
             Katalog paket hadiah
           </h1>
           <p className="mt-1.5 max-w-[54ch] text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
@@ -62,7 +62,7 @@ export function CatalogClient({
 
         <Link
           href="/custom-gift"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+          className="inline-flex h-[var(--control-h)] shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
         >
           <AutoAwesomeOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
           <span>Rangkai kado custom</span>
@@ -75,9 +75,9 @@ export function CatalogClient({
           <button
             type="button"
             onClick={() => setSelectedSlug("semua")}
-            className={`inline-flex h-[var(--control-h-pill)] shrink-0 items-center rounded-full px-3.5 text-[length:var(--text-meta)] transition-colors duration-[var(--dur-hover)] ${
+            className={`touch-target inline-flex h-[var(--control-h-pill)] shrink-0 items-center rounded-full px-3.5 text-[length:var(--text-meta)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] active:scale-[0.97] ${
               selectedSlug === "semua"
-                ? "bg-[var(--fg-rose)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)]"
+                ? "bg-[var(--fg-rose)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)]"
                 : "bg-[var(--raised)] text-ink-12 shadow-[var(--shadow-toggle)] hover:bg-ink-3"
             }`}
           >
@@ -91,9 +91,9 @@ export function CatalogClient({
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedSlug(cat.slug)}
-                className={`inline-flex h-[var(--control-h-pill)] shrink-0 items-center rounded-full px-3.5 text-[length:var(--text-meta)] transition-colors duration-[var(--dur-hover)] ${
+                className={`touch-target inline-flex h-[var(--control-h-pill)] shrink-0 items-center rounded-full px-3.5 text-[length:var(--text-meta)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] active:scale-[0.97] ${
                   active
-                    ? "bg-[var(--fg-rose)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)]"
+                    ? "bg-[var(--fg-rose)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)]"
                     : "bg-[var(--raised)] text-ink-12 shadow-[var(--shadow-toggle)] hover:bg-ink-3"
                 }`}
               >
@@ -162,7 +162,7 @@ export function CatalogClient({
             </button>
             <Link
               href="/custom-gift"
-              className="inline-flex h-[var(--control-h)] items-center gap-1.5 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] hover:bg-[var(--fg-rose-hover)]"
+              className="inline-flex h-[var(--control-h)] items-center gap-1.5 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
             >
               <AutoAwesomeOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
               <span>Rangkai kado custom</span>

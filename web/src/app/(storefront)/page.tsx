@@ -67,7 +67,7 @@ const HOW_IT_WORKS = [
     step: "3",
     title: "Konfirmasi & bayar melalui WhatsApp",
     description:
-      "Klik tombol WhatsApp pada nota pesanan—seluruh detail kado Anda otomatis siap untuk diproses tim kami.",
+      "Klik tombol WhatsApp pada nota pesanan: seluruh detail kado Anda otomatis siap untuk diproses tim kami.",
   },
 ];
 
@@ -151,14 +151,14 @@ export default async function HomePage() {
 
             <p className="mt-5 max-w-[54ch] text-[15px] font-normal leading-[1.65] text-ink-11 md:text-[16px]">
               Temukan hampers pilihan siap kirim atau rangkai sendiri kado impian
-              Anda—mulai dari kemasan, isi hadiah, hingga kartu ucapan—dengan
+              Anda, mulai dari kemasan, isi hadiah, hingga kartu ucapan, dengan
               rincian harga yang jelas sejak awal.
             </p>
 
             <div className="mobile-stack-reverse mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/custom-gift"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+                className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
               >
                 <CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
                 <span>Rangkai kado custom</span>
@@ -166,7 +166,7 @@ export default async function HomePage() {
 
               <Link
                 href="/katalog"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.98]"
+                className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.97]"
               >
                 <span>Jelajahi katalog</span>
                 <ArrowForwardRoundedIcon className="text-ink-10" style={{ fontSize: 17 }} aria-hidden="true" />
@@ -176,7 +176,7 @@ export default async function HomePage() {
 
           {/* Asymmetric Editorial Showcase (no nested card stacks) */}
           <ScrollReveal immediate delay={0.1} y={20} duration={0.55} className="lg:col-span-5">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] border-[0.5px] border-[var(--line)] bg-ink-2 shadow-[var(--shadow-panel)]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-feature)] bg-ink-2 shadow-[var(--shadow-panel)]">
               <ResilientImage
                 src="/images/paketgift/wadahgift/floral-ribbon-hardbox-bag.jpg"
                 alt="Set kotak kado pita floral dan paper bag FairyGift"
@@ -231,7 +231,7 @@ export default async function HomePage() {
           <div className="lg:col-span-5">
             <h2
               id="categories-heading"
-              className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]"
+              className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]"
             >
               Temukan hadiah sesuai perayaan
             </h2>
@@ -263,7 +263,7 @@ export default async function HomePage() {
                     <span className="text-[length:var(--text-body)] font-medium text-ink-12 transition-colors group-hover:text-[var(--fg-rose-text)]">
                       {cat.name}
                     </span>
-                    <span className="tabular-nums rounded-full bg-ink-2 px-2 py-0.5 text-[11px] font-medium text-ink-10 transition-colors group-hover:bg-[var(--panel)] group-hover:text-[var(--fg-rose-text)]">
+                    <span className="tabular-nums rounded-full bg-ink-2 px-2 py-0.5 text-[length:var(--text-meta)] font-medium text-ink-10 transition-colors group-hover:bg-[var(--panel)] group-hover:text-[var(--fg-rose-text)]">
                       {count} paket
                     </span>
                   </Link>
@@ -283,7 +283,7 @@ export default async function HomePage() {
           <div>
             <h2
               id="featured-heading"
-              className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]"
+              className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]"
             >
               Paket hadiah pilihan
             </h2>
@@ -317,7 +317,7 @@ export default async function HomePage() {
           <div className="lg:col-span-6">
             <h2
               id="custom-spotlight-heading"
-              className="font-display max-w-[20ch] text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink-12 md:text-[32px]"
+              className="font-display max-w-[20ch] text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]"
             >
               Rangkai kado custom sesuai karakter penerima
             </h2>
@@ -331,7 +331,7 @@ export default async function HomePage() {
             {/* Open 3-step typographic row without box/card containers */}
             <dl className="mt-7 grid grid-cols-1 gap-4 border-t-[0.5px] border-[var(--fg-rose-border)] pt-5 sm:grid-cols-3">
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-rose-text)]">
+                <dt className="text-[length:var(--text-meta)] font-medium text-ink-11">
                   Kemasan &amp; Warna
                 </dt>
                 <dd className="mt-1 text-[length:var(--text-body)] font-medium text-ink-12">
@@ -339,7 +339,7 @@ export default async function HomePage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-rose-text)]">
+                <dt className="text-[length:var(--text-meta)] font-medium text-ink-11">
                   Isi Hadiah
                 </dt>
                 <dd className="mt-1 text-[length:var(--text-body)] font-medium text-ink-12">
@@ -347,7 +347,7 @@ export default async function HomePage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-rose-text)]">
+                <dt className="text-[length:var(--text-meta)] font-medium text-ink-11">
                   Kartu Ucapan
                 </dt>
                 <dd className="mt-1 text-[length:var(--text-body)] font-medium text-ink-12">
@@ -359,7 +359,7 @@ export default async function HomePage() {
             <div className="mt-7 flex flex-wrap items-center gap-4">
               <Link
                 href="/custom-gift"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+                className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
               >
                 <CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
                 <span>Mulai rangkai hadiah</span>
@@ -414,7 +414,7 @@ export default async function HomePage() {
         <div className="lg:col-span-6">
             <h2
               id="how-it-works-heading"
-              className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]"
+              className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]"
             >
               Dari memilih hingga terkirim rapi
             </h2>
@@ -440,7 +440,7 @@ export default async function HomePage() {
         </div>
 
         <div className="lg:col-span-6">
-          <h2 className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]">
+          <h2 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
             Pertanyaan yang sering diajukan
           </h2>
 
@@ -467,7 +467,7 @@ export default async function HomePage() {
       {/* 7. Open Typographic Closing CTA (zero outer box) */}
       <section className="hairline-t fg-hero-surface">
         <div className="mx-auto max-w-[1200px] px-4 py-14 text-center md:px-6 md:py-20">
-          <h2 className="font-display mx-auto max-w-[22ch] text-[26px] font-semibold leading-[1.16] tracking-[-0.02em] text-ink-12 md:text-[32px]">
+          <h2 className="font-display mx-auto max-w-[22ch] text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
             Siap merangkai hadiah yang paling berkesan untuk orang terdekat?
           </h2>
           <p className="mx-auto mt-3 max-w-[50ch] text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
@@ -478,7 +478,7 @@ export default async function HomePage() {
           <div className="mobile-stack-reverse mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/custom-gift"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+              className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
             >
 <CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
                 <span>Rangkai kado sekarang</span>
@@ -486,7 +486,7 @@ export default async function HomePage() {
 
             <Link
               href="/katalog"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-2"
+              className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-2"
             >
               <span>Lihat katalog paket</span>
             </Link>

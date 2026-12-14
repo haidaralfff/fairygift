@@ -19,8 +19,8 @@ export function ScrollReveal({
   children,
   className,
   delay = 0,
-  duration = 0.5,
-  y = 20,
+  duration = 0.3,
+  y = 16,
   immediate = false,
   as = "div",
 }: ScrollRevealProps) {

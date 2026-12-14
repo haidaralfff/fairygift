@@ -399,7 +399,7 @@ export default function OrderConfirmationPage() {
   if (loading || authLoading) {
     return (
       <div className="mx-auto max-w-[560px] px-4 py-10 md:px-6">
-        <div className="h-96 animate-pulse rounded-[20px] bg-ink-3" />
+        <div className="h-96 animate-pulse rounded-[var(--radius-feature)] bg-ink-3" />
       </div>
     );
   }
@@ -411,7 +411,7 @@ export default function OrderConfirmationPage() {
 
     return (
       <div className="mx-auto max-w-[460px] px-4 py-12 md:px-6">
-        <div className="surface-raised rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-8 text-center shadow-[var(--shadow-card)]">
+        <div className="surface-raised rounded-[var(--radius-container)] bg-[var(--raised)] p-8 text-center shadow-[var(--shadow-card)]">
           <p className="text-[length:var(--text-body)] font-medium text-ink-12">
             {error || "Pesanan tidak ditemukan."}
           </p>
@@ -424,7 +424,7 @@ export default function OrderConfirmationPage() {
             {profile ? (
               <Link
                 href="/akun"
-                className="inline-flex h-[var(--control-h)] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] hover:bg-[var(--fg-rose-hover)]"
+                className="inline-flex h-[var(--control-h)] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
               >
                 <ReceiptLongOutlinedIcon style={{ fontSize: 16 }} aria-hidden="true" />
                 <span>Buka Pesanan Saya</span>
@@ -432,7 +432,7 @@ export default function OrderConfirmationPage() {
             ) : (
               <Link
                 href={`/login?next=${encodeURIComponent(loginNext)}`}
-                className="inline-flex h-[var(--control-h)] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] hover:bg-[var(--fg-rose-hover)]"
+                className="inline-flex h-[var(--control-h)] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
               >
                 <LoginRoundedIcon style={{ fontSize: 16 }} aria-hidden="true" />
                 <span>Masuk ke Akun</span>
@@ -440,7 +440,7 @@ export default function OrderConfirmationPage() {
             )}
             <Link
               href="/"
-              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-ink-2 px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
+              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-ink-2 px-4 text-[length:var(--text-field)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
             >
               Kembali ke beranda
             </Link>
@@ -528,7 +528,7 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="mx-auto max-w-[560px] px-4 py-8 md:px-6 md:py-12">
-      <div className="surface-raised rounded-[20px] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <div className="surface-raised rounded-[var(--radius-feature)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <PillBadge tone={topBadge.tone} size="md">
             {topBadge.text}
@@ -562,7 +562,7 @@ export default function OrderConfirmationPage() {
               {order.orderNumber}
             </h1>
             {lastCheckedAt ? (
-              <p className="mt-0.5 tabular-nums text-[11px] text-ink-10">
+              <p className="mt-0.5 tabular-nums text-[length:var(--text-meta)] text-ink-10">
                 Terakhir dicek {formatDateTimeId(lastCheckedAt)}
               </p>
             ) : null}
@@ -642,7 +642,6 @@ export default function OrderConfirmationPage() {
             <span className="text-ink-11">Status pesanan</span>
             <StatusDot
               tone={orderMeta.tone}
-              ping={orderMeta.ping}
               muted={order.orderStatus === "Cancelled"}
               label={orderMeta.label}
             />
@@ -713,7 +712,7 @@ export default function OrderConfirmationPage() {
               <div>
                 <span className="font-medium text-ink-12">Total tagihan</span>
                 {isDelivery && shippingFeeValue === null ? (
-                  <p className="text-[11px] text-ink-10">
+                  <p className="text-[length:var(--text-meta)] text-ink-10">
                     Belum termasuk ongkir kurir
                   </p>
                 ) : null}
@@ -820,7 +819,7 @@ export default function OrderConfirmationPage() {
                     </p>
                   ) : null}
 
-                  <label className="touch-target inline-flex h-[var(--control-h)] w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-3.5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-3">
+                  <label className="touch-target inline-flex h-[var(--control-h)] w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-3.5 text-[length:var(--text-field)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-3">
                     <CloudUploadOutlinedIcon
                       style={{ fontSize: 18 }}
                       aria-hidden="true"
@@ -840,7 +839,7 @@ export default function OrderConfirmationPage() {
                       className="sr-only"
                     />
                   </label>
-                  <p className="text-[11px] text-ink-10">
+                  <p className="text-[length:var(--text-meta)] text-ink-10">
                     Format JPG, PNG, atau WebP.
                   </p>
                 </div>
@@ -873,7 +872,7 @@ export default function OrderConfirmationPage() {
             >
               Pelacakan status pembayaran &amp; pesanan
             </h2>
-            <span className="text-[11px] text-ink-10">Update otomatis</span>
+            <span className="text-[length:var(--text-meta)] text-ink-10">Update otomatis</span>
           </div>
 
           <ol className="mt-3.5 space-y-3.5">
@@ -945,7 +944,7 @@ export default function OrderConfirmationPage() {
           >
             <h2
               id="payment-logs-heading"
-              className="text-[length:var(--text-meta)] font-semibold uppercase tracking-[0.06em] text-ink-10"
+              className="text-[length:var(--text-meta)] font-medium text-ink-11"
             >
               Riwayat verifikasi pembayaran
             </h2>
@@ -965,7 +964,7 @@ export default function OrderConfirmationPage() {
                         </span>
                         <PillBadge tone={toMeta.tone}>{toMeta.label}</PillBadge>
                       </div>
-                      <span className="tabular-nums text-[11px] text-ink-10">
+                      <span className="tabular-nums text-[length:var(--text-meta)] text-ink-10">
                         {formatDateTimeId(log.verifiedAt)}
                       </span>
                     </div>
@@ -990,7 +989,7 @@ export default function OrderConfirmationPage() {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+          className="mt-4 inline-flex h-[var(--control-h)] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
         >
           <ChatOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
           <span>

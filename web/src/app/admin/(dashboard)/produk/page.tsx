@@ -597,7 +597,7 @@ export default function AdminProductsPage() {
               value={form.name}
               onChange={(e) => updateField("name", e.target.value)}
               placeholder="Contoh: Box Gift Blossom"
-              className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
 
@@ -613,7 +613,7 @@ export default function AdminProductsPage() {
                 id="prod-category"
                 value={form.categoryId}
                 onChange={(e) => updateField("categoryId", e.target.value)}
-                className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12"
+                className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -639,7 +639,7 @@ export default function AdminProductsPage() {
                 value={form.price}
                 onChange={(e) => updateField("price", e.target.value)}
                 placeholder="165000"
-                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
               />
             </div>
 
@@ -659,7 +659,7 @@ export default function AdminProductsPage() {
                 value={form.stock}
                 onChange={(e) => updateField("stock", e.target.value)}
                 placeholder="10"
-                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+                className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
               />
             </div>
           </div>
@@ -676,7 +676,7 @@ export default function AdminProductsPage() {
                 className="size-16 shrink-0 rounded-[var(--radius-control)]"
               />
               <div className="flex-1 space-y-2">
-                <label className="touch-target inline-flex h-[var(--control-h)] cursor-pointer items-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-3 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3">
+                <label className="touch-target inline-flex h-[var(--control-h)] cursor-pointer items-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-3 text-[length:var(--text-field)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3">
                   <FileUploadOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
                   <span>{uploading ? "Mengunggah…" : "Unggah JPG/PNG/WebP"}</span>
                   <input
@@ -699,7 +699,7 @@ export default function AdminProductsPage() {
               onChange={(e) => updateField("imageUrl", e.target.value)}
               placeholder="Tempel tautan foto produk (contoh: /images/catalog/box-gift.svg)"
               aria-label="Tautan gambar produk"
-              className="mt-2 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              className="mt-2 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
 
@@ -717,7 +717,7 @@ export default function AdminProductsPage() {
               value={form.description}
               onChange={(e) => updateField("description", e.target.value)}
               placeholder="Jelaskan isi, nuansa warna, dan cocok untuk momen apa…"
-              className="mt-1.5 min-h-20 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              className="mt-1.5 min-h-20 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
 
@@ -734,7 +734,7 @@ export default function AdminProductsPage() {
               value={form.contentsText}
               onChange={(e) => updateField("contentsText", e.target.value)}
               placeholder="Mini dried flower, Cokelat praline 6 pcs, Kartu ucapan custom"
-              className="mt-1.5 min-h-16 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              className="mt-1.5 min-h-16 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
 

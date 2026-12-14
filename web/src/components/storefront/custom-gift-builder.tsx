@@ -414,7 +414,7 @@ export function CustomGiftBuilder({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]">
+            <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
               Rangkai kado custom
             </h1>
             <PillBadge tone="plum">Langkah {step} dari 3</PillBadge>
@@ -457,7 +457,7 @@ export function CustomGiftBuilder({
                       s.done
                         ? "bg-[var(--green-9)] text-[var(--green-contrast)]"
                         : isCurrent
-                          ? "bg-[var(--fg-rose)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)]"
+                          ? "bg-[var(--fg-rose)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)]"
                           : "bg-[var(--raised)] text-ink-12 shadow-[var(--shadow-button)]"
                     }`}
                   >
@@ -556,7 +556,7 @@ export function CustomGiftBuilder({
                               {pack.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS} item
                             </p>
                             {typeof pack.stock === "number" && pack.stock <= 5 ? (
-                              <p className="mt-0.5 text-[11px] font-medium text-[var(--amber-11)]">
+                              <p className="mt-0.5 text-[length:var(--text-meta)] font-medium text-[var(--amber-11)]">
                                 Sisa {pack.stock} kemasan
                               </p>
                             ) : null}
@@ -690,7 +690,7 @@ export function CustomGiftBuilder({
                   </div>
                   <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ink-4">
                     <div
-                      className={`h-full rounded-full transition-all duration-200 ${
+                      className={`h-full rounded-full transition-[width] duration-200 ${
                         isAtCapacity ? "bg-[var(--amber-9)]" : "bg-[var(--fg-rose)]"
                       }`}
                       style={{
@@ -712,7 +712,7 @@ export function CustomGiftBuilder({
                           onClick={() => setComponentCategory(cat)}
                           className={`inline-flex h-[var(--control-h-pill)] shrink-0 items-center rounded-full px-3.5 text-[length:var(--text-meta)] transition-colors ${
                             active
-                              ? "bg-[var(--fg-rose)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)]"
+                              ? "bg-[var(--fg-rose)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)]"
                               : "bg-[var(--raised)] text-ink-11 shadow-[var(--shadow-toggle)] hover:text-ink-12"
                           }`}
                         >
@@ -783,7 +783,7 @@ export function CustomGiftBuilder({
                               <p className="tabular-nums text-[length:var(--text-meta)] text-ink-11">
                                 +{formatRupiah(comp.price)}
                                 {comp.stock <= 5 ? (
-                                  <span className="ml-1.5 text-[11px] font-medium text-[var(--amber-11)]">
+                                  <span className="ml-1.5 text-[length:var(--text-meta)] font-medium text-[var(--amber-11)]">
                                     · Sisa {comp.stock}
                                   </span>
                                 ) : null}
@@ -918,7 +918,7 @@ export function CustomGiftBuilder({
                 </div>
 
                 {/* Preview Ringkasan Kartu */}
-                <div className="surface-raised rounded-[var(--radius-feature)] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] p-4 shadow-[var(--shadow-card)]">
+                <div className="surface-raised rounded-[var(--radius-feature)] bg-[var(--fg-rose-soft)] p-4 shadow-[var(--shadow-card)]">
                   <p className="text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)]">
                     Pratinjau kartu ({activeCardDesign?.name ?? "Kartu Ucapan"})
                   </p>
@@ -951,7 +951,7 @@ export function CustomGiftBuilder({
 
         {/* Desktop Sticky Summary Card */}
         <aside className="hidden lg:col-span-4 lg:block">
-          <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-6 shadow-[var(--shadow-card)]">
+          <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] bg-[var(--raised)] p-6 shadow-[var(--shadow-card)]">
             <h2 className="text-[length:var(--text-title)] font-semibold leading-[var(--leading-title)] text-ink-12">
               Ringkasan kado custom
             </h2>
@@ -974,7 +974,7 @@ export function CustomGiftBuilder({
               type="button"
               disabled={isPrimaryDisabled}
               onClick={handlePrimaryAction}
-              className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+              className="mt-5 inline-flex h-[var(--control-h)] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
             >
               {step === 3 ? <ShoppingBagOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" /> : null}
               <span>{primaryLabel}</span>
@@ -1016,7 +1016,7 @@ export function CustomGiftBuilder({
             type="button"
             disabled={isPrimaryDisabled}
             onClick={handlePrimaryAction}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+            className="inline-flex h-[var(--control-h)] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
           >
             <span>{primaryLabel}</span>
           </button>

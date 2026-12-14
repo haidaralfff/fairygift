@@ -49,7 +49,7 @@ export function StorefrontHeader() {
     <header
       className={`surface-panel sticky top-0 z-[var(--z-portal)] transition-[background-color,border-color,box-shadow] duration-150 ${
         scrolled
-          ? "hairline-b bg-[color-mix(in_oklab,var(--panel)_86%,transparent)] shadow-[0_6px_18px_-14px_rgb(var(--shadow-ink)/0.22)] backdrop-blur-md"
+          ? "hairline-b bg-[color-mix(in_oklab,var(--panel)_86%,transparent)] shadow-[0_1px_2px_0_rgb(var(--shadow-ink)/0.12)] backdrop-blur-md"
           : "border-b-[0.5px] border-[var(--line)] bg-[var(--panel)]"
       }`}
     >

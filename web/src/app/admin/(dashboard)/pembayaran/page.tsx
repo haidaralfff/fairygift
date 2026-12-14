@@ -97,7 +97,7 @@ export default function AdminPaymentsPage() {
       setNote("");
       showToast(
         data.autoCancelledFromPayment
-          ? `Pembayaran ${targetOrder.orderNumber} (${PAYMENT_STATUS_META[nextStatus].label}) — pesanan otomatis Dibatalkan & stok dikembalikan.`
+          ? `Pembayaran ${targetOrder.orderNumber} (${PAYMENT_STATUS_META[nextStatus].label}). Pesanan otomatis Dibatalkan & stok dikembalikan.`
           : `Pembayaran ${targetOrder.orderNumber} diubah menjadi ${PAYMENT_STATUS_META[nextStatus].label}.`,
         "green"
       );
@@ -213,7 +213,7 @@ export default function AdminPaymentsPage() {
                     <td className="tabular-nums px-3.5 text-ink-12">
                       {formatRupiah(ord.totalPrice + (ord.shippingFee ?? 0))}
                       {typeof ord.shippingFee === "number" && ord.shippingFee > 0 ? (
-                        <span className="block text-[11px] text-ink-10">
+                        <span className="block text-[length:var(--text-meta)] text-ink-10">
                           incl. ongkir {formatRupiah(ord.shippingFee)}
                         </span>
                       ) : null}
@@ -232,7 +232,6 @@ export default function AdminPaymentsPage() {
                       <StatusDot
                         tone={ordMeta.tone}
                         label={ordMeta.label}
-                        ping={ordMeta.ping}
                       />
                     </td>
                     <td className="tabular-nums px-3.5 text-[length:var(--text-meta)] text-ink-11">
@@ -413,7 +412,7 @@ export default function AdminPaymentsPage() {
                 id="pay-status-select"
                 value={nextStatus}
                 onChange={(e) => setNextStatus(e.target.value as PaymentStatus)}
-                className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-body)] text-ink-12"
+                className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
               >
                 <option value="Paid">Lunas (Pembayaran sudah diterima)</option>
                 <option value="Rejected">Ditolak (Bukti tidak sesuai / batal)</option>
@@ -453,7 +452,7 @@ export default function AdminPaymentsPage() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Bukti transfer BCA via WA diterima"
-                className="mt-2 min-h-20 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+                className="mt-2 min-h-20 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
               />
             </div>
           </div>

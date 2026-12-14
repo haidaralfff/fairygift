@@ -114,9 +114,9 @@ export function ModalSheet({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            initial={isSide ? { x: "100%" } : { opacity: 0, y: 24 }}
+            initial={isSide ? { x: "100%" } : { opacity: 0, y: 16 }}
             animate={isSide ? { x: 0 } : { opacity: 1, y: 0 }}
-            exit={isSide ? { x: "100%" } : { opacity: 0, y: 16 }}
+            exit={isSide ? { x: "100%", transition: { duration: 0.2 } } : { opacity: 0, y: 12, transition: { duration: 0.2 } }}
             transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
             className={`surface-overlay relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-sheet)] bg-[var(--overlay)] shadow-[var(--shadow-modal)] ${widthClass} ${
               isSide
@@ -128,11 +128,13 @@ export function ModalSheet({
             <div className="flex justify-center pt-2 md:hidden">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={() => {
+                  if (!dirty) onClose();
+                }}
                 aria-label="Tutup"
-                className="flex h-11 w-[88px] items-center justify-center"
+                className="flex h-11 w-[88px] items-center justify-center active:scale-[0.97] transition-transform duration-[var(--dur-hover)] ease-[var(--ease-out)]"
               >
-                <span className="h-[5px] w-9 rounded-full bg-ink-6" />
+                <span className="h-[5px] w-9 rounded-full bg-[var(--raised)] shadow-[var(--shadow-button)]" />
               </button>
             </div>
 
@@ -140,7 +142,7 @@ export function ModalSheet({
             <div className="hairline-b px-5 pt-2 pb-4 md:px-6 md:pt-5">
               <h2
                 id={titleId}
-                className="text-[length:var(--text-section)] leading-[var(--leading-section)] text-ink-12 md:text-[length:var(--text-title)] md:leading-[var(--leading-title)]"
+                className="text-[length:var(--text-title)] leading-[var(--leading-title)] text-ink-12"
               >
                 {title}
               </h2>

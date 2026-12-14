@@ -106,7 +106,7 @@ export default function KeranjangPage() {
     <div className="mx-auto max-w-[1040px] px-4 py-8 md:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[30px]">
+          <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
             Keranjang belanja
           </h1>
           {items.length > 0 ? (
@@ -129,7 +129,7 @@ export default function KeranjangPage() {
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center justify-center rounded-[20px] border-[0.5px] border-[var(--line)] bg-[var(--panel)] p-10 text-center shadow-[var(--shadow-panel)] sm:p-12">
+        <div className="mt-6 flex flex-col items-center justify-center rounded-[var(--radius-feature)] bg-[var(--panel)] p-10 text-center shadow-[var(--shadow-panel)] sm:p-12">
           <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)]">
             <ShoppingBagOutlinedIcon style={{ fontSize: 22 }} aria-hidden="true" />
           </span>
@@ -142,14 +142,14 @@ export default function KeranjangPage() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/katalog"
-              className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-container)] bg-[var(--raised)] px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.98]"
+              className="inline-flex h-[var(--control-h)] items-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.97]"
             >
               <Inventory2OutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
               <span>Lihat katalog</span>
             </Link>
             <Link
               href="/custom-gift"
-              className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+              className="inline-flex h-[var(--control-h)] items-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
             >
               <AutoAwesomeOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
               <span>Rangkai kado custom</span>
@@ -159,7 +159,7 @@ export default function KeranjangPage() {
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start">
           {/* Cart Items */}
-          <ul className="surface-raised divide-y-[0.5px] divide-[var(--line)] rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] shadow-[var(--shadow-card)] lg:col-span-8">
+          <ul className="surface-raised divide-y-[0.5px] divide-[var(--line)] rounded-[var(--radius-feature)] bg-[var(--raised)] shadow-[var(--shadow-card)] lg:col-span-8">
             {items.map((item) => {
               const issue = stockIssues[item.cartItemId];
               const lineTotal = item.unitPrice * item.quantity;
@@ -338,7 +338,7 @@ export default function KeranjangPage() {
 
           {/* Sticky Summary Sidebar */}
           <aside className="lg:col-span-4">
-            <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)] sm:p-6">
               <h2 className="text-[length:var(--text-title)] font-semibold text-ink-12">
                 Ringkasan keranjang
               </h2>
@@ -401,7 +401,7 @@ export default function KeranjangPage() {
                   <button
                     type="button"
                     disabled
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] opacity-45"
+                    className="inline-flex h-[var(--control-h)] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] opacity-45"
                   >
                     <span>
                       {validating ? "Mengecek ketersediaan…" : "Lanjut isi data kirim"}
@@ -417,7 +417,7 @@ export default function KeranjangPage() {
                   <>
                     <Link
                       href="/login?next=/checkout"
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+                      className="inline-flex h-[var(--control-h)] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
                     >
                       <span>Masuk untuk checkout</span>
                       <ArrowForwardRoundedIcon
@@ -438,7 +438,7 @@ export default function KeranjangPage() {
                 ) : (
                   <Link
                     href="/checkout"
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+                    className="inline-flex h-[var(--control-h)] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
                   >
                     <span>Lanjut isi data kirim</span>
                     <ArrowForwardRoundedIcon

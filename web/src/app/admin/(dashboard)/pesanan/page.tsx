@@ -343,7 +343,7 @@ function OrdersContent() {
               aria-label="Filter status pembayaran"
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-body)] text-ink-12 focus:bg-ink-4 focus:outline-none"
+              className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
             >
               <option value="Semua">Semua status bayar</option>
               {PAYMENT_STATUS_LIST.map((ps) => (
@@ -357,7 +357,7 @@ function OrdersContent() {
               aria-label="Urutkan pesanan"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "newest" | "deadline")}
-              className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-body)] text-ink-12 focus:bg-ink-4 focus:outline-none"
+              className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
             >
               <option value="newest">Terbaru</option>
               <option value="deadline">Jadwal kirim terdekat</option>
@@ -469,7 +469,7 @@ function OrdersContent() {
                       <td className="tabular-nums px-3.5 text-ink-11">
                         {formatDateId(ord.customer.deliveryDate)}
                         {ord.customer.deliveryTimeSlot ? (
-                          <span className="block text-[11px] text-ink-10">
+                          <span className="block text-[length:var(--text-meta)] text-ink-10">
                             {formatTimeSlotLabel(ord.customer.deliveryTimeSlot)}
                           </span>
                         ) : null}
@@ -477,7 +477,7 @@ function OrdersContent() {
                       <td className="tabular-nums px-3.5 text-ink-12">
                         {formatRupiah(ord.totalPrice + (ord.shippingFee ?? 0))}
                         {typeof ord.shippingFee === "number" && ord.shippingFee > 0 ? (
-                          <span className="block text-[11px] text-ink-10">
+                          <span className="block text-[length:var(--text-meta)] text-ink-10">
                             incl. ongkir {formatRupiah(ord.shippingFee)}
                           </span>
                         ) : null}
@@ -496,7 +496,6 @@ function OrdersContent() {
                         <StatusDot
                           tone={ordMeta.tone}
                           label={ordMeta.label}
-                          ping={ordMeta.ping}
                         />
                       </td>
                       <td className="px-3.5 text-right">
@@ -753,7 +752,7 @@ function OrdersContent() {
                           {item.customization.selectedColor.name},{" "}
                           {item.customization.selectedDesign}
                         </span>
-                        <span>— {formatRupiah(item.customization.packagingPrice)}</span>
+                        <span>{formatRupiah(item.customization.packagingPrice)}</span>
                       </p>
                       <p>
                         Isi:{" "}
@@ -839,7 +838,7 @@ function OrdersContent() {
                     {savingShippingFee ? "Menyimpan…" : "Simpan ongkir"}
                   </button>
                 </div>
-                <p className="text-[11px] text-ink-10">
+                <p className="text-[length:var(--text-meta)] text-ink-10">
                   Nominal ongkir akan langsung tampil di nota pelanggan agar total transfer transparan.
                 </p>
               </div>
@@ -858,7 +857,7 @@ function OrdersContent() {
                   id="detail-order-status"
                   value={draftOrderStatus}
                   onChange={(e) => setDraftOrderStatus(e.target.value as OrderStatus)}
-                  className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-body)] text-ink-12 focus:bg-ink-4 focus:outline-none"
+                  className="h-[var(--control-h)] flex-1 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
                 >
                   {ORDER_STATUS_LIST.map((st) => {
                     const requiresPaid =
@@ -1016,7 +1015,7 @@ function OrdersContent() {
               id="verify-payment-select"
               value={draftPaymentStatus}
               onChange={(e) => setDraftPaymentStatus(e.target.value as PaymentStatus)}
-              className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-body)] text-ink-12"
+              className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
             >
               <option value="Paid">Lunas (Sudah dibayar)</option>
               <option value="Rejected">Ditolak (Bukti tidak sesuai)</option>
@@ -1044,7 +1043,7 @@ function OrdersContent() {
               value={verifyNote}
               onChange={(e) => setVerifyNote(e.target.value)}
               placeholder="Contoh: Transfer BCA sudah masuk sesuai nominal"
-              className="mt-1.5 min-h-20 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10"
+              className="mt-1.5 min-h-20 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
         </div>

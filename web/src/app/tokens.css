@@ -150,6 +150,7 @@
   :root {
     --control-h: 44px;
     --row-h: 44px;
+    --badge-h: 24px;
     --text-body: 15px;
     --leading-body: 24px;
     --text-meta: 15px;
@@ -491,9 +492,6 @@ input, textarea, select {
     --dur-swap: 150ms;
     --dur-modal: 150ms;
     --dur-move: 0ms;
-  }
-  .animate-ping {
-    animation: none !important;
   }
 }
 

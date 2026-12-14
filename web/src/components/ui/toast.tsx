@@ -25,10 +25,10 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const TONE_CLASS: Record<ToastTone, string> = {
-  green: "bg-[var(--green-3)] text-[var(--green-11)] border-[var(--green-6)]",
-  red: "bg-[var(--red-3)] text-[var(--red-11)] border-[var(--red-6)]",
-  amber: "bg-[var(--amber-3)] text-[var(--amber-11)] border-[var(--amber-6)]",
-  neutral: "bg-[var(--raised)] text-ink-12 border-ink-6",
+  green: "bg-[var(--green-3)] text-[var(--green-11)] shadow-[var(--shadow-badge)]",
+  red: "bg-[var(--red-3)] text-[var(--red-11)] shadow-[var(--shadow-badge)]",
+  amber: "bg-[var(--amber-3)] text-[var(--amber-11)] shadow-[var(--shadow-badge)]",
+  neutral: "bg-[var(--raised)] text-ink-12 shadow-[var(--shadow-menu)]",
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-              className={`pointer-events-auto inline-flex min-h-12 max-w-[460px] items-center rounded-full border px-5 py-2.5 text-[length:var(--text-body)] shadow-[var(--shadow-menu)] ${TONE_CLASS[toast.tone]}`}
+              className={`pointer-events-auto inline-flex min-h-12 max-w-[460px] items-center rounded-full px-5 py-2.5 text-[length:var(--text-body)] ${TONE_CLASS[toast.tone]}`}
             >
               {toast.text}
             </motion.div>

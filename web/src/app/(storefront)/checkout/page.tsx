@@ -299,12 +299,12 @@ export default function CheckoutPage() {
   if (!profile) {
     return (
       <div className="mx-auto max-w-[620px] px-4 py-12 md:px-6">
-        <div className="surface-raised rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-7 shadow-[var(--shadow-card)] sm:p-9">
+        <div className="surface-raised rounded-[var(--radius-feature)] bg-[var(--raised)] p-7 shadow-[var(--shadow-card)] sm:p-9">
           <div className="text-center">
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)] shadow-[0_0_0_1px_var(--fg-rose-border)]">
               <LockOutlinedIcon style={{ fontSize: 24 }} aria-hidden="true" />
             </span>
-            <h1 className="font-display mt-4 text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[28px]">
+            <h1 className="font-display mt-4 text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
               Masuk atau Buat Akun Dahulu
             </h1>
             <p className="mt-2 text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
@@ -324,14 +324,14 @@ export default function CheckoutPage() {
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/login?next=/checkout"
-              className="touch-target inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98]"
+              className="touch-target inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
             >
               <span>Masuk ke Akun</span>
               <ArrowForwardRoundedIcon style={{ fontSize: 17 }} aria-hidden="true" />
             </Link>
             <Link
               href="/daftar?next=/checkout"
-              className="touch-target inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.98]"
+              className="touch-target inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.97]"
             >
               <span>Daftar Akun Baru</span>
             </Link>
@@ -352,7 +352,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-[920px] px-4 py-8 md:px-6">
-      <h1 className="font-display text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[30px]">
+      <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
         Data pemesanan &amp; pengiriman
       </h1>
       <p className="mt-1.5 text-[length:var(--text-body)] font-normal text-ink-11">
@@ -372,7 +372,7 @@ export default function CheckoutPage() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="surface-panel space-y-5 rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--panel)] p-5 shadow-[var(--shadow-panel)] md:col-span-7 md:p-6"
+          className="surface-panel space-y-5 rounded-[var(--radius-feature)] bg-[var(--panel)] p-5 shadow-[var(--shadow-panel)] md:col-span-7 md:p-6"
         >
           {submittedWithErrors && activeErrorEntries.length > 0 ? (
             <div
@@ -692,7 +692,7 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={submitting || Boolean(dateAvailability?.isFull && !dateAvailability.outOfRange)}
-              className="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97] disabled:opacity-60"
             >
               {submitting ? "Menyimpan pesanan…" : "Buat pesanan & buka nota pembayaran"}
             </button>
@@ -704,7 +704,7 @@ export default function CheckoutPage() {
 
         {/* Order Summary Column */}
         <aside className="md:col-span-5">
-          <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)]">
+          <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)]">
             <h2 className="text-[length:var(--text-title)] font-semibold text-ink-12">
               Ringkasan pesanan
             </h2>

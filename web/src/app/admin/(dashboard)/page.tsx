@@ -145,7 +145,6 @@ export default function AdminOverviewPage() {
               <StatusDot
                 tone="blue"
                 label="Pesanan sedang disiapkan"
-                ping={metrics.processingOrders > 0}
                 muted
               />
             </div>
@@ -210,7 +209,7 @@ export default function AdminOverviewPage() {
               </p>
             </div>
           ) : (
-            <div className="surface-raised mt-3 divide-y-[0.5px] divide-[var(--line)] overflow-hidden rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] shadow-[var(--shadow-card)]">
+            <div className="surface-raised mt-3 divide-y-[0.5px] divide-[var(--line)] overflow-hidden rounded-[var(--radius-container)] bg-[var(--raised)] shadow-[var(--shadow-card)]">
               {upcomingOrders.map((ord) => {
                 const ordMeta = ORDER_STATUS_META[ord.orderStatus];
                 const payMeta = PAYMENT_STATUS_META[ord.paymentStatus];
@@ -242,7 +241,6 @@ export default function AdminOverviewPage() {
                         <StatusDot
                           tone={ordMeta.tone}
                           label={ordMeta.label}
-                          ping={ordMeta.ping}
                         />
                       </div>
                       <Link
@@ -282,7 +280,7 @@ export default function AdminOverviewPage() {
                     className="grid grid-cols-12 items-center gap-2 rounded-[var(--radius-control)] px-1.5 py-1 transition-colors hover:bg-ink-2"
                   >
                     <div className="col-span-5">
-                      <StatusDot tone={meta.tone} label={meta.label} ping={meta.ping} />
+                      <StatusDot tone={meta.tone} label={meta.label} />
                     </div>
                     <div className="col-span-5">
                       <div className="h-2 w-full overflow-hidden rounded-full bg-ink-3">
@@ -394,7 +392,6 @@ export default function AdminOverviewPage() {
                         <StatusDot
                           tone={ordMeta.tone}
                           label={ordMeta.label}
-                          ping={ordMeta.ping}
                         />
                       </td>
                       <td className="px-3.5 text-right">

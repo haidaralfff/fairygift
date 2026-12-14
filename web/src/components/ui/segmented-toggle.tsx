@@ -51,7 +51,7 @@ export function SegmentedToggle<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative inline-flex h-[var(--control-h-pill)] shrink-0 items-center gap-1.5 rounded-full px-3 text-[length:var(--text-meta)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] ${
+            className={`touch-target relative inline-flex h-[var(--control-h-pill)] shrink-0 items-center gap-1.5 rounded-full px-3 text-[length:var(--text-meta)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] active:scale-[0.97] ${
               active ? "text-ink-12" : "text-ink-11 hover:text-ink-12"
             }`}
           >

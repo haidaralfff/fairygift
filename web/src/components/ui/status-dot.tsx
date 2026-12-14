@@ -3,7 +3,6 @@ export type StatusTone = "plum" | "amber" | "blue" | "green" | "red" | "neutral"
 interface StatusDotProps {
   tone: StatusTone;
   label: string;
-  ping?: boolean;
   muted?: boolean;
 }
 
@@ -16,7 +15,7 @@ const TONE_COLOR: Record<StatusTone, string> = {
   neutral: "bg-ink-8",
 };
 
-export function StatusDot({ tone, label, ping = false, muted = false }: StatusDotProps) {
+export function StatusDot({ tone, label, muted = false }: StatusDotProps) {
   return (
     <span
       className={`inline-flex items-center gap-2 text-[length:var(--text-body)] leading-[var(--leading-body)] ${
@@ -24,12 +23,6 @@ export function StatusDot({ tone, label, ping = false, muted = false }: StatusDo
       }`}
     >
       <span className="relative inline-flex size-2 shrink-0 items-center justify-center">
-        {ping ? (
-          <span
-            aria-hidden="true"
-            className={`animate-ping absolute inline-flex size-full rounded-full opacity-60 ${TONE_COLOR[tone]}`}
-          />
-        ) : null}
         <span
           aria-hidden="true"
           className={`relative inline-flex size-2 rounded-full ${TONE_COLOR[tone]}`}

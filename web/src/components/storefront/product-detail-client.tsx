@@ -50,7 +50,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
       <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
         <div className="md:col-span-6">
-          <div className="aspect-square overflow-hidden rounded-[20px] border-[0.5px] border-[var(--line)] bg-ink-2">
+          <div className="aspect-square overflow-hidden rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-ink-2">
             <ResilientImage
               src={product.imageUrl}
               alt={product.name}
@@ -87,7 +87,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               />
             </div>
 
-            <h1 className="font-display mt-3 text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px] md:leading-[1.16]">
+            <h1 className="font-display mt-3 text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px] md:leading-[1.16]">
               {product.name}
             </h1>
 
@@ -135,7 +135,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 disabled={!isOrderable}
                 onClick={handleAddToCart}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+                className="inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
               >
                 {justAdded ? (
                   <>

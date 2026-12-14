@@ -149,11 +149,11 @@ export default function CustomerAccountPage() {
   if (!profile) {
     return (
       <div className="mx-auto max-w-[520px] px-4 py-12 md:px-6 md:py-16">
-        <div className="surface-raised rounded-[20px] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-7 text-center shadow-[var(--shadow-card)] sm:p-9">
+        <div className="surface-raised rounded-[var(--radius-feature)] bg-[var(--raised)] p-7 text-center shadow-[var(--shadow-card)] sm:p-9">
           <span className="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)]">
             <PersonOutlinedIcon style={{ fontSize: 24 }} aria-hidden="true" />
           </span>
-          <h1 className="font-display mt-4 text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12">
+          <h1 className="font-display mt-4 text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12">
             Masuk atau buat akun FairyGift
           </h1>
           <p className="mt-2 text-[length:var(--text-body)] leading-[var(--leading-body)] text-ink-11">
@@ -163,13 +163,13 @@ export default function CustomerAccountPage() {
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             <Link
               href="/login?next=/akun"
-              className="inline-flex h-11 items-center justify-center rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] hover:bg-[var(--fg-rose-hover)]"
+              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
             >
               Masuk ke akun
             </Link>
             <Link
               href="/daftar?next=/akun"
-              className="inline-flex h-11 items-center justify-center rounded-[var(--radius-container)] bg-ink-2 px-5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
+              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-ink-2 px-5 text-[length:var(--text-field)] font-medium text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
             >
               Buat akun baru
             </Link>
@@ -189,7 +189,7 @@ export default function CustomerAccountPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
+            <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
               Halo, {profile.name}
             </h1>
             {profile.role === "admin" ? (
@@ -225,7 +225,7 @@ export default function CustomerAccountPage() {
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Daftar Pesanan Akun */}
         <section aria-labelledby="account-orders-heading" className="lg:col-span-7">
-          <div className="surface-panel rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--panel)] p-5 shadow-[var(--shadow-panel)] md:p-6">
+          <div className="surface-panel rounded-[var(--radius-feature)] bg-[var(--panel)] p-5 shadow-[var(--shadow-panel)] md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ReceiptLongOutlinedIcon
@@ -352,7 +352,6 @@ export default function CustomerAccountPage() {
                           </span>
                           <StatusDot
                             tone={ordMeta.tone}
-                            ping={ordMeta.ping}
                             muted={order.orderStatus === "Cancelled"}
                             label={ordMeta.label}
                           />
@@ -385,7 +384,7 @@ export default function CustomerAccountPage() {
           <form
             onSubmit={handleSaveProfile}
             noValidate
-            className="surface-raised space-y-4 rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)] md:p-6"
+            className="surface-raised space-y-4 rounded-[var(--radius-feature)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)] md:p-6"
           >
             <div>
               <h2
@@ -457,7 +456,7 @@ export default function CustomerAccountPage() {
             <button
               type="submit"
               disabled={savingProfile}
-              className="inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors hover:bg-[var(--fg-rose-hover)] disabled:opacity-60"
+              className="inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors hover:bg-[var(--fg-rose-hover)] disabled:opacity-60"
             >
               {savingProfile ? "Menyimpan…" : "Simpan profil"}
             </button>

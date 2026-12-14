@@ -200,7 +200,7 @@ export function AdminShell({ children }: AdminShellProps) {
                 await logout();
                 router.replace("/login?next=/admin");
               }}
-              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-ink-2 px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
+              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-ink-2 px-4 text-[length:var(--text-field)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
             >
               Keluar &amp; Ganti Akun
             </button>
@@ -222,7 +222,7 @@ export function AdminShell({ children }: AdminShellProps) {
               className="inline-flex items-center gap-2"
             >
               <BrandLogo height={22} />
-              <span className="rounded-full bg-ink-3 px-2 py-0.5 text-[11px] font-medium text-ink-11">
+              <span className="rounded-full bg-ink-3 px-2 py-0.5 text-[length:var(--text-meta)] font-medium text-ink-11">
                 Admin
               </span>
             </Link>
@@ -231,7 +231,7 @@ export function AdminShell({ children }: AdminShellProps) {
           <nav aria-label="Navigasi Admin" className="mt-5 flex-1 space-y-5 overflow-y-auto pr-0.5">
             {navGroups.map((group) => (
               <div key={group.label}>
-                <p className="px-2.5 text-[12px] font-medium text-ink-9">
+                <p className="px-2.5 text-[length:var(--text-meta)] font-medium text-ink-9">
                   {group.label}
                 </p>
                 <div className="mt-1 flex flex-col gap-0.5">
@@ -247,7 +247,7 @@ export function AdminShell({ children }: AdminShellProps) {
                         key={item.href}
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        className={`inline-flex h-9 items-center justify-between rounded-[10px] px-2.5 text-[length:var(--text-body)] transition-colors duration-[var(--dur-hover)] ${
+                        className={`inline-flex h-9 items-center justify-between rounded-[var(--radius-container)] px-2.5 text-[length:var(--text-body)] transition-colors duration-[var(--dur-hover)] ${
                           active
                             ? "bg-ink-3 font-medium text-ink-12"
                             : "text-ink-11 hover:bg-ink-2 hover:text-ink-12"
@@ -262,7 +262,7 @@ export function AdminShell({ children }: AdminShellProps) {
                           <span className="truncate">{item.label}</span>
                         </span>
                         {item.badge ? (
-                          <span className="tabular-nums inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--amber-3)] px-1.5 text-[11px] font-medium text-[var(--amber-11)]">
+                          <span className="tabular-nums inline-flex h-[var(--badge-h)] min-w-5 items-center justify-center rounded-full bg-[var(--amber-3)] px-1.5 text-[length:var(--text-meta)] font-medium text-[var(--amber-11)]">
                             {item.badge}
                           </span>
                         ) : null}
@@ -279,7 +279,7 @@ export function AdminShell({ children }: AdminShellProps) {
         <div className="hairline-t mt-3 space-y-1 pt-3">
           <Link
             href="/"
-            className="inline-flex h-9 w-full items-center justify-between rounded-[10px] px-2.5 text-[length:var(--text-body)] text-ink-11 transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 hover:text-ink-12"
+            className="inline-flex h-9 w-full items-center justify-between rounded-[var(--radius-container)] px-2.5 text-[length:var(--text-body)] text-ink-11 transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 hover:text-ink-12"
           >
             <span className="inline-flex items-center gap-2.5">
               <StorefrontOutlinedIcon style={{ fontSize: 18 }} className="shrink-0 text-ink-9" aria-hidden="true" />
@@ -291,7 +291,7 @@ export function AdminShell({ children }: AdminShellProps) {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
-            className="inline-flex h-9 w-full items-center justify-between rounded-[10px] px-2.5 text-[length:var(--text-body)] text-ink-11 transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 hover:text-ink-12"
+            className="inline-flex h-9 w-full items-center justify-between rounded-[var(--radius-container)] px-2.5 text-[length:var(--text-body)] text-ink-11 transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 hover:text-ink-12"
           >
             <span className="inline-flex items-center gap-2.5">
               {theme === "dark" ? (
@@ -308,11 +308,11 @@ export function AdminShell({ children }: AdminShellProps) {
               <div
                 role="menu"
                 aria-label="Menu akun admin"
-                className="surface-panel absolute right-0 bottom-full left-0 z-[var(--z-portal)] mb-1.5 rounded-[12px] border-[0.5px] border-[var(--line)] bg-[var(--panel)] p-1.5 shadow-[var(--shadow-panel)]"
+                className="surface-panel absolute right-0 bottom-full left-0 z-[var(--z-portal)] mb-1.5 rounded-[var(--radius-feature)] bg-[var(--panel)] p-1.5 shadow-[var(--shadow-panel)]"
               >
                 <div className="px-2.5 py-2">
                   <p className="truncate text-[13px] font-medium text-ink-12">{accountName}</p>
-                  <p className="truncate text-[12px] text-ink-10">{accountSub}</p>
+                  <p className="truncate text-[length:var(--text-meta)] text-ink-10">{accountSub}</p>
                 </div>
                 {user ? (
                   <>
@@ -340,7 +340,7 @@ export function AdminShell({ children }: AdminShellProps) {
               aria-expanded={accountMenuOpen}
               aria-haspopup="menu"
               aria-label="Menu akun admin"
-              className={`flex w-full items-center justify-between gap-2.5 rounded-[12px] px-2 py-2 text-left transition-colors duration-[var(--dur-hover)] ${
+              className={`flex w-full items-center justify-between gap-2.5 rounded-[var(--radius-feature)] px-2 py-2 text-left transition-colors duration-[var(--dur-hover)] ${
                 accountMenuOpen ? "bg-ink-3" : "hover:bg-ink-2"
               }`}
             >
@@ -358,7 +358,7 @@ export function AdminShell({ children }: AdminShellProps) {
                   <span className="block truncate text-[13px] font-medium leading-tight text-ink-12">
                     {accountName}
                   </span>
-                  <span className="mt-0.5 block truncate text-[12px] leading-tight text-ink-9">
+                  <span className="mt-0.5 block truncate text-[length:var(--text-meta)] leading-tight text-ink-9">
                     {accountSub}
                   </span>
                 </span>
@@ -417,7 +417,7 @@ export function AdminShell({ children }: AdminShellProps) {
           <nav aria-label="Navigasi Admin Seluler" className="space-y-4">
             {navGroups.map((group) => (
               <div key={group.label}>
-                <p className="px-3 text-[12px] font-medium text-ink-9">{group.label}</p>
+                <p className="px-3 text-[length:var(--text-meta)] font-medium text-ink-9">{group.label}</p>
                 <div className="mt-1 flex flex-col gap-0.5">
                   {group.items.map((item) => {
                     const Icon = item.icon;
@@ -430,7 +430,7 @@ export function AdminShell({ children }: AdminShellProps) {
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`inline-flex h-10 items-center justify-between rounded-[10px] px-3 text-[length:var(--text-body)] ${
+                        className={`inline-flex h-10 items-center justify-between rounded-[var(--radius-container)] px-3 text-[length:var(--text-body)] ${
                           active ? "bg-ink-3 font-medium text-ink-12" : "text-ink-11"
                         }`}
                       >
@@ -443,7 +443,7 @@ export function AdminShell({ children }: AdminShellProps) {
                           <span>{item.label}</span>
                         </span>
                         {item.badge ? (
-                          <span className="tabular-nums inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--amber-3)] px-1.5 text-[11px] font-medium text-[var(--amber-11)]">
+                          <span className="tabular-nums inline-flex h-[var(--badge-h)] min-w-5 items-center justify-center rounded-full bg-[var(--amber-3)] px-1.5 text-[length:var(--text-meta)] font-medium text-[var(--amber-11)]">
                             {item.badge}
                           </span>
                         ) : null}
@@ -459,13 +459,13 @@ export function AdminShell({ children }: AdminShellProps) {
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex h-10 w-full items-center gap-2.5 rounded-[10px] px-3 text-[length:var(--text-body)] text-ink-11 hover:bg-ink-2 hover:text-ink-12"
+              className="inline-flex h-10 w-full items-center gap-2.5 rounded-[var(--radius-container)] px-3 text-[length:var(--text-body)] text-ink-11 hover:bg-ink-2 hover:text-ink-12"
             >
               <StorefrontOutlinedIcon style={{ fontSize: 18 }} className="text-ink-9" aria-hidden="true" />
               <span>Lihat Toko</span>
             </Link>
 
-            <div className="flex items-center justify-between gap-3 rounded-[12px] bg-ink-2 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-[var(--radius-feature)] bg-ink-2 px-3 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--raised)] text-ink-11">
                   <PersonOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
@@ -474,7 +474,7 @@ export function AdminShell({ children }: AdminShellProps) {
                   <p className="truncate text-[13px] font-medium leading-tight text-ink-12">
                     {accountName}
                   </p>
-                  <p className="mt-0.5 truncate text-[12px] leading-tight text-ink-9">
+                  <p className="mt-0.5 truncate text-[length:var(--text-meta)] leading-tight text-ink-9">
                     {accountSub}
                   </p>
                 </div>
@@ -520,7 +520,7 @@ export function AdminShell({ children }: AdminShellProps) {
                 <SearchRoundedIcon style={{ fontSize: 15 }} className="shrink-0 text-ink-9" aria-hidden="true" />
                 <span className="truncate">Cari pesanan / pelanggan…</span>
               </span>
-              <kbd className="rounded-[var(--radius-xs)] bg-[var(--raised)] px-1.5 py-0.5 font-mono text-[11px] text-ink-10 shadow-[var(--shadow-button)]">
+              <kbd className="rounded-[var(--radius-xs)] bg-[var(--raised)] px-1.5 py-0.5 font-mono text-[length:var(--text-meta)] text-ink-10 shadow-[var(--shadow-button)]">
                 ⌘K
               </kbd>
             </button>

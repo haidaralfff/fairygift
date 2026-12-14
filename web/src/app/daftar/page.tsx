@@ -97,13 +97,13 @@ function RegisterFormContent() {
       id="main-content"
       className="storefront-theme flex min-h-dvh items-center justify-center bg-[var(--ground)] px-4 py-10"
     >
-      <div className="surface-raised w-full max-w-[480px] rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] p-7 shadow-[var(--shadow-card)] sm:p-8">
+      <div className="surface-raised w-full max-w-[480px] rounded-[var(--radius-container)] bg-[var(--raised)] p-7 shadow-[var(--shadow-card)] sm:p-8">
         <div className="flex flex-col items-center gap-3 text-center">
           <Link href="/" aria-label="Beranda FairyGift">
             <BrandLogo height={28} />
           </Link>
           <div>
-            <h1 className="font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-12">
+            <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12">
               Buat akun FairyGift
             </h1>
             <p className="mt-1 text-[length:var(--text-body)] font-normal text-ink-11">
@@ -243,7 +243,7 @@ function RegisterFormContent() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-1 inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-glow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.98] disabled:opacity-60"
+            className="mt-1 inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97] disabled:opacity-60"
           >
             {isSubmitting ? "Mendaftarkan akun…" : "Buat akun"}
           </button>

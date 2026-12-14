@@ -14,7 +14,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   return (
     <Link
       href={`/produk/${product.slug}`}
-      className={`surface-raised group flex h-full flex-col overflow-hidden rounded-[var(--radius-feature)] bg-[var(--raised)] p-2.5 shadow-[var(--shadow-card)] transition-[transform,box-shadow,background-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-16px_rgb(var(--shadow-ink)/0.22),0_0_0_1px_var(--fg-rose-border)] active:scale-[0.99] motion-reduce:hover:translate-y-0 ${
+      className={`surface-raised group flex h-full flex-col overflow-hidden rounded-[var(--radius-feature)] bg-[var(--raised)] p-2.5 shadow-[var(--shadow-card)] transition-[transform,background-color] duration-[var(--dur-hover)] ease-[var(--ease-out)] active:scale-[0.99] ${
         product.isAvailable ? "" : "opacity-65"
       }`}
     >
@@ -30,13 +30,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           <PillBadge tone={product.isFeatured ? "plum" : "neutral"} className="max-w-[110px] overflow-hidden whitespace-nowrap">
             {product.categoryName}
           </PillBadge>
-          <span className="inline-flex h-[var(--badge-h)] items-center rounded-full bg-[var(--plum-3)] text-[var(--plum-11)] px-2.5 text-[10px] font-medium">
-            {product.isAvailable ? (
-              <span className="align-middle">Tersedia</span>
-            ) : (
-              <span className="align-middle">Habis</span>
-            )}
-          </span>
+          <PillBadge tone={product.isAvailable ? "green" : "red"} className="shrink-0">
+            {product.isAvailable ? "Tersedia" : "Habis"}
+          </PillBadge>
         </div>
       </div>
 
@@ -53,7 +49,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
         <div className="hairline-t flex items-center justify-between gap-2 pt-2.5">
           <div>
-            <p className="text-[11px] font-medium leading-none text-ink-10">Mulai dari</p>
+            <p className="text-[length:var(--text-meta)] font-medium leading-none text-ink-10">Mulai dari</p>
             <p className="tabular-nums mt-1 text-[length:var(--text-title)] font-semibold leading-none text-ink-12">
               {formatRupiah(product.price)}
             </p>
