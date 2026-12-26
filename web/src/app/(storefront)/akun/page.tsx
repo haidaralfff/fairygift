@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
-import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+
+
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import { useAuth } from "@/components/auth/auth-provider";
+import { PhotoNotice } from "@/components/storefront/photo-notice";
 import { PillBadge } from "@/components/ui/pill-badge";
 import { StatusDot } from "@/components/ui/status-dot";
 import { useToast } from "@/components/ui/toast";
@@ -148,38 +149,13 @@ export default function CustomerAccountPage() {
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-[520px] px-4 py-12 md:px-6 md:py-16">
-        <div className="surface-raised rounded-[var(--radius-feature)] bg-[var(--raised)] p-7 text-center shadow-[var(--shadow-card)] sm:p-9">
-          <span className="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)]">
-            <PersonOutlinedIcon style={{ fontSize: 24 }} aria-hidden="true" />
-          </span>
-          <h1 className="font-display mt-4 text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12">
-            Masuk atau buat akun FairyGift
-          </h1>
-          <p className="mt-2 text-[length:var(--text-body)] leading-[var(--leading-body)] text-ink-11">
-            Dengan akun FairyGift, data pemesan terisi otomatis saat checkout dan semua riwayat pesanan serta status pembayaran tersimpan rapi.
-          </p>
-
-          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-            <Link
-              href="/login?next=/akun"
-              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
-            >
-              Masuk ke akun
-            </Link>
-            <Link
-              href="/daftar?next=/akun"
-              className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-ink-2 px-5 text-[length:var(--text-field)] font-medium text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
-            >
-              Buat akun baru
-            </Link>
-          </div>
-
-          <p className="hairline-t mt-6 pt-4 text-[length:var(--text-meta)] text-ink-11">
-            Demi privasi data pelanggan, riwayat transaksi, invoice, dan pelacakan pesanan hanya dapat diakses setelah masuk ke akun pemilik pesanan.
-          </p>
-        </div>
-      </div>
+      <PhotoNotice
+        title="Akun Anda"
+        description="Masuk untuk melihat pesanan dan menyimpan data pengiriman."
+        imageSrc="/images/paketgift/buket/buket-lily-kawat-bulu-pink.jpg"
+        primary={{ href: "/login?next=/akun", label: "Masuk" }}
+        secondary={{ href: "/daftar?next=/akun", label: "Buat akun" }}
+      />
     );
   }
 
@@ -189,7 +165,7 @@ export default function CustomerAccountPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
+            <h1 className="font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[40px]">
               Halo, {profile.name}
             </h1>
             {profile.role === "admin" ? (
@@ -207,7 +183,7 @@ export default function CustomerAccountPage() {
               href="/admin"
               className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--fg-rose-soft)] px-3.5 text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)] shadow-[0_0_0_0.5px_var(--fg-rose-border)] hover:bg-[var(--fg-rose-tint)]"
             >
-              Buka Dashboard Admin
+              Buka admin
             </Link>
           ) : null}
 
@@ -225,21 +201,14 @@ export default function CustomerAccountPage() {
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Daftar Pesanan Akun */}
         <section aria-labelledby="account-orders-heading" className="lg:col-span-7">
-          <div className="surface-panel rounded-[var(--radius-feature)] bg-[var(--panel)] p-5 shadow-[var(--shadow-panel)] md:p-6">
+          <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <ReceiptLongOutlinedIcon
-                  style={{ fontSize: 19 }}
-                  className="text-[var(--fg-rose-text)]"
-                  aria-hidden="true"
-                />
-                <h2
-                  id="account-orders-heading"
-                  className="text-[length:var(--text-title)] font-semibold text-ink-12"
-                >
-                  Riwayat pesanan &amp; pembayaran
-                </h2>
-              </div>
+              <h2
+                id="account-orders-heading"
+                className="text-[length:var(--text-section)] font-semibold leading-[var(--leading-section)] text-ink-12"
+              >
+                Pesanan
+              </h2>
 
               <button
                 type="button"
@@ -271,14 +240,11 @@ export default function CustomerAccountPage() {
                 <div className="h-24 animate-pulse rounded-[var(--radius-container)] bg-ink-3" />
               </div>
             ) : orders.length === 0 ? (
-              <div className="mt-4 rounded-[var(--radius-container)] bg-ink-2 p-6 text-center">
-                <p className="text-[length:var(--text-body)] font-medium text-ink-12">
-                  Belum ada pesanan di akun Anda.
+              <div className="mt-4 border-t-[0.5px] border-[var(--line)] py-6">
+                <p className="text-[length:var(--text-body)] text-ink-11">
+                  Belum ada pesanan.
                 </p>
-                <p className="mt-1 text-[length:var(--text-meta)] text-ink-11">
-                  Pesanan yang Anda buat saat sudah masuk akan tampil otomatis di sini beserta status pembayarannya.
-                </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                <div className="mt-4 flex flex-wrap gap-2.5">
                   <Link
                     href="/katalog"
                     className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-fg)] hover:bg-[var(--fg-rose-hover)]"
@@ -301,7 +267,7 @@ export default function CustomerAccountPage() {
                   return (
                     <li
                       key={order.id}
-                      className="hairline-frame rounded-[var(--radius-container)] bg-ink-2 p-4"
+                      className="surface-raised rounded-[var(--radius-container)] bg-[var(--raised)] p-4 shadow-[var(--shadow-card)]"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
@@ -309,8 +275,7 @@ export default function CustomerAccountPage() {
                             {order.orderNumber}
                           </p>
                           <p className="text-[length:var(--text-meta)] text-ink-10">
-                            Dipesan {formatDateTimeId(order.createdAt)} · Jadwal{" "}
-                            {formatDateId(order.deliveryDate)}
+                            Jadwal {formatDateId(order.deliveryDate)}
                             {order.deliveryTimeSlot
                               ? ` · ${formatTimeSlotLabel(order.deliveryTimeSlot)}`
                               : ""}
@@ -347,7 +312,7 @@ export default function CustomerAccountPage() {
 
                       <div className="hairline-t mt-3 flex flex-wrap items-center justify-between gap-3 pt-2.5">
                         <div className="flex flex-wrap items-center gap-3">
-                          <span className="tabular-nums text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-text)]">
+                          <span className="tabular-nums text-[length:var(--text-body)] font-semibold text-ink-12">
                             {formatRupiah(grandTotal)}
                           </span>
                           <StatusDot
@@ -359,16 +324,15 @@ export default function CustomerAccountPage() {
 
                         <Link
                           href={`/pesanan/${encodeURIComponent(order.orderNumber)}?t=${encodeURIComponent(order.accessToken)}`}
-                          className="inline-flex items-center gap-1 text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)] hover:text-[var(--fg-rose)]"
+                          className="touch-target inline-flex items-center gap-1 text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)] underline-offset-4 hover:underline"
                         >
                           <span>
                             {order.orderStatus === "Pending" &&
                             order.paymentStatus === "Pending" &&
                             !order.hasPaymentProof
-                              ? "Bayar & unggah bukti"
-                              : "Pantau status & nota"}
+                              ? "Bayar"
+                              : "Lihat nota"}
                           </span>
-                          <ArrowForwardRoundedIcon style={{ fontSize: 15 }} aria-hidden="true" />
                         </Link>
                       </div>
                     </li>
@@ -391,10 +355,10 @@ export default function CustomerAccountPage() {
                 id="account-profile-heading"
                 className="text-[length:var(--text-title)] font-semibold text-ink-12"
               >
-                Profil &amp; data checkout
+                Data pengiriman
               </h2>
               <p className="mt-1 text-[length:var(--text-meta)] text-ink-11">
-                Data ini akan terisi otomatis saat Anda melakukan checkout berikutnya.
+                Terisi otomatis saat checkout.
               </p>
             </div>
 
@@ -423,7 +387,7 @@ export default function CustomerAccountPage() {
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="prof-whatsapp" className="text-[length:var(--text-body)] font-medium text-ink-12">
-                Nomor WhatsApp aktif
+                Nomor WhatsApp
               </label>
               <input
                 id="prof-whatsapp"
@@ -439,7 +403,7 @@ export default function CustomerAccountPage() {
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="prof-address" className="text-[length:var(--text-body)] font-medium text-ink-12">
-                Alamat pengiriman utama <span className="font-normal text-ink-10">(opsional)</span>
+                Alamat <span className="font-normal text-ink-10">(opsional)</span>
               </label>
               <textarea
                 id="prof-address"
@@ -458,7 +422,7 @@ export default function CustomerAccountPage() {
               disabled={savingProfile}
               className="inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors hover:bg-[var(--fg-rose-hover)] disabled:opacity-60"
             >
-              {savingProfile ? "Menyimpan…" : "Simpan profil"}
+              {savingProfile ? "Menyimpan…" : "Simpan data"}
             </button>
           </form>
         </aside>

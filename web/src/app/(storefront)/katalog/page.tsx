@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CatalogClient } from "@/components/storefront/catalog-client";
 import {
   getStorefrontCategories,
@@ -5,6 +6,8 @@ import {
 } from "@/lib/data/catalog-service";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Katalog" };
 
 interface KatalogPageProps {
   searchParams: Promise<{ kategori?: string }>;

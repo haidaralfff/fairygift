@@ -66,11 +66,11 @@
 
   /* Warning / Pending */
   --amber-3: #fff7c2; --amber-4: #ffee9c; --amber-6: #f3d673;
-  --amber-9: #ffc53d; --amber-10: #ffba18; --amber-11: #ab6400; --amber-contrast: #21201c;
+  --amber-9: #ffc53d; --amber-10: #ffba18; --amber-11: #985800; --amber-contrast: #21201c;
 
   /* Info / Processing */
   --blue-3: #e6f4fe; --blue-4: #d5efff; --blue-6: #acd8fc;
-  --blue-9: #0090ff; --blue-10: #0588f0; --blue-11: #0d74ce; --blue-contrast: #ffffff;
+  --blue-9: #0090ff; --blue-10: #0588f0; --blue-11: #0b67b8; --blue-contrast: #ffffff;
 
   /* Alias for brand accent role */
   --accent-3: var(--plum-3); --accent-4: var(--plum-4); --accent-6: var(--plum-6);
@@ -418,11 +418,11 @@ html, body {
 
 h1, h2, h3, h4 {
   font-weight: var(--font-weight-heading);
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
 p {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 button, label, th, [role="button"] {

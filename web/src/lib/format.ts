@@ -112,7 +112,7 @@ export function buildWhatsAppOrderMessage(
   const hasConfirmedShipping =
     !isPickup && typeof order.shippingFee === "number" && order.shippingFee > 0;
   const priceLines = isPickup
-    ? [`Total Tagihan: ${formatRupiah(order.totalPrice)} (Bebas ongkir — Ambil di studio)`]
+    ? [`Total Tagihan: ${formatRupiah(order.totalPrice)} (Bebas ongkir, ambil di studio)`]
     : hasConfirmedShipping
       ? [
           `Subtotal Produk: ${formatRupiah(order.totalPrice)}`,

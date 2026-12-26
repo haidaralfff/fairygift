@@ -67,7 +67,7 @@ Status selalu mengalahkan identitas jika terjadi tabrakan warna.
 
 | Peran | Token | Desktop | Phone (`< 768px`) | Ink | Contoh di FairyGift |
 |---|---|---|---|---|---|
-| Display | `--text-display` | `34/42` (Hero `clamp(2.15rem, 4vw, 3.35rem)`), `-0.02em` | `34/42` (atau `24/32` jika >2 baris) | `ink-12` + `fg-rose-text` italic | `"Hadiah personal yang "` + *`"dirangkai khusus"`* |
+| Display | `--text-display` | `34/42` (Hero beranda `clamp(3.5rem, 5.4vw, 4.5rem)`, `-0.035em`) | `34/42` (hero `12.2vw`) | `ink-12`, satu warna | `"Kado yang dirangkai khusus untuk dia"` |
 | Figure | `--text-figure` | `24/32` | `24/32` | `ink-12` | `128` (Total pesanan), `Rp245.000` (Total builder) |
 | Section / Page Title | `--text-section` | `20/28` | `20/28` | `ink-12` | `"Rangkai kado custom"`, `"Pesanan masuk"` |
 | Card / Step / Dialog Title | `--text-title` | `16/24` | `16/24` | `ink-12` | `"Tahap 1. Pilih kemasan"`, `"Verifikasi pembayaran"` |

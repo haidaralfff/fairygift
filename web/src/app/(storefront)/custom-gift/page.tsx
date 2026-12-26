@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CustomGiftBuilder } from "@/components/storefront/custom-gift-builder";
 import { getBuilderCatalog } from "@/lib/data/catalog-service";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Rangkai kado" };
 
 export default async function CustomGiftPage() {
   const { packagings, components, cardDesigns } = await getBuilderCatalog();

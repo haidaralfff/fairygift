@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+
 import { useAuth } from "@/components/auth/auth-provider";
+import { PhotoNotice } from "@/components/storefront/photo-notice";
 import { useCart } from "@/components/cart/cart-provider";
 import { SegmentedToggle } from "@/components/ui/segmented-toggle";
 import {
-  DAILY_ORDER_QUOTA,
+
   DELIVERY_TIME_SLOT_META,
   DELIVERY_TIME_SLOTS,
   MAKE_TO_ORDER_LEAD_DAYS,
@@ -277,96 +276,37 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-[440px] px-4 py-12 md:px-6">
-        <div className="rounded-[var(--radius-container)] bg-ink-2 p-11 text-center">
-          <p className="text-[length:var(--text-body)] text-ink-12">
-            Keranjang Anda masih kosong.
-          </p>
-          <p className="mt-1 text-[length:var(--text-body)] text-ink-11">
-            Pilih paket hadiah atau rangkai kado custom terlebih dahulu sebelum mengisi data pengiriman.
-          </p>
-          <Link
-            href="/katalog"
-            className="mt-5 inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)]"
-          >
-            Lihat katalog
-          </Link>
-        </div>
-      </div>
+      <PhotoNotice
+        title="Keranjang masih kosong"
+        description="Tambahkan kado dulu, lalu isi data pengirimannya di sini."
+        imageSrc="/images/paketgift/wadahgift/trunk-vintage-pink.jpg"
+        primary={{ href: "/custom-gift", label: "Rangkai kado" }}
+        secondary={{ href: "/katalog", label: "Lihat katalog" }}
+      />
     );
   }
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-[620px] px-4 py-12 md:px-6">
-        <div className="surface-raised rounded-[var(--radius-feature)] bg-[var(--raised)] p-7 shadow-[var(--shadow-card)] sm:p-9">
-          <div className="text-center">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)] shadow-[0_0_0_1px_var(--fg-rose-border)]">
-              <LockOutlinedIcon style={{ fontSize: 24 }} aria-hidden="true" />
-            </span>
-            <h1 className="font-display mt-4 text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
-              Masuk atau Buat Akun Dahulu
-            </h1>
-            <p className="mt-2 text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
-              Untuk kenyamanan pelacakan status pesanan dan verifikasi invoice pembayaran, Anda diwajibkan masuk ke akun sebelum melanjutkan checkout.
-            </p>
-          </div>
-
-          <div className="mt-6 rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] bg-ink-2 p-4 text-[length:var(--text-meta)] text-ink-11">
-            <p className="font-medium text-ink-12">Mengapa customer diwajibkan memiliki akun?</p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-ink-11">
-              <li>Status perangkaian kado &amp; nota pembayaran tersimpan rapi di akun Anda</li>
-              <li>Data nama dan nomor WhatsApp otomatis terisi untuk checkout berikutnya</li>
-              <li>{items.length} kado di keranjang Anda tetap aman tersimpan</li>
-            </ul>
-          </div>
-
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/login?next=/checkout"
-              className="touch-target inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
-            >
-              <span>Masuk ke Akun</span>
-              <ArrowForwardRoundedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-            </Link>
-            <Link
-              href="/daftar?next=/checkout"
-              className="touch-target inline-flex h-[var(--control-h)] flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.97]"
-            >
-              <span>Daftar Akun Baru</span>
-            </Link>
-          </div>
-
-          <div className="mt-6 text-center">
-            <Link
-              href="/keranjang"
-              className="text-[length:var(--text-meta)] text-ink-11 underline underline-offset-4 hover:text-ink-12"
-            >
-              ← Kembali ke keranjang
-            </Link>
-          </div>
-        </div>
-      </div>
+      <PhotoNotice
+        title="Masuk untuk checkout"
+        description="Nota dan status pesanan disimpan di akun Anda. Isi keranjang tidak akan hilang."
+        imageSrc="/images/paketgift/wadahgift/tote-frosted-olive-ribbon.jpg"
+        primary={{ href: "/login?next=/checkout", label: "Masuk" }}
+        secondary={{ href: "/daftar?next=/checkout", label: "Buat akun" }}
+        tertiary={{ href: "/keranjang", label: "Kembali ke keranjang" }}
+      />
     );
   }
 
   return (
     <div className="mx-auto max-w-[920px] px-4 py-8 md:px-6">
-      <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
-        Data pemesanan &amp; pengiriman
+      <h1 className="font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[40px]">
+        Data pengiriman
       </h1>
-      <p className="mt-1.5 text-[length:var(--text-body)] font-normal text-ink-11">
-        Lengkapi data di bawah ini agar tim kami dapat menyiapkan kado dan mengirimkan rincian pembayaran melalui WhatsApp.
+      <p className="mt-1.5 break-words text-[length:var(--text-body)] text-ink-11">
+        Masuk sebagai {profile.email}
       </p>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-container)] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] px-4 py-3 text-[length:var(--text-meta)] text-[var(--fg-rose-text)]">
-        <p>
-          Masuk sebagai <strong className="font-semibold">{profile.name}</strong> ({profile.email}). Pesanan ini otomatis tersimpan ke akun Anda.
-        </p>
-        <Link href="/akun" className="font-medium underline underline-offset-2">
-          Lihat Akun Saya
-        </Link>
-      </div>
 
       <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12">
         <form
@@ -416,7 +356,7 @@ export default function CheckoutPage() {
           {/* 1. Nama pemesan */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="field-buyerName" className="text-[length:var(--text-body)] font-medium text-ink-12">
-              Nama lengkap pemesan
+              Nama pemesan
             </label>
             <input
               id="field-buyerName"
@@ -425,7 +365,7 @@ export default function CheckoutPage() {
               required
               aria-required="true"
               aria-invalid={Boolean(fieldErrors.buyerName)}
-              aria-describedby={fieldErrors.buyerName ? "hint-buyerName err-buyerName" : "hint-buyerName"}
+              aria-describedby={fieldErrors.buyerName ? "err-buyerName" : undefined}
               readOnly={submitting}
               value={buyerName}
               onChange={(e) => setBuyerName(e.target.value)}
@@ -435,9 +375,7 @@ export default function CheckoutPage() {
                 fieldErrors.buyerName ? "shadow-[0_0_0_1px_var(--red-11)]" : ""
               }`}
             />
-            <p id="hint-buyerName" className="text-[length:var(--text-meta)] text-ink-11">
-              Nama pengirim kado atau pihak yang memesan dan melakukan konfirmasi.
-            </p>
+
             {fieldErrors.buyerName ? (
               <p id="err-buyerName" role="alert" className="text-[length:var(--text-meta)] text-[var(--red-11)]">
                 {fieldErrors.buyerName}
@@ -453,22 +391,20 @@ export default function CheckoutPage() {
             <input
               id="field-recipientName"
               type="text"
-              aria-describedby="hint-recipientName"
+
               readOnly={submitting}
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
-              placeholder="Kosongkan jika pesanan diterima sendiri"
+              placeholder="Kosongkan jika untuk diri sendiri"
               className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
-            <p id="hint-recipientName" className="text-[length:var(--text-meta)] text-ink-11">
-              Diisi apabila kado dikirim langsung untuk orang lain agar tercantum pada label paket.
-            </p>
+
           </div>
 
           {/* 3. Nomor WhatsApp */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="field-whatsapp" className="text-[length:var(--text-body)] font-medium text-ink-12">
-              Nomor WhatsApp aktif
+              Nomor WhatsApp
             </label>
             <input
               id="field-whatsapp"
@@ -491,7 +427,7 @@ export default function CheckoutPage() {
               }`}
             />
             <p id="hint-whatsapp" className="text-[length:var(--text-meta)] text-ink-11">
-              Gunakan nomor diawali 08 atau 62. Admin mengirim info rekening bayar dan kabar pengiriman ke nomor ini.
+              Nomor rekening dan kabar pengiriman dikirim ke sini.
             </p>
             {fieldErrors.whatsapp ? (
               <p id="err-whatsapp" role="alert" className="text-[length:var(--text-meta)] text-[var(--red-11)]">
@@ -503,7 +439,7 @@ export default function CheckoutPage() {
           {/* 4. Metode penerimaan */}
           <div className="flex flex-col gap-1.5">
             <span className="text-[length:var(--text-body)] font-medium text-ink-12">
-              Cara terima pesanan
+              Cara terima
             </span>
             <div className="pt-0.5">
               <SegmentedToggle
@@ -523,8 +459,8 @@ export default function CheckoutPage() {
             </div>
             <p className="text-[length:var(--text-meta)] text-ink-11">
               {deliveryMethod === "delivery"
-                ? "Kado diantar kurir ke alamat tujuan. Estimasi ongkos kirim akan dikonfirmasi admin via WhatsApp."
-                : "Ambil kado langsung di studio FairyGift tanpa ongkos kirim. Alamat dan jam ambil diinfokan via WhatsApp."}
+                ? "Ongkir dikonfirmasi admin lewat WhatsApp."
+                : "Tanpa ongkir. Alamat toko dikirim lewat WhatsApp."}
             </p>
           </div>
 
@@ -540,7 +476,7 @@ export default function CheckoutPage() {
               >
                 <div className="flex flex-col gap-1.5 pt-0.5">
                   <label htmlFor="field-address" className="text-[length:var(--text-body)] font-medium text-ink-12">
-                    Alamat lengkap pengiriman
+                    Alamat pengiriman
                   </label>
                   <textarea
                     id="field-address"
@@ -548,19 +484,17 @@ export default function CheckoutPage() {
                     required
                     aria-required="true"
                     aria-invalid={Boolean(fieldErrors.address)}
-                    aria-describedby={fieldErrors.address ? "hint-address err-address" : "hint-address"}
+                    aria-describedby={fieldErrors.address ? "err-address" : undefined}
                     readOnly={submitting}
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     onBlur={() => validateSingleField("address")}
-                    placeholder="Contoh: Jl. Melati No. 12, Kec. Coblong, Kota Bandung (pagar putih, sebelah apotek)"
+                    placeholder="Jalan, nomor rumah, kecamatan, kota, dan patokan"
                     className={`min-h-21 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none [overflow-wrap:break-word] ${
                       fieldErrors.address ? "shadow-[0_0_0_1px_var(--red-11)]" : ""
                     }`}
                   />
-                  <p id="hint-address" className="text-[length:var(--text-meta)] text-ink-11">
-                    Cantumkan nama jalan, nomor rumah, kecamatan, kota, dan patokan agar kurir cepat menemukan lokasi.
-                  </p>
+
                   {fieldErrors.address ? (
                     <p id="err-address" role="alert" className="text-[length:var(--text-meta)] text-[var(--red-11)]">
                       {fieldErrors.address}
@@ -575,8 +509,8 @@ export default function CheckoutPage() {
           <div className="flex flex-col gap-1.5">
             <label htmlFor="field-deliveryDate" className="text-[length:var(--text-body)] font-medium text-ink-12">
               {deliveryMethod === "delivery"
-                ? "Tanggal pengiriman yang diinginkan"
-                : "Tanggal pengambilan di studio"}
+                ? "Tanggal kirim"
+                : "Tanggal ambil"}
             </label>
             <input
               id="field-deliveryDate"
@@ -603,28 +537,20 @@ export default function CheckoutPage() {
             />
             <div id="hint-deliveryDate" className="space-y-1 text-[length:var(--text-meta)]">
               <p className="text-ink-11">
-                {deliveryMethod === "delivery"
-                  ? `Tersedia mulai H+${MAKE_TO_ORDER_LEAD_DAYS} hingga ${MAX_ORDER_ADVANCE_DAYS} hari ke depan agar kado dirangkai segar.`
-                  : `Tersedia mulai H+${MAKE_TO_ORDER_LEAD_DAYS} hingga ${MAX_ORDER_ADVANCE_DAYS} hari ke depan agar pesanan siap diambil tepat waktu.`}
+                Bisa dipilih {MAKE_TO_ORDER_LEAD_DAYS} sampai {MAX_ORDER_ADVANCE_DAYS} hari dari sekarang.
               </p>
               {checkingDate ? (
-                <p className="text-ink-10">Mengecek kuota perangkaian studio…</p>
+                <p className="text-ink-10">Mengecek ketersediaan…</p>
               ) : dateAvailability && !dateAvailability.outOfRange ? (
                 dateAvailability.isFull ? (
                   <p role="alert" className="font-medium text-[var(--red-11)]">
-                    Kuota perangkaian pada tanggal ini sudah penuh ({dateAvailability.quota}/{DAILY_ORDER_QUOTA} pesanan). Silakan pilih tanggal lain.
+                    Tanggal ini sudah penuh. Pilih tanggal lain.
                   </p>
-                ) : (
-                  <p
-                    className={`tabular-nums font-medium ${
-                      dateAvailability.remaining <= 3
-                        ? "text-[var(--amber-11)]"
-                        : "text-[var(--green-11)]"
-                    }`}
-                  >
-                    Tersedia {dateAvailability.remaining} dari {dateAvailability.quota} slot perangkaian di tanggal ini.
+                ) : dateAvailability.remaining <= 3 ? (
+                  <p className="tabular-nums font-medium text-[var(--amber-11)]">
+                    Tinggal {dateAvailability.remaining} slot di tanggal ini.
                   </p>
-                )
+                ) : null
               ) : null}
             </div>
             {fieldErrors.deliveryDate ? (
@@ -638,8 +564,8 @@ export default function CheckoutPage() {
           <div className="flex flex-col gap-1.5">
             <span className="text-[length:var(--text-body)] font-medium text-ink-12">
               {deliveryMethod === "delivery"
-                ? "Pilih sesi jam pengiriman"
-                : "Pilih sesi jam pengambilan"}
+                ? "Jam kirim"
+                : "Jam ambil"}
             </span>
             <div className="pt-0.5">
               <SegmentedToggle
@@ -652,21 +578,14 @@ export default function CheckoutPage() {
                 }))}
               />
             </div>
-            <p className="text-[length:var(--text-meta)] text-ink-11">
-              Terpilih:{" "}
-              <span className="font-medium text-ink-12">
-                {DELIVERY_TIME_SLOT_META[deliveryTimeSlot].label} (
-                {DELIVERY_TIME_SLOT_META[deliveryTimeSlot].window})
-              </span>
-              . Memudahkan koordinasi kejutan atau penerimaan paket.
-            </p>
+
           </div>
 
           {/* 7. Catatan tambahan (opsional) */}
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="field-notes" className="text-[length:var(--text-body)] font-medium text-ink-12">
-                Catatan untuk tim atau kurir <span className="font-normal text-ink-10">(opsional)</span>
+                Catatan <span className="font-normal text-ink-10">(opsional)</span>
               </label>
               <span className="tabular-nums text-[length:var(--text-meta)] text-ink-10">
                 {notes.length}/300
@@ -676,16 +595,14 @@ export default function CheckoutPage() {
               id="field-notes"
               rows={2}
               maxLength={300}
-              aria-describedby="hint-notes"
+
               readOnly={submitting}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Contoh: Titipkan ke resepsionis lobi, atau jangan sebut nama pengirim (kejutan)"
+              placeholder="Contoh: titip di resepsionis, jangan sebut nama pengirim"
               className="min-h-18 rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none [overflow-wrap:break-word]"
             />
-            <p id="hint-notes" className="text-[length:var(--text-meta)] text-ink-11">
-              Tulis instruksi serah terima, permintaan kejutan, atau detail khusus lainnya.
-            </p>
+
           </div>
 
           <div className="space-y-2 pt-1">
@@ -694,10 +611,10 @@ export default function CheckoutPage() {
               disabled={submitting || Boolean(dateAvailability?.isFull && !dateAvailability.outOfRange)}
               className="inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97] disabled:opacity-60"
             >
-              {submitting ? "Menyimpan pesanan…" : "Buat pesanan & buka nota pembayaran"}
+              {submitting ? "Menyimpan pesanan…" : "Buat pesanan"}
             </button>
             <p className="text-center text-[length:var(--text-meta)] text-ink-11">
-              Anda belum langsung membayar. Stok diamankan otomatis selama {PAYMENT_EXPIRY_HOURS} jam agar Anda bisa konfirmasi ongkir &amp; transfer dengan tenang.
+              Belum ada pembayaran di langkah ini. Stok ditahan {PAYMENT_EXPIRY_HOURS} jam untuk Anda.
             </p>
           </div>
         </form>
@@ -706,7 +623,7 @@ export default function CheckoutPage() {
         <aside className="md:col-span-5">
           <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] bg-[var(--raised)] p-5 shadow-[var(--shadow-card)]">
             <h2 className="text-[length:var(--text-title)] font-semibold text-ink-12">
-              Ringkasan pesanan
+              Pesanan Anda
             </h2>
 
             <ul className="mt-4 divide-y-[0.5px] divide-[var(--line)]">
@@ -730,48 +647,25 @@ export default function CheckoutPage() {
               ))}
             </ul>
 
-            <dl className="hairline-t mt-3 space-y-2 pt-3 text-[length:var(--text-body)]">
+            <dl className="hairline-t mt-3 pt-3 text-[length:var(--text-body)]">
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-ink-11">Subtotal produk</dt>
-                <dd className="tabular-nums font-medium text-ink-12">
-                  {formatRupiah(totalPrice)}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-ink-11">Ongkos kirim</dt>
-                <dd className="text-right text-[length:var(--text-meta)] font-medium text-ink-12">
-                  {deliveryMethod === "pickup" ? (
-                    <span className="text-[var(--green-11)]">Gratis (Rp0) · Ambil di studio</span>
-                  ) : (
-                    <span>Dihitung via WhatsApp</span>
-                  )}
+                <dt className="text-ink-11">Ongkir</dt>
+                <dd className="text-right text-ink-11">
+                  {deliveryMethod === "pickup" ? "Gratis" : "Menyusul lewat WhatsApp"}
                 </dd>
               </div>
             </dl>
 
             <div className="hairline-t mt-3 flex items-baseline justify-between pt-3">
               <span className="text-[length:var(--text-body)] font-medium text-ink-11">
-                {deliveryMethod === "pickup" ? "Total tagihan" : "Estimasi subtotal"}
+                {deliveryMethod === "pickup" ? "Total" : "Subtotal"}
               </span>
-              <span className="tabular-nums text-[length:var(--text-figure)] font-semibold leading-[var(--leading-figure)] text-[var(--fg-rose-text)]">
+              <span className="tabular-nums text-[length:var(--text-figure)] font-semibold leading-[var(--leading-figure)] text-ink-12">
                 {formatRupiah(totalPrice)}
               </span>
             </div>
 
-            {deliveryMethod === "delivery" ? (
-              <p className="mt-1 text-[length:var(--text-micro)] text-ink-10">
-                * Belum termasuk ongkos kirim kurir. Tarif ongkir diinfokan admin di WhatsApp sebelum Anda transfer.
-              </p>
-            ) : null}
 
-            <div className="mt-4 space-y-1.5 rounded-[var(--radius-control)] bg-[var(--fg-rose-soft)] px-3.5 py-3 text-[length:var(--text-meta)] text-[var(--fg-rose-text)]">
-              <p className="font-semibold">Alur praktis setelah buat pesanan:</p>
-              <ol className="list-decimal space-y-1 pl-4 leading-relaxed">
-                <li>Stok kado langsung diamankan selama {PAYMENT_EXPIRY_HOURS} jam.</li>
-                <li>Konfirmasi pesanan ke WhatsApp admin untuk info rekening &amp; ongkir.</li>
-                <li>Unggah bukti transfer langsung di halaman nota dan pantau progresnya di menu <strong>Pesanan Saya</strong>.</li>
-              </ol>
-            </div>
           </div>
         </aside>
       </div>

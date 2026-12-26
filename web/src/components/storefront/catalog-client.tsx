@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import CardGiftcardOutlinedIcon from "@mui/icons-material/CardGiftcardOutlined";
+
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+
 import { ProductCard } from "@/components/storefront/product-card";
 import { SegmentedToggle } from "@/components/ui/segmented-toggle";
 import type { Category, Product } from "@/types/domain";
@@ -49,31 +49,21 @@ export function CatalogClient({
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6">
-      {/* Merchandising Header */}
-      <div className="hairline-b flex flex-col justify-between gap-5 pb-6 md:flex-row md:items-end">
-        <div>
-          <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
-            Katalog paket hadiah
-          </h1>
-          <p className="mt-1.5 max-w-[54ch] text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
-            Paket hadiah siap pesan dengan rincian isi terkurasi untuk ulang tahun, wisuda, anniversary, dan momen spesial lainnya.
-          </p>
-        </div>
-
-        <Link
-          href="/custom-gift"
-          className="inline-flex h-[var(--control-h)] shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
-        >
-          <AutoAwesomeOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-          <span>Rangkai kado custom</span>
-        </Link>
+      <div className="flex items-baseline gap-3">
+        <h1 className="font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[40px]">
+          Katalog
+        </h1>
+        <p aria-live="polite" className="tabular-nums text-[length:var(--text-body)] text-ink-10">
+          {filtered.length} paket
+        </p>
       </div>
 
       {/* Toolbar */}
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="no-scrollbar edge-fade-x flex items-center gap-2 overflow-x-auto py-1 pr-6">
+      <div className="mt-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
           <button
             type="button"
+            aria-pressed={selectedSlug === "semua"}
             onClick={() => setSelectedSlug("semua")}
             className={`touch-target inline-flex h-[var(--control-h-pill)] shrink-0 items-center rounded-full px-3.5 text-[length:var(--text-meta)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] active:scale-[0.97] ${
               selectedSlug === "semua"
@@ -81,7 +71,7 @@ export function CatalogClient({
                 : "bg-[var(--raised)] text-ink-12 shadow-[var(--shadow-toggle)] hover:bg-ink-3"
             }`}
           >
-            Semua kategori
+            Semua
           </button>
 
           {categories.map((cat) => {
@@ -90,6 +80,7 @@ export function CatalogClient({
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedSlug(cat.slug)}
                 className={`touch-target inline-flex h-[var(--control-h-pill)] shrink-0 items-center rounded-full px-3.5 text-[length:var(--text-meta)] transition-colors duration-[var(--dur-hover)] ease-[var(--ease-out)] active:scale-[0.97] ${
                   active
@@ -103,18 +94,18 @@ export function CatalogClient({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           <SegmentedToggle
             ariaLabel="Filter ketersediaan produk"
             value={availability}
             onChange={setAvailability}
             options={[
-              { value: "all", label: "Semua" },
+              { value: "all", label: "Semua stok" },
               { value: "available", label: "Tersedia" },
             ]}
           />
 
-          <div className="relative flex-1 sm:w-64 sm:flex-none">
+          <div className="relative min-w-0 flex-1 sm:w-52 sm:flex-none">
             <SearchRoundedIcon
               className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-10"
               style={{ fontSize: 15 }}
@@ -124,7 +115,7 @@ export function CatalogClient({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari paket hadiah…"
+              placeholder="Cari paket…"
               aria-label="Cari paket hadiah"
               className="h-[var(--control-h)] w-full rounded-full border-0 bg-ink-3 pr-3 pl-8 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
@@ -132,21 +123,12 @@ export function CatalogClient({
         </div>
       </div>
 
-      <p className="tabular-nums mt-4 text-[length:var(--text-meta)] text-ink-10">
-        Menampilkan {filtered.length} dari {products.length} paket hadiah
-      </p>
 
       {/* Grid / Empty State */}
       {filtered.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center justify-center rounded-[var(--radius-feature)] border-[0.5px] border-[var(--line)] bg-[var(--panel)] p-11 text-center">
-          <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)]">
-            <CardGiftcardOutlinedIcon style={{ fontSize: 20 }} aria-hidden="true" />
-          </span>
-          <p className="mt-3 text-[length:var(--text-title)] text-ink-12">
-            Tidak ada produk yang cocok dengan pencarian Anda.
-          </p>
-          <p className="mt-1 max-w-[40ch] text-[length:var(--text-body)] text-ink-11">
-            Ubah kata kunci pencarian, tampilkan semua produk, atau rangkai kado custom sesuai keinginan Anda.
+        <div className="mt-6 py-16 text-center">
+          <p className="text-[length:var(--text-title)] font-medium text-ink-12">
+            Tidak ada paket yang cocok.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button
@@ -156,21 +138,20 @@ export function CatalogClient({
                 setAvailability("all");
                 setQuery("");
               }}
-              className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-container)] bg-[var(--raised)] px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2"
+              className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2"
             >
               Tampilkan semua
             </button>
             <Link
               href="/custom-gift"
-              className="inline-flex h-[var(--control-h)] items-center gap-1.5 rounded-[var(--radius-container)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
+              className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
             >
-              <AutoAwesomeOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-              <span>Rangkai kado custom</span>
+              Rangkai sendiri
             </Link>
           </div>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10 lg:grid-cols-3">
           {filtered.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

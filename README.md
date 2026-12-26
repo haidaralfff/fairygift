@@ -112,7 +112,6 @@ web/
     │       ├── pill-badge.tsx        # Badge status & identitas kategori (plum, green, amber, red)
     │       ├── quantity-stepper.tsx  # Kontrol ubah jumlah item (- / +)
     │       ├── resilient-image.tsx   # Wrapper gambar dengan placeholder/fallback otomatis jika gagal muat
-    │       ├── scroll-reveal.tsx     # Animasi masuk bertahap per section saat di-scroll (Motion)
     │       ├── segmented-toggle.tsx  # Kontrol pilihan segmen taktil (Diantar/Ambil, Semua/Tersedia)
     │       ├── status-dot.tsx        # Indikator status titik berwarna + animasi ping opsional
     │       ├── tactile-switch.tsx    # Sakelar toggle aksesibel untuk status ketersediaan

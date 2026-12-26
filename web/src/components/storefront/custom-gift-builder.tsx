@@ -9,7 +9,7 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import { useCart } from "@/components/cart/cart-provider";
 import { ModalSheet } from "@/components/ui/modal-sheet";
-import { PillBadge } from "@/components/ui/pill-badge";
+
 import { ResilientImage } from "@/components/ui/resilient-image";
 import { useToast } from "@/components/ui/toast";
 import {
@@ -318,11 +318,11 @@ export function CustomGiftBuilder({
 
   const disabledReason =
     step === 1 && !step1Valid
-      ? "Pilih 1 kemasan, warna, dan desain kemasan untuk melanjutkan."
+      ? "Pilih kemasan, warna, dan desain dulu."
       : step === 2 && !step2Valid
-        ? "Pilih minimal 1 isi hadiah untuk melanjutkan."
+        ? "Pilih minimal 1 isi dulu."
         : step === 3 && !canAddToCart
-          ? "Lengkapi kemasan, minimal 1 isi hadiah, dan desain kartu."
+          ? "Lengkapi kemasan, isi, dan kartu dulu."
           : null;
 
   const isPrimaryDisabled =
@@ -332,9 +332,11 @@ export function CustomGiftBuilder({
 
   const primaryLabel =
     step < 3
-      ? "Lanjut ke tahap berikutnya"
+      ? step === 1
+        ? "Lanjut pilih isi"
+        : "Lanjut ke kartu ucapan"
       : editCartItemId
-        ? "Simpan perubahan ke keranjang"
+        ? "Simpan perubahan"
         : "Tambah ke keranjang";
 
   const summaryRows = (
@@ -361,7 +363,7 @@ export function CustomGiftBuilder({
         </p>
         {selectedComponents.length === 0 ? (
           <p className="mt-1 text-[length:var(--text-meta)] text-ink-10">
-            Belum ada isi hadiah yang dipilih.
+            Belum dipilih
           </p>
         ) : (
           <ul className="mt-1.5 space-y-1.5">
@@ -404,8 +406,8 @@ export function CustomGiftBuilder({
 
   const stepsMeta = [
     { num: 1 as const, title: "Kemasan", done: step > 1 && step1Valid },
-    { num: 2 as const, title: "Isi hadiah", done: step > 2 && step2Valid },
-    { num: 3 as const, title: "Kartu ucapan", done: false },
+    { num: 2 as const, title: "Isi", done: step > 2 && step2Valid },
+    { num: 3 as const, title: "Kartu", done: false },
   ];
 
   return (
@@ -413,15 +415,9 @@ export function CustomGiftBuilder({
       {/* Header + Reset */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
-              Rangkai kado custom
-            </h1>
-            <PillBadge tone="plum">Langkah {step} dari 3</PillBadge>
-          </div>
-          <p className="mt-1 text-[length:var(--text-body)] font-normal text-ink-11">
-            Sesuaikan kemasan, isi hadiah, dan kartu ucapan dengan estimasi harga langsung.
-          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[40px]">
+            Rangkai kado
+          </h1>
         </div>
 
         <button
@@ -430,7 +426,7 @@ export function CustomGiftBuilder({
           className="inline-flex h-[var(--control-h-compact)] items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-[length:var(--text-meta)] text-ink-10 transition-colors hover:bg-ink-2 hover:text-ink-12"
         >
           <RestartAltRoundedIcon style={{ fontSize: 15 }} aria-hidden="true" />
-          <span>Ulangi dari awal</span>
+          <span>Ulangi</span>
         </button>
       </div>
 
@@ -446,9 +442,10 @@ export function CustomGiftBuilder({
               <li key={s.num} className="flex flex-1 items-center gap-2 sm:flex-none">
                 <button
                   type="button"
+                  aria-current={isCurrent ? "step" : undefined}
                   disabled={!canClick}
                   onClick={() => canClick && setStep(s.num)}
-                  className={`inline-flex items-center gap-2.5 rounded-[var(--radius-control)] py-1 pr-2 text-left transition-colors ${
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] py-1 pr-2 text-left transition-colors sm:gap-2.5 ${
                     canClick ? "cursor-pointer" : "cursor-not-allowed opacity-55"
                   }`}
                 >
@@ -501,18 +498,15 @@ export function CustomGiftBuilder({
                 <div>
                   <h2
                     id="step-1-heading"
-                    className="text-[length:var(--text-title)] leading-[var(--leading-title)] text-ink-12"
+                    className="sr-only"
                   >
-                    Tahap 1. Pilih kemasan
+                    Pilih kemasan
                   </h2>
-                  <p className="mt-1 text-[length:var(--text-body)] text-ink-11">
-                    Tentukan jenis wadah hadiah yang paling sesuai.
-                  </p>
 
                   <div
                     role="radiogroup"
                     aria-label="Jenis kemasan"
-                    className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3"
+                    className="grid grid-cols-2 gap-3 sm:grid-cols-3"
                   >
                     {packagings.map((pack) => {
                       const selected = pack.id === packagingId;
@@ -523,41 +517,39 @@ export function CustomGiftBuilder({
                           role="radio"
                           aria-checked={selected}
                           onClick={() => selectPackaging(pack)}
-                          className={`relative flex min-h-[124px] flex-col justify-between rounded-[var(--radius-feature)] p-3.5 text-left transition-colors duration-[var(--dur-hover)] ${
+                          className={`flex flex-col overflow-hidden rounded-[var(--radius-container)] text-left transition-[background-color,box-shadow] duration-[var(--dur-hover)] ${
                             selected
-                              ? "border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] shadow-[0_0_0_1px_var(--fg-rose-border)]"
+                              ? "bg-[var(--fg-rose-soft)] shadow-[0_0_0_2px_var(--fg-rose)]"
                               : "bg-[var(--raised)] shadow-[var(--shadow-card)] hover:bg-ink-2"
                           }`}
                         >
-                          <div className="flex items-start justify-between gap-2">
+                          <span className="relative block aspect-[4/3] w-full overflow-hidden bg-ink-3">
                             <ResilientImage
                               src={pack.imageUrl}
-                              alt={pack.name}
-                              className="size-12 rounded-[var(--radius-control)] border-[0.5px] border-ink-6"
+                              alt=""
+                              className="absolute inset-0 size-full"
                             />
-                            <span
-                              aria-hidden="true"
-                              className={`inline-flex size-[18px] items-center justify-center rounded-full border-[1.5px] ${
-                                selected ? "border-[var(--fg-rose)]" : "border-ink-6"
-                              }`}
-                            >
-                              {selected ? (
-                                <span className="size-2 rounded-full bg-[var(--fg-rose)]" />
-                              ) : null}
-                            </span>
-                          </div>
+                            {selected ? (
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-2 right-2 inline-flex size-6 items-center justify-center rounded-full bg-[var(--fg-rose)] text-[var(--fg-rose-fg)]"
+                              >
+                                <CheckRoundedIcon style={{ fontSize: 16 }} />
+                              </span>
+                            ) : null}
+                          </span>
 
-                          <div className="mt-3">
+                          <div className="p-3">
                             <p className="text-[length:var(--text-body)] font-medium text-ink-12">
                               {pack.name}
                             </p>
                             <p className="tabular-nums mt-0.5 text-[length:var(--text-meta)] text-ink-11">
-                              {formatRupiah(pack.price)} · Muat maks.{" "}
-                              {pack.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS} item
+                              {formatRupiah(pack.price)} · muat{" "}
+                              {pack.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS}
                             </p>
                             {typeof pack.stock === "number" && pack.stock <= 5 ? (
                               <p className="mt-0.5 text-[length:var(--text-meta)] font-medium text-[var(--amber-11)]">
-                                Sisa {pack.stock} kemasan
+                                Sisa {pack.stock}
                               </p>
                             ) : null}
                           </div>
@@ -570,8 +562,8 @@ export function CustomGiftBuilder({
                 {activePackaging ? (
                   <>
                     <div>
-                      <h3 className="text-[length:var(--text-body)] text-ink-12">
-                        Warna kemasan
+                      <h3 className="text-[length:var(--text-body)] font-medium text-ink-12">
+                        Warna
                       </h3>
                       <div
                         role="radiogroup"
@@ -606,8 +598,8 @@ export function CustomGiftBuilder({
                     </div>
 
                     <div>
-                      <h3 className="text-[length:var(--text-body)] text-ink-12">
-                        Varian desain kemasan
+                      <h3 className="text-[length:var(--text-body)] font-medium text-ink-12">
+                        Desain
                       </h3>
                       <div
                         role="radiogroup"
@@ -653,51 +645,22 @@ export function CustomGiftBuilder({
                 aria-labelledby="step-2-heading"
                 className="space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2
-                      id="step-2-heading"
-                      className="text-[length:var(--text-title)] leading-[var(--leading-title)] text-ink-12"
-                    >
-                      Tahap 2. Pilih isi hadiah
-                    </h2>
-                    <p className="mt-1 text-[length:var(--text-body)] text-ink-11">
-                      Pilih 1 hingga {maxComponents} isi hadiah sesuai kapasitas{" "}
-                      <span className="font-medium text-ink-12">
-                        {activePackaging?.name || "kemasan"}
-                      </span>
-                      .
-                    </p>
-                  </div>
-                  <PillBadge tone={isAtCapacity ? "amber" : "plum"} size="md">
-                    <span className="tabular-nums">
-                      {selectedComponents.length}/{maxComponents} terisi
-                    </span>
-                  </PillBadge>
-                </div>
-
-                {/* Indikator Kapasitas Kemasan */}
-                <div className="rounded-[var(--radius-control)] bg-ink-2 px-3.5 py-2.5">
-                  <div className="flex items-center justify-between gap-2 text-[length:var(--text-meta)]">
-                    <span className="text-ink-11">
-                      {isAtCapacity
-                        ? `Kapasitas ${activePackaging?.name || "kemasan"} sudah penuh agar rangkaian tetap rapi.`
-                        : `Sisa ruang kemasan: ${maxComponents - selectedComponents.length} item lagi.`}
-                    </span>
-                    <span className="tabular-nums font-medium text-ink-12">
-                      {Math.round((selectedComponents.length / maxComponents) * 100)}%
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ink-4">
-                    <div
-                      className={`h-full rounded-full transition-[width] duration-200 ${
-                        isAtCapacity ? "bg-[var(--amber-9)]" : "bg-[var(--fg-rose)]"
-                      }`}
-                      style={{
-                        width: `${Math.min(100, (selectedComponents.length / maxComponents) * 100)}%`,
-                      }}
-                    />
-                  </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2
+                    id="step-2-heading"
+                    className="text-[length:var(--text-title)] font-medium leading-[var(--leading-title)] text-ink-12"
+                  >
+                    Pilih isi
+                  </h2>
+                  <p
+                    aria-live="polite"
+                    className={`tabular-nums text-[length:var(--text-body)] ${
+                      isAtCapacity ? "text-[var(--amber-11)]" : "text-ink-11"
+                    }`}
+                  >
+                    {selectedComponents.length} dari {maxComponents}
+                    {isAtCapacity ? ", kemasan penuh" : ""}
+                  </p>
                 </div>
 
                 {/* Filter kategori (& pencarian bila item >= 15) */}
@@ -747,7 +710,7 @@ export function CustomGiftBuilder({
                       Isi hadiah tidak ditemukan.
                     </p>
                     <p className="mt-1 text-[length:var(--text-meta)] text-ink-11">
-                      Coba kata kunci lain atau pilih kategori Semua.
+                      Coba kata kunci atau kategori lain.
                     </p>
                   </div>
                 ) : (
@@ -813,7 +776,7 @@ export function CustomGiftBuilder({
                     onClick={() => setStep(1)}
                     className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-3 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2"
                   >
-                    Kembali ke tahap kemasan
+                    Kembali
                   </button>
                 </div>
               </motion.section>
@@ -832,13 +795,10 @@ export function CustomGiftBuilder({
                 <div>
                   <h2
                     id="step-3-heading"
-                    className="text-[length:var(--text-title)] leading-[var(--leading-title)] text-ink-12"
+                    className="text-[length:var(--text-title)] font-medium leading-[var(--leading-title)] text-ink-12"
                   >
-                    Tahap 3. Kartu ucapan
+                    Pilih kartu
                   </h2>
-                  <p className="mt-1 text-[length:var(--text-body)] text-ink-11">
-                    Pilih desain kartu ucapan dan tulis pesan personal untuk penerima.
-                  </p>
 
                   <div
                     role="radiogroup"
@@ -896,9 +856,9 @@ export function CustomGiftBuilder({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="greeting-message"
-                      className="text-[length:var(--text-body)] text-ink-12"
+                      className="text-[length:var(--text-body)] font-medium text-ink-12"
                     >
-                      Pesan kartu ucapan{" "}
+                      Pesan{" "}
                       <span className="text-ink-10">(opsional)</span>
                     </label>
                     <span className="tabular-nums text-[length:var(--text-meta)] text-ink-10">
@@ -912,26 +872,24 @@ export function CustomGiftBuilder({
                     maxLength={CUSTOM_GIFT_CARD_MAX_CHARS}
                     value={greetingMessage}
                     onChange={(e) => setGreetingMessage(e.target.value)}
-                    placeholder="Contoh: Selamat wisuda! Semoga langkah berikutnya selalu penuh kebahagiaan."
+                    placeholder="Contoh: Selamat wisuda! Akhirnya selesai juga."
                     className="mt-2 min-h-24 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2.5 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none [overflow-wrap:break-word]"
                   />
                 </div>
 
                 {/* Preview Ringkasan Kartu */}
-                <div className="surface-raised rounded-[var(--radius-feature)] bg-[var(--fg-rose-soft)] p-4 shadow-[var(--shadow-card)]">
-                  <p className="text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)]">
-                    Pratinjau kartu ({activeCardDesign?.name ?? "Kartu Ucapan"})
-                  </p>
+                <div className="surface-raised rounded-[var(--radius-container)] bg-[var(--raised)] px-6 py-8 text-center shadow-[var(--shadow-card)]">
+                  <p className="sr-only">Pratinjau kartu</p>
                   <p
-                    className={`mt-2 break-words leading-[1.55] ${
+                    className={`mx-auto max-w-[36ch] break-words leading-[1.55] ${
                       greetingMessage.trim()
-                        ? "font-display text-[17px] italic text-ink-12"
+                        ? "font-display text-[20px] italic text-ink-12"
                         : "text-[length:var(--text-body)] font-normal text-ink-11"
                     }`}
                   >
                     {greetingMessage.trim()
-                      ? `“${greetingMessage.trim()}”`
-                      : "Belum ada pesan tertulis. Kartu akan disertakan kosong bila dibiarkan."}
+                      ? greetingMessage.trim()
+                      : "Kartu dikirim kosong jika pesan tidak diisi."}
                   </p>
                 </div>
 
@@ -941,7 +899,7 @@ export function CustomGiftBuilder({
                     onClick={() => setStep(2)}
                     className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-3 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2"
                   >
-                    Kembali ke isi hadiah
+                    Kembali
                   </button>
                 </div>
               </motion.section>
@@ -953,18 +911,18 @@ export function CustomGiftBuilder({
         <aside className="hidden lg:col-span-4 lg:block">
           <div className="surface-raised sticky top-20 rounded-[var(--radius-feature)] bg-[var(--raised)] p-6 shadow-[var(--shadow-card)]">
             <h2 className="text-[length:var(--text-title)] font-semibold leading-[var(--leading-title)] text-ink-12">
-              Ringkasan kado custom
+              Kado Anda
             </h2>
 
             <div className="mt-4">{summaryRows}</div>
 
             <div className="hairline-t mt-4 flex items-baseline justify-between pt-4">
               <span className="text-[length:var(--text-body)] font-medium text-ink-11">
-                Total harga
+                Total
               </span>
               <span
                 aria-live="polite"
-                className="tabular-nums text-[length:var(--text-figure)] font-semibold leading-[var(--leading-figure)] text-[var(--fg-rose-text)]"
+                className="tabular-nums text-[length:var(--text-figure)] font-semibold leading-[var(--leading-figure)] text-ink-12"
               >
                 {formatRupiah(totalPrice)}
               </span>
@@ -994,10 +952,10 @@ export function CustomGiftBuilder({
         <div className="mx-auto max-w-[640px]">
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <div>
-              <p className="text-[length:var(--text-meta)] text-ink-11">Total harga</p>
+              <p className="text-[length:var(--text-meta)] text-ink-11">Total</p>
               <p
                 aria-live="polite"
-                className="tabular-nums text-[length:var(--text-section)] font-semibold leading-[var(--leading-section)] text-[var(--fg-rose-text)]"
+                className="tabular-nums text-[length:var(--text-section)] font-semibold leading-[var(--leading-section)] text-ink-12"
               >
                 {formatRupiah(totalPrice)}
               </p>
@@ -1008,7 +966,7 @@ export function CustomGiftBuilder({
               onClick={() => setSummarySheetOpen(true)}
               className="touch-target inline-flex h-[var(--control-h-pill)] items-center rounded-full bg-[var(--raised)] px-3 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-toggle)]"
             >
-              Rincian ({selectedComponents.length} item)
+              Rincian
             </button>
           </div>
 
@@ -1033,7 +991,7 @@ export function CustomGiftBuilder({
       <ModalSheet
         open={summarySheetOpen}
         onClose={() => setSummarySheetOpen(false)}
-        title="Rincian kado custom"
+        title="Kado Anda"
         size="form"
         footer={
           <button
@@ -1074,7 +1032,7 @@ export function CustomGiftBuilder({
         }
       >
         <p className="text-[length:var(--text-body)] text-ink-11">
-          Kemasan, isi hadiah, dan pesan kartu ucapan yang sedang Anda susun akan dikembalikan ke awal.
+          Semua pilihan dan pesan kartu akan dihapus.
         </p>
       </ModalSheet>
     </div>

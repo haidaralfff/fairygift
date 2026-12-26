@@ -1,19 +1,12 @@
+import { Petit_Formal_Script } from "next/font/google";
 import Link from "next/link";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
-import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
-import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
-import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
-import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
-import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
-import CardGiftcardOutlinedIcon from "@mui/icons-material/CardGiftcardOutlined";
-import FavoriteBorderRoundedIcon from "@mui/icons-material/FavoriteBorderRounded";
-import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
-import InventoryOutlinedIcon from "@mui/icons-material/InventoryOutlined";
-import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
+import {
+  RibbonGarland,
+  RibbonWave,
+  ScallopEdge,
+} from "@/components/storefront/gift-decor";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ResilientImage } from "@/components/ui/resilient-image";
-import { ScrollReveal } from "@/components/ui/scroll-reveal";
-import { MAKE_TO_ORDER_LEAD_DAYS } from "@/lib/constants";
 import {
   getBuilderCatalog,
   getStorefrontCategories,
@@ -23,84 +16,33 @@ import { formatRupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const VALUE_PILLARS = [
+const giftScript = Petit_Formal_Script({ subsets: ["latin"], weight: "400", display: "swap" });
+
+const HERO_PHOTOS = [
   {
-    icon: PaletteOutlinedIcon,
-    title: "Kemasan Pilihan",
-    description:
-      "Hardbox satin, kraft box hangat, hingga buket floral dengan warna sesuai selera penerima.",
+    src: "/images/paketgift/wadahgift/hardbox-blush-magnetic.jpg",
+    alt: "Hardbox merah muda yang terbuka, siap diisi",
   },
   {
-    icon: CalculateOutlinedIcon,
-    title: "Harga Transparan",
-    description:
-      "Total biaya kemasan, isi hadiah, dan kartu ucapan tampil jelas tanpa biaya tersembunyi.",
-  },
-  {
-    icon: AccessTimeOutlinedIcon,
-    title: `Dirangkai Fresh Min. ${MAKE_TO_ORDER_LEAD_DAYS} Hari`,
-    description:
-      "Setiap bingkisan disiapkan khusus setelah dipesan agar seluruh isinya tampil sempurna.",
-  },
-  {
-    icon: ChatOutlinedIcon,
-    title: "Layanan WhatsApp",
-    description:
-      "Pesanan terhubung langsung ke tim kami di WhatsApp untuk panduan bayar dan jadwal kirim.",
+    src: "/images/paketgift/wadahgift/tote-birthday-burgundy.jpg",
+    alt: "Tas transparan bertuliskan Happy Birthday dengan pita marun",
   },
 ];
 
-const HOW_IT_WORKS = [
-  {
-    step: "1",
-    title: "Pilih paket kurasi atau rangkai sendiri",
-    description:
-      "Pilih hampers siap pesan dari katalog kami atau padukan sendiri kemasan, isi hadiah, dan warnanya.",
-  },
-  {
-    step: "2",
-    title: "Tulis kartu ucapan & tentukan jadwal",
-    description:
-      "Sertakan pesan personal untuk penerima, lalu pilih layanan antar ke alamat tujuan atau ambil di tempat.",
-  },
-  {
-    step: "3",
-    title: "Konfirmasi & bayar melalui WhatsApp",
-    description:
-      "Klik tombol WhatsApp pada nota pesanan: seluruh detail kado Anda otomatis siap untuk diproses tim kami.",
-  },
-];
+const HOME_PRODUCT_COUNT = 8;
 
-const FAQ_ITEMS = [
-  {
-    question: "Berapa lama waktu penyiapan pesanan kado?",
-    answer: `Setiap pesanan dirangkai khusus minimal ${MAKE_TO_ORDER_LEAD_DAYS} hari sebelum tanggal kirim agar seluruh bunga, kudapan, dan kemasan tertata rapi sebelum dikirim atau diambil.`,
-  },
-  {
-    question: "Apakah isi hadiah dan warna kemasan bisa dipilih sendiri?",
-    answer:
-      "Tentu. Melalui layanan Rangkai Kado Custom, Anda bebas menentukan jenis kemasan, warna pita/kotak, kombinasi isi hadiah, hingga desain kartu ucapannya.",
-  },
-  {
-    question: "Bagaimana cara melakukan pembayaran dan memantau statusnya?",
-    answer:
-      "Setelah menyelesaikan pemesanan, nomor pesanan Anda langsung tercatat. Tekan tombol Konfirmasi pesanan via WhatsApp untuk menerima panduan transfer resmi, lalu pantau status verifikasi pembayaran kapan saja melalui menu Cek Pesanan.",
-  },
-  {
-    question: "Bisakah hadiah dikirim langsung ke alamat penerima?",
-    answer:
-      "Ya, saat mengisi data pengiriman Anda dapat menuliskan nama serta alamat penerima secara langsung, atau memilih opsi ambil di toko.",
-  },
-];
+const PRIMARY_LINK_CLASS =
+  "inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-6 text-[16px] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]";
 
-function getCategoryIcon(slug: string) {
-  const s = slug.toLowerCase();
-  if (s.includes("birthday")) return CakeOutlinedIcon;
-  if (s.includes("graduation")) return WorkspacePremiumOutlinedIcon;
-  if (s.includes("anniversary")) return FavoriteBorderRoundedIcon;
-  if (s.includes("aesthetic")) return PaletteOutlinedIcon;
-  return CardGiftcardOutlinedIcon;
-}
+const TEXT_LINK_CLASS =
+  "touch-target inline-flex shrink-0 items-center text-[16px] font-medium text-ink-12 underline decoration-[var(--ink-7)] decoration-1 underline-offset-[6px] transition-colors hover:decoration-current";
+
+const CONTAINER_CLASS = "mx-auto max-w-[1200px] px-4 md:px-6";
+
+const SECTION_HEADING_CLASS =
+  "font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.025em] text-ink-12 md:text-[44px]";
+
+const CUSTOM_STEPS = ["Kemasan", "Isi", "Kartu ucapan"];
 
 export default async function HomePage() {
   const [categories, products, builderCatalog] = await Promise.all([
@@ -109,388 +51,198 @@ export default async function HomePage() {
     getBuilderCatalog(),
   ]);
 
-  const featuredProducts = products
-    .filter((p) => p.isFeatured)
-    .slice(0, 6);
-  const displayProducts =
-    featuredProducts.length > 0 ? featuredProducts : products.slice(0, 6);
+  const orderable = products.filter((p) => p.isAvailable);
+  const homeProducts = [
+    ...orderable.filter((p) => p.isFeatured),
+    ...orderable.filter((p) => !p.isFeatured),
+  ].slice(0, HOME_PRODUCT_COUNT);
 
-  const availableProductsCount = products.filter((p) => p.isAvailable).length;
-
-  const minPackPrice =
-    builderCatalog.packagings.length > 0
-      ? Math.min(...builderCatalog.packagings.map((p) => p.price))
+  const customStartPrice =
+    builderCatalog.packagings.length > 0 && builderCatalog.components.length > 0
+      ? Math.min(...builderCatalog.packagings.map((p) => p.price)) +
+        Math.min(...builderCatalog.components.map((c) => c.price))
       : 0;
-  const minCompPrice =
-    builderCatalog.components.length > 0
-      ? Math.min(...builderCatalog.components.map((c) => c.price))
-      : 0;
-  const customStartPrice = minPackPrice + minCompPrice;
 
-  const categoryCounts = new Map<string, number>();
-  for (const prod of products) {
-    categoryCounts.set(
-      prod.categoryId,
-      (categoryCounts.get(prod.categoryId) ?? 0) + 1
-    );
-  }
+  const categoryLinks = categories.flatMap((cat) => {
+    const cover = products.findLast((p) => p.categoryId === cat.id);
+    return cover ? [{ ...cat, imageUrl: cover.imageUrl }] : [];
+  });
 
   return (
-    <div>
-      {/* 1. Full-Bleed Editorial Hero (open canvas, zero outer card box) */}
-      <section className="fg-hero-surface hairline-b">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 py-10 md:px-6 md:py-16 lg:grid-cols-12 lg:gap-12">
-          <ScrollReveal immediate y={16} duration={0.5} className="lg:col-span-7">
-            <h1 className="font-display max-w-[17ch] text-[clamp(2.15rem,4vw,3.35rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-ink-12 [text-wrap:balance]">
-              Hadiah personal yang{" "}
-              <span className="font-medium italic text-[var(--fg-rose-text)]">
+    <div className="-mb-20 overflow-x-clip bg-[var(--panel)]">
+      <section className="relative bg-[var(--fg-rose-soft)]">
+        <div aria-hidden="true" className="fg-wrap-pattern pointer-events-none absolute inset-0" />
+        <ScallopEdge className="absolute inset-x-0 -bottom-px text-[var(--panel)]" />
+
+        <div
+          className={`${CONTAINER_CLASS} relative grid grid-cols-1 items-center gap-12 pt-10 lg:grid-cols-2 lg:gap-5 lg:pt-12`}
+        >
+          {/* Bayangan sewarna latar menjauhkan motif dari teks. */}
+          <div className="bg-[var(--fg-rose-soft)] shadow-[0_0_28px_28px_var(--fg-rose-soft)] lg:mb-16 lg:mr-8">
+            <h1 className="text-ink-12">
+              <span className="font-display block text-[11.4vw] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[64px] lg:text-[clamp(3.25rem,5.2vw,4.25rem)]">
+                Kado yang <br />
                 dirangkai khusus
               </span>{" "}
-              untuk setiap momen
+              <span
+                className={`${giftScript.className} mt-2 block text-[12vw] leading-[1.35] text-[var(--fg-rose-text)] sm:text-[64px] lg:text-[clamp(3.25rem,5.2vw,4.25rem)]`}
+              >
+                untuk dia
+              </span>
             </h1>
-
-            <p className="mt-5 max-w-[54ch] text-[15px] font-normal leading-[1.65] text-ink-11 md:text-[16px]">
-              Temukan hampers pilihan siap kirim atau rangkai sendiri kado impian
-              Anda, mulai dari kemasan, isi hadiah, hingga kartu ucapan, dengan
-              rincian harga yang jelas sejak awal.
+            <p className="mt-4 max-w-[34ch] text-[17px] leading-[1.5] text-ink-12 md:text-[18px]">
+              Pilih paket yang sudah jadi, atau tentukan sendiri kemasan, isi, dan kartunya.
             </p>
-
-            <div className="mobile-stack-reverse mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                href="/custom-gift"
-                className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
-              >
-                <CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-                <span>Rangkai kado custom</span>
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Link href="/custom-gift" className={PRIMARY_LINK_CLASS}>
+                Rangkai kado
               </Link>
-
-              <Link
-                href="/katalog"
-                className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 active:scale-[0.97]"
-              >
-                <span>Jelajahi katalog</span>
-                <ArrowForwardRoundedIcon className="text-ink-10" style={{ fontSize: 17 }} aria-hidden="true" />
+              <Link href="/katalog" className={TEXT_LINK_CLASS}>
+                Lihat katalog
               </Link>
             </div>
-          </ScrollReveal>
+          </div>
 
-          {/* Asymmetric Editorial Showcase (no nested card stacks) */}
-          <ScrollReveal immediate delay={0.1} y={20} duration={0.55} className="lg:col-span-5">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-feature)] bg-ink-2 shadow-[var(--shadow-panel)]">
-              <ResilientImage
-                src="/images/paketgift/wadahgift/floral-ribbon-hardbox-bag.jpg"
-                alt="Set kotak kado pita floral dan paper bag FairyGift"
-                priority
-                className="size-full"
-              />
-              <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--panel)_92%,transparent)] px-3 py-1 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] backdrop-blur-sm">
-                <InventoryOutlinedIcon
-                  className="text-[var(--fg-rose)]"
-                  style={{ fontSize: 15 }}
-                  aria-hidden="true"
-                />
-                <span className="tabular-nums">
-                  {availableProductsCount} paket siap pesan
-                </span>
+          <div className="relative -mb-14 grid grid-cols-2 gap-3 md:-mb-24 md:gap-5">
+            {HERO_PHOTOS.map((photo, index) => (
+              <div
+                key={photo.src}
+                className={`fg-arch aspect-[5/8] overflow-hidden bg-ink-3 ring-[6px] ring-[var(--panel)] ${
+                  index === 0 ? "mb-10 md:mb-16" : "mt-10 md:mt-16"
+                }`}
+              >
+                <ResilientImage src={photo.src} alt={photo.alt} priority className="size-full" />
               </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* 2. Keunggulan Layanan: Clean Unboxed 4-Column Strip (no table borders) */}
-      <section aria-label="Keunggulan FairyGift">
-        <div className="mx-auto max-w-[1200px] px-4 md:px-6">
-          <div className="hairline-b grid grid-cols-1 gap-x-8 gap-y-7 py-10 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUE_PILLARS.map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <div key={pillar.title} className="flex flex-col items-start">
-                  <span className="inline-flex size-9 items-center justify-center rounded-[var(--radius-container)] bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)]">
-                    <Icon style={{ fontSize: 18 }} aria-hidden="true" />
-                  </span>
-                  <h2 className="mt-3.5 text-[length:var(--text-title)] font-semibold leading-[var(--leading-title)] text-ink-12">
-                    {pillar.title}
-                  </h2>
-                  <p className="mt-1.5 text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
-                    {pillar.description}
-                  </p>
-                </div>
-              );
-            })}
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 3. Kategori Momen: Asymmetric Split with Tactile Occasion Pills */}
-      <section
-        aria-labelledby="categories-heading"
-        className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 md:pt-14"
-      >
-        <div className="hairline-b grid grid-cols-1 items-center gap-6 pb-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2
-              id="categories-heading"
-              className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]"
-            >
-              Temukan hadiah sesuai perayaan
+      {categoryLinks.length > 0 ? (
+        <section aria-labelledby="categories-heading" className="relative pt-28 md:pt-40">
+          <div className={CONTAINER_CLASS}>
+            <h2 id="categories-heading" className={`${SECTION_HEADING_CLASS} text-center`}>
+              Kadonya untuk momen apa?
             </h2>
-            <p className="mt-2 max-w-[42ch] text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
-              Telusuri kurasi hampers berdasarkan momen spesial orang terdekat.
-            </p>
-            <Link
-              href="/katalog"
-              className="mt-3.5 inline-flex items-center gap-1.5 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-text)] transition-colors hover:text-[var(--fg-rose)]"
-            >
-              <span>Lihat semua kategori</span>
-              <ArrowForwardRoundedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-            </Link>
           </div>
-
-          <ul className="flex flex-wrap items-center gap-2.5 lg:col-span-7 lg:justify-end">
-            {categories.map((cat) => {
-              const Icon = getCategoryIcon(cat.slug);
-              const count = categoryCounts.get(cat.id) ?? 0;
-              return (
-                <li key={cat.id} className="motion-reduce:hover:translate-y-0">
+          <div className="relative mt-8 md:mt-10">
+            <RibbonGarland className="absolute inset-x-0 top-8 hidden h-24 w-full lg:block" />
+            <ul
+              className={`${CONTAINER_CLASS} relative flex flex-wrap justify-center gap-x-3 gap-y-6 sm:gap-x-5`}
+            >
+              {categoryLinks.map((cat, index) => (
+                <li
+                  key={cat.id}
+                  className={`w-[calc((100%-24px)/3)] sm:w-[calc((100%-80px)/5)] ${
+                    index % 2 === 1 ? "lg:mt-8" : ""
+                  }`}
+                >
                   <Link
                     href={`/katalog?kategori=${encodeURIComponent(cat.slug)}`}
-                    className="group inline-flex items-center gap-2.5 rounded-full border-[0.5px] border-[var(--line)] bg-[var(--raised)] py-1.5 pr-3.5 pl-1.5 shadow-[var(--shadow-button)] transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--fg-rose-border)] hover:bg-[var(--fg-rose-soft)]"
+                    className="group flex flex-col items-center rounded-[var(--radius-container)] text-center"
                   >
-                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-container)] bg-[var(--fg-rose-soft)] text-[var(--fg-rose-text)] transition-colors group-hover:bg-[var(--fg-rose)] group-hover:text-[var(--fg-rose-fg)]">
-                      <Icon style={{ fontSize: 17 }} aria-hidden="true" />
+                    <span className="fg-seal block aspect-square w-full overflow-hidden max-w-[172px] bg-[var(--fg-ribbon)] p-[7px] transition-colors group-hover:bg-[var(--fg-ribbon-deep)] md:p-2.5">
+                      <span className="fg-seal block size-full overflow-hidden bg-ink-3">
+                        <ResilientImage src={cat.imageUrl} alt="" className="size-full" />
+                      </span>
                     </span>
-                    <span className="text-[length:var(--text-body)] font-medium text-ink-12 transition-colors group-hover:text-[var(--fg-rose-text)]">
-                      {cat.name}
-                    </span>
-                    <span className="tabular-nums rounded-full bg-ink-2 px-2 py-0.5 text-[length:var(--text-meta)] font-medium text-ink-10 transition-colors group-hover:bg-[var(--panel)] group-hover:text-[var(--fg-rose-text)]">
-                      {count} paket
+                    <span className="font-display mt-3 text-[17px] font-semibold leading-[1.25] text-ink-12 underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:decoration-current md:text-[22px]">
+                      {cat.name.replace(/\s+gift$/i, "")}
                     </span>
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
-      {/* 4. Paket Hadiah Pilihan (Gallery Product Grid — only card grid on homepage) */}
+      <RibbonWave className="pointer-events-none z-10 mt-12 md:mt-16" />
+
       <section
         aria-labelledby="featured-heading"
-        className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16"
+        className="relative bg-[var(--fg-rose-soft)] pt-8 pb-20 md:pt-10 md:pb-28"
       >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2
-              id="featured-heading"
-              className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]"
-            >
-              Paket hadiah pilihan
+        <div className={CONTAINER_CLASS}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <h2 id="featured-heading" className={SECTION_HEADING_CLASS}>
+              Paket siap pesan
             </h2>
-            <p className="mt-1.5 text-[length:var(--text-body)] font-normal text-ink-11">
-              Rangkaian hampers siap pesan yang paling sering dipilih pelanggan kami.
-            </p>
+            <Link href="/katalog" className={TEXT_LINK_CLASS}>
+              Lihat semua
+            </Link>
           </div>
 
-          <Link
-            href="/katalog"
-            className="inline-flex h-[var(--control-h-compact)] items-center gap-1.5 rounded-full bg-[var(--raised)] px-3.5 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-2"
-          >
-            <span>Lihat semua paket</span>
-            <ArrowForwardRoundedIcon className="text-ink-10" style={{ fontSize: 15 }} aria-hidden="true" />
-          </Link>
+          {homeProducts.length > 0 ? (
+            <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-8 md:gap-x-5 md:gap-y-10 lg:grid-cols-4">
+              {homeProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 text-[16px] text-ink-11">
+              Belum ada paket yang tersedia. Anda tetap bisa merangkai kado sendiri.
+            </p>
+          )}
         </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {displayProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <ScallopEdge className="absolute inset-x-0 -bottom-px text-[var(--fg-footer)]" />
       </section>
 
-      {/* 5. Layanan Kado Custom: Full-Bleed Blush Canvas Band (zero nested cards) */}
+      {/* Warnanya sama dengan footer supaya keduanya menyatu. */}
       <section
-        aria-labelledby="custom-spotlight-heading"
-        className="border-y-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] py-12 md:py-16"
+        aria-labelledby="custom-heading"
+        className="relative bg-[var(--fg-footer)] text-[var(--fg-footer-text)] [--focus-ring:var(--fg-footer-text)] [--fg-pattern:rgb(253_238_243/0.07)]"
       >
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 md:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <h2
-              id="custom-spotlight-heading"
-              className="font-display max-w-[20ch] text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]"
-            >
-              Rangkai kado custom sesuai karakter penerima
+        <div aria-hidden="true" className="fg-wrap-pattern pointer-events-none absolute inset-0" />
+        <div
+          className={`${CONTAINER_CLASS} relative grid items-center gap-10 py-14 md:py-20 lg:grid-cols-2 lg:gap-5`}
+        >
+          <div className="mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-[50%_50%_var(--radius-feature)_var(--radius-feature)] bg-ink-3 ring-[6px] ring-[var(--fg-ribbon)] lg:mx-0">
+            <ResilientImage
+              src="/images/paketgift/wadahgift/trunk-vintage-pink.jpg"
+              alt="Koper kado merah muda yang terbuka dan masih kosong"
+              className="size-full"
+            />
+          </div>
+          <div>
+            <h2 id="custom-heading">
+              <span className="font-display block text-[44px] font-semibold leading-[1.05] tracking-[-0.03em] md:text-[64px]">
+                Rangkai
+              </span>{" "}
+              <span
+                className={`${giftScript.className} block text-[44px] leading-[1.35] text-[var(--fg-footer-muted)] md:text-[64px]`}
+              >
+                sendiri
+              </span>
             </h2>
-            <p className="mt-3 max-w-[54ch] text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-[var(--fg-rose-text)]">
-              Padukan {builderCatalog.packagings.length} pilihan kemasan eksklusif,{" "}
-              {builderCatalog.components.length} isi hadiah kurasi (bunga,
-              cokelat, boneka, parfum, tumbler, aksesori), serta{" "}
-              {builderCatalog.cardDesigns.length} desain kartu ucapan personal.
-            </p>
-
-            {/* Open 3-step typographic row without box/card containers */}
-            <dl className="mt-7 grid grid-cols-1 gap-4 border-t-[0.5px] border-[var(--fg-rose-border)] pt-5 sm:grid-cols-3">
-              <div>
-                <dt className="text-[length:var(--text-meta)] font-medium text-ink-11">
-                  Kemasan &amp; Warna
-                </dt>
-                <dd className="mt-1 text-[length:var(--text-body)] font-medium text-ink-12">
-                  Pilih kotak atau buket
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[length:var(--text-meta)] font-medium text-ink-11">
-                  Isi Hadiah
-                </dt>
-                <dd className="mt-1 text-[length:var(--text-body)] font-medium text-ink-12">
-                  Kombinasi favorit penerima
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[length:var(--text-meta)] font-medium text-ink-11">
-                  Kartu Ucapan
-                </dt>
-                <dd className="mt-1 text-[length:var(--text-body)] font-medium text-ink-12">
-                  Tulis pesan hangat Anda
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-7 flex flex-wrap items-center gap-4">
+            <ol className="mt-6 flex max-w-[440px]">
+              {CUSTOM_STEPS.map((step, index) => (
+                <li
+                  key={step}
+                  className="relative flex-1 text-[15px] before:absolute before:left-0 before:right-0 before:top-[17px] before:h-[3px] before:bg-[var(--fg-ribbon)] last:flex-none last:before:hidden md:text-[16px]"
+                >
+                  <span className="relative flex size-9 items-center justify-center rounded-full bg-[var(--fg-footer-text)] text-[16px] font-semibold text-[var(--fg-footer)]">
+                    {index + 1}
+                  </span>
+                  <span className="mt-2 block">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
                 href="/custom-gift"
-                className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
+                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--fg-footer-text)] px-6 text-[16px] font-semibold text-[var(--fg-footer)] transition-colors duration-[var(--dur-hover)] hover:bg-white active:scale-[0.97]"
               >
-                <CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-                <span>Mulai rangkai hadiah</span>
+                Pilih kemasan
               </Link>
-
               {customStartPrice > 0 ? (
-                <p className="text-[length:var(--text-meta)] font-normal text-[var(--fg-rose-text)]">
-                  Estimasi mulai dari{" "}
-                  <span className="tabular-nums font-semibold text-ink-12">
-                    {formatRupiah(customStartPrice)}
-                  </span>
-                </p>
+                <p className="tabular-nums text-[17px]">Mulai {formatRupiah(customStartPrice)}</p>
               ) : null}
             </div>
           </div>
-
-          {/* Staggered Unboxed Editorial Diptych */}
-          <div className="grid grid-cols-2 items-start gap-4 lg:col-span-6">
-            <figure>
-              <div className="aspect-square overflow-hidden rounded-[16px] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--panel)]">
-                <ResilientImage
-                  src="/images/paketgift/buket/buket-bunga-silverqueen.jpg"
-                  alt="Rangkaian buket bunga dan cokelat kurasi FairyGift"
-                  className="size-full"
-                />
-              </div>
-              <figcaption className="mt-2.5 text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)]">
-                Buket &amp; Isi Kurasi
-              </figcaption>
-            </figure>
-            <figure className="sm:mt-8">
-              <div className="aspect-square overflow-hidden rounded-[16px] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--panel)]">
-                <ResilientImage
-                  src="/images/paketgift/wadahgift/hardbox-blush-magnetic.jpg"
-                  alt="Kemasan hardbox magnet pita satin FairyGift"
-                  className="size-full"
-                />
-              </div>
-              <figcaption className="mt-2.5 text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)]">
-                Kemasan &amp; Hardbox Eksklusif
-              </figcaption>
-            </figure>
-          </div>
         </div>
-      </section>
-
-      {/* 6. Alur Pemesanan (Vertical Rail) & FAQ (Hairline Accordion) — zero cards */}
-      <section
-        aria-labelledby="how-it-works-heading"
-        className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-12"
-      >
-        <div className="lg:col-span-6">
-            <h2
-              id="how-it-works-heading"
-              className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]"
-            >
-              Dari memilih hingga terkirim rapi
-            </h2>
-
-          <ol className="relative mt-7 ml-3 space-y-7 border-l-[0.5px] border-[var(--fg-rose-border)] pl-7">
-            {HOW_IT_WORKS.map((item) => (
-              <li key={item.step} className="relative">
-                <span
-                  aria-hidden="true"
-                  className="tabular-nums absolute -left-[41px] top-0.5 inline-flex size-7 items-center justify-center rounded-[var(--radius-container)] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] text-[length:var(--text-meta)] font-semibold text-[var(--fg-rose-text)]"
-                >
-                  {item.step}
-                </span>
-                <h3 className="text-[length:var(--text-title)] font-semibold leading-[var(--leading-title)] text-ink-12">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 max-w-[48ch] text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
-                  {item.description}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="lg:col-span-6">
-          <h2 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
-            Pertanyaan yang sering diajukan
-          </h2>
-
-          <div className="mt-6 divide-y-[0.5px] divide-[var(--line)] border-y-[0.5px] border-[var(--line)]">
-            {FAQ_ITEMS.map((faq) => (
-              <details key={faq.question} className="fg-faq-item group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[length:var(--text-body)] font-medium text-ink-12 transition-colors hover:text-[var(--fg-rose-text)]">
-                  <span>{faq.question}</span>
-                  <KeyboardArrowDownRoundedIcon
-                    className="fg-faq-chevron shrink-0 text-ink-10 transition-transform duration-200"
-                    style={{ fontSize: 18 }}
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="pb-4 pr-6 text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
-                  {faq.answer}
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Open Typographic Closing CTA (zero outer box) */}
-      <section className="hairline-t fg-hero-surface">
-        <div className="mx-auto max-w-[1200px] px-4 py-14 text-center md:px-6 md:py-20">
-          <h2 className="font-display mx-auto max-w-[22ch] text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12 md:text-[32px]">
-            Siap merangkai hadiah yang paling berkesan untuk orang terdekat?
-          </h2>
-          <p className="mx-auto mt-3 max-w-[50ch] text-[length:var(--text-body)] font-normal leading-[var(--leading-body)] text-ink-11">
-            Mulai dari paket kurasi siap pesan atau sesuaikan setiap detail
-            hadiah Anda melalui layanan kado custom kami.
-          </p>
-
-          <div className="mobile-stack-reverse mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/custom-gift"
-              className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-5 text-[length:var(--text-body)] font-semibold text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
-            >
-<CardGiftcardOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-                <span>Rangkai kado sekarang</span>
-            </Link>
-
-            <Link
-              href="/katalog"
-              className="inline-flex h-[var(--control-h)] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--raised)] px-5 text-[length:var(--text-body)] font-medium text-ink-12 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-2"
-            >
-              <span>Lihat katalog paket</span>
-            </Link>
-          </div>
+        <div className={`${CONTAINER_CLASS} relative`}>
+          <div aria-hidden="true" className="h-[3px] bg-[var(--fg-ribbon)]" />
         </div>
       </section>
     </div>

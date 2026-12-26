@@ -11,18 +11,18 @@ Eksplorasi produk, kustomisasi kado, dan penampungan keranjang dapat diakses **t
 
 ## 3.1 Homepage (PRD §4.1)
 
-**Kolom:** `1200px` untuk grid produk, `800px` untuk blok hero & pengenalan layanan.
+**Kolom:** isi semua seksi memakai kolom `1200px`; warna latar dan ornamen selebar layar.
 
-1. **Hero Section (Atas lipatan, tenang & langsung ke aksi):**
-   - Judul Display (`32/40`, `-0.02em`): dua nada *mixed-ink*, mis. `"Hadiah personal "` (`ink-11`) + `"dirangkai sesuai momen Anda"` (`ink-12`).
-   - Deskripsi `13/20 ink-11` (maksimal 2 baris, `70ch`), menjelaskan layanan Make-to-Order & Custom Gift Builder.
-   - Sepasang tombol: Secondary `"Jelajahi katalog"` di kiri, **Primary `"Buat custom gift"`** di kanan (di phone bertumpuk penuh lebar, Primary di atas).
-   - Media/visual produk unggulan di sisi kanan atau di bawahnya (rasio `16:9` / `4:3`, frame `0.5px ink-6`, `rounded-[var(--radius-feature)]`).
-2. **Kategori Hadiah (`1200px`):**
-   - Baris pill filter horizontal (`"Birthday Gift"`, `"Graduation Gift"`, `"Anniversary Gift"`, `"Aesthetic Gift"`, `"Special Occasion Gift"`). Klik langsung menuju `/katalog?kategori=...`. Di phone dapat di-scroll menyamping dengan *edge fade* `20px`, tidak pernah wrap ke 2 baris.
-3. **Paket Hadiah Unggulan (`1200px`):**
-   - Judul seksi `20/28` `"Paket siap pesan"` di kiri + link/tombol Secondary `"Lihat semua"` di kanan (sejajar judul, di atas grid).
-   - Grid 3 kolom (desktop) / 1 kolom (phone), kelipatan 3 (`6` produk unggulan) menggunakan **Product Card**.
+**Motif:** dunia bungkus kado. Kertas kado motif pita (`.fg-wrap-pattern`, hanya di hero dan seksi custom), tepi renda (`.fg-scallop`), stempel (`.fg-seal`), dan pita (`gift-decor.tsx`).
+
+1. **Hero:** latar rose bermotif pita. Judul Playfair + `"untuk dia"` dalam huruf tulis, satu kalimat, Primary `"Rangkai kado"`, tautan `"Lihat katalog"`. Dua foto berbentuk lengkung yang melewati tepi renda ke seksi berikutnya.
+2. **Kategori:** latar panel, lima stempel foto menggantung di untaian pita (phone 3 + 2, tanpa untaian).
+3. **Paket siap pesan:** batas gelombang berpita, latar rose polos. Grid 4 kolom (phone 2), 8 produk. Foto `4:5`, nama, harga.
+4. **Rangkai sendiri:** tepi renda, latar marun yang menyatu dengan footer. Foto lengkung, tiga tahap (Kemasan, Isi, Kartu ucapan), harga mulai.
+
+**Font:** Playfair `600` untuk judul dan nama kategori, Petit Formal Script hanya untuk `"untuk dia"` dan `"sendiri"`, Plus Jakarta Sans untuk teks, harga, dan tombol.
+
+**Footer (semua halaman toko):** panel marun `--fg-footer`, sama di kedua tema. Logo `48px` di kiri, tautan Playfair `28px` (phone `22px`) sejajar kolom produk ke-3 dan ke-4, hak cipta di bawah logo.
 
 ---
 

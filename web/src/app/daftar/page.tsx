@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import { useAuth } from "@/components/auth/auth-provider";
-import { BrandLogo } from "@/components/ui/brand-logo";
+import { AuthLayout, AuthLayoutFallback } from "@/components/auth/auth-layout";
 import { useToast } from "@/components/ui/toast";
 import { customerRegisterSchema } from "@/lib/validators";
 
@@ -93,35 +93,12 @@ function RegisterFormContent() {
     : "/login";
 
   return (
-    <main
-      id="main-content"
-      className="storefront-theme flex min-h-dvh items-center justify-center bg-[var(--ground)] px-4 py-10"
+    <AuthLayout
+      title="Buat akun"
+      note={nextParam === "/checkout" ? "Isi keranjang Anda tetap tersimpan." : undefined}
+      imageSrc="/images/paketgift/wadahgift/hardbox-blush-magnetic.jpg"
     >
-      <div className="surface-raised w-full max-w-[480px] rounded-[var(--radius-container)] bg-[var(--raised)] p-7 shadow-[var(--shadow-card)] sm:p-8">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <Link href="/" aria-label="Beranda FairyGift">
-            <BrandLogo height={28} />
-          </Link>
-          <div>
-            <h1 className="font-display text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-ink-12">
-              Buat akun FairyGift
-            </h1>
-            <p className="mt-1 text-[length:var(--text-body)] font-normal text-ink-11">
-              Simpan data pemesanan Anda dan pantau seluruh status pembayaran dari mana saja.
-            </p>
-          </div>
-        </div>
-
-        {nextParam === "/checkout" ? (
-          <div className="mt-4 rounded-[var(--radius-control)] border-[0.5px] border-[var(--fg-rose-border)] bg-[var(--fg-rose-soft)] px-3.5 py-2.5 text-[length:var(--text-meta)] text-[var(--fg-rose-text)]">
-            <p className="font-medium">Satu langkah sebelum checkout</p>
-            <p className="mt-0.5 text-ink-11">
-              Buat akun dengan cepat untuk menyelesaikan pesanan. Kado di keranjang tetap tersimpan.
-            </p>
-          </div>
-        ) : null}
-
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4" noValidate>
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="reg-name" className="text-[length:var(--text-body)] font-medium text-ink-12">
               Nama lengkap
@@ -157,7 +134,7 @@ function RegisterFormContent() {
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="reg-whatsapp" className="text-[length:var(--text-body)] font-medium text-ink-12">
-              Nomor WhatsApp aktif
+              Nomor WhatsApp
             </label>
             <input
               id="reg-whatsapp"
@@ -192,7 +169,7 @@ function RegisterFormContent() {
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                 aria-pressed={showPassword}
-                className="touch-target absolute right-1.5 inline-flex size-[var(--control-h-pill)] items-center justify-center rounded-[var(--radius-sm)] text-ink-10 transition-colors hover:bg-ink-4 hover:text-ink-12"
+                className="touch-target !absolute right-1.5 inline-flex size-[var(--control-h-pill)] items-center justify-center rounded-[var(--radius-sm)] text-ink-10 transition-colors hover:bg-ink-4 hover:text-ink-12"
               >
                 {showPassword ? (
                   <VisibilityOffOutlinedIcon style={{ fontSize: 18 }} aria-hidden="true" />
@@ -223,7 +200,7 @@ function RegisterFormContent() {
                 onClick={() => setShowConfirm((prev) => !prev)}
                 aria-label={showConfirm ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"}
                 aria-pressed={showConfirm}
-                className="touch-target absolute right-1.5 inline-flex size-[var(--control-h-pill)] items-center justify-center rounded-[var(--radius-sm)] text-ink-10 transition-colors hover:bg-ink-4 hover:text-ink-12"
+                className="touch-target !absolute right-1.5 inline-flex size-[var(--control-h-pill)] items-center justify-center rounded-[var(--radius-sm)] text-ink-10 transition-colors hover:bg-ink-4 hover:text-ink-12"
               >
                 {showConfirm ? (
                   <VisibilityOffOutlinedIcon style={{ fontSize: 18 }} aria-hidden="true" />
@@ -249,34 +226,29 @@ function RegisterFormContent() {
           </button>
         </form>
 
-        <div className="hairline-t mt-6 pt-5 text-center text-[length:var(--text-body)] text-ink-11">
+        <div className="mt-6 text-[length:var(--text-body)] text-ink-11">
           Sudah punya akun?{" "}
           <Link
             href={loginHref}
             className="font-medium text-[var(--fg-rose-text)] underline underline-offset-2 hover:text-[var(--fg-rose)]"
           >
-            Masuk di sini
+            Masuk
           </Link>
         </div>
 
-        <div className="mt-4 text-center text-[length:var(--text-meta)]">
+        <div className="mt-4 text-[length:var(--text-meta)]">
           <Link href="/" className="text-ink-11 underline hover:text-ink-12">
             Kembali ke toko
           </Link>
         </div>
-      </div>
-    </main>
+    </AuthLayout>
   );
 }
 
 export default function RegisterPage() {
   return (
     <Suspense
-      fallback={
-        <main className="flex min-h-dvh items-center justify-center bg-[var(--ground)] px-4">
-          <div className="h-[520px] w-full max-w-[480px] animate-pulse rounded-[var(--radius-container)] bg-ink-3" />
-        </main>
-      }
+      fallback={<AuthLayoutFallback />}
     >
       <RegisterFormContent />
     </Suspense>

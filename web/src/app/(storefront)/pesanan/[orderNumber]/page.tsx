@@ -3,22 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
-import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
+
+
 import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
-import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CopyPill } from "@/components/ui/copy-pill";
 import { ModalSheet } from "@/components/ui/modal-sheet";
 import { PillBadge } from "@/components/ui/pill-badge";
-import { StatusDot } from "@/components/ui/status-dot";
+
 import { useToast } from "@/components/ui/toast";
-import { ORDER_STATUS_META, PAYMENT_STATUS_META } from "@/lib/constants";
+import { PAYMENT_STATUS_META } from "@/lib/constants";
 import {
   formatDateId,
   formatDateTimeId,
@@ -64,18 +63,15 @@ function buildTrackingSteps(
   const paymentStep: TrackingStep = isPaid
     ? {
         id: "payment",
-        title: "Pembayaran terverifikasi (Lunas)",
-        subtitle: order.verifiedAt
-          ? `Diverifikasi ${formatDateTimeId(order.verifiedAt)}`
-          : "Pembayaran telah diterima admin",
+        title: "Pembayaran diterima",
+        subtitle: order.verifiedAt ? formatDateTimeId(order.verifiedAt) : "",
         state: "done",
       }
     : isRejected
       ? {
           id: "payment",
           title: "Pembayaran ditolak",
-          subtitle:
-            "Bukti pembayaran belum sesuai. Hubungi admin via WhatsApp untuk konfirmasi ulang atau buat pesanan baru.",
+          subtitle: "Bukti pembayaran belum sesuai.",
           state: "error",
         }
       : isRefunded
@@ -83,33 +79,28 @@ function buildTrackingSteps(
             id: "payment",
             title: "Dana dikembalikan",
             subtitle: order.verifiedAt
-              ? `Diperbarui ${formatDateTimeId(order.verifiedAt)}`
-              : "Dana pembayaran telah dikembalikan",
+              ? formatDateTimeId(order.verifiedAt)
+              : "",
             state: "muted",
           }
         : isCancelled
           ? {
               id: "payment",
               title: "Pembayaran dibatalkan",
-              subtitle:
-                order.cancelReason ||
-                "Pesanan dibatalkan sebelum pembayaran diselesaikan.",
+              subtitle: "",
               state: "muted",
             }
           : order.paymentProof
             ? {
                 id: "payment",
-                title: "Bukti transfer terkirim · Menunggu verifikasi",
-                subtitle:
-                  "Bukti transfer Anda sudah kami terima. Admin sedang mengecek mutasi (estimasi 1–3 jam kerja).",
+                title: "Bukti transfer sedang dicek",
+                subtitle: "",
                 state: "active",
               }
             : {
                 id: "payment",
-                title: "Menunggu pembayaran & bukti transfer",
-                subtitle: order.paymentExpiresAt
-                  ? `Selesaikan transfer dan unggah bukti sebelum ${formatDateTimeId(order.paymentExpiresAt)}.`
-                  : "Konfirmasi ongkir & rekening via WhatsApp, lalu unggah bukti transfer di halaman ini.",
+                title: "Menunggu pembayaran",
+                subtitle: "",
                 state: "active",
               };
 
@@ -136,57 +127,39 @@ function buildTrackingSteps(
       : "upcoming";
 
   const slotSuffix = order.customer.deliveryTimeSlot
-    ? ` (${formatTimeSlotLabel(order.customer.deliveryTimeSlot)})`
+    ? ` · ${formatTimeSlotLabel(order.customer.deliveryTimeSlot)}`
     : "";
 
   return [
     {
       id: "created",
-      title: "Pesanan tercatat & stok ditahan",
+      title: "Pesanan dibuat",
       subtitle: formatDateTimeId(order.createdAt),
       state: "done",
     },
     paymentStep,
     {
       id: "processing",
-      title: "Kado dirangkai tim FairyGift",
-      subtitle:
-        processingState === "active"
-          ? "Tim studio sedang merangkai kado Anda dengan teliti."
-          : processingState === "done"
-            ? "Rangkaian kado telah selesai disiapkan."
-            : isStopped
-              ? "Tidak dilanjutkan."
-              : "Dimulai segera setelah pembayaran terverifikasi Lunas.",
+      title: "Kado dirangkai",
+      subtitle: "",
       state: processingState,
     },
     {
       id: "ready",
       title:
         order.customer.deliveryMethod === "pickup"
-          ? "Siap diambil di studio"
-          : "Siap dikirim ke alamat tujuan",
+          ? "Siap diambil"
+          : "Siap dikirim",
       subtitle:
-        readyState === "active"
-          ? order.customer.deliveryMethod === "pickup"
-            ? "Kado siap diambil di studio FairyGift. Tunjukkan nomor pesanan saat pengambilan."
-            : "Kado siap diserahkan ke kurir sesuai jadwal yang disepakati."
-          : readyState === "done"
-            ? "Pesanan telah dikirim / diambil."
-            : isStopped
-              ? "Tidak dilanjutkan."
-              : `Target jadwal ${formatDateId(order.customer.deliveryDate)}${slotSuffix}`,
+        readyState === "done" || isStopped
+          ? ""
+          : `${formatDateId(order.customer.deliveryDate)}${slotSuffix}`,
       state: readyState,
     },
     {
       id: "completed",
       title: isCancelled ? "Pesanan dibatalkan" : "Pesanan selesai",
-      subtitle:
-        completedState === "done"
-          ? "Terima kasih telah mempercayai FairyGift."
-          : isCancelled
-            ? order.cancelReason || "Pesanan telah dibatalkan."
-            : "Menunggu serah terima pesanan selesai.",
+      subtitle: "",
       state: isCancelled ? "error" : completedState,
     },
   ];
@@ -417,8 +390,8 @@ export default function OrderConfirmationPage() {
           </p>
           <p className="mt-1.5 text-[length:var(--text-body)] text-ink-11">
             {profile
-              ? "Pesanan ini tidak ditemukan di akun Anda atau tautannya sudah tidak berlaku. Lihat daftar lengkap pesanan Anda di halaman Akun."
-              : "Demi privasi data pelanggan, rincian dan status pesanan hanya dapat diakses oleh akun pemilik pesanan. Silakan masuk terlebih dahulu."}
+              ? "Pesanan ini tidak ada di akun Anda, atau tautannya sudah tidak berlaku."
+              : "Masuk dengan akun yang dipakai saat memesan."}
           </p>
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             {profile ? (
@@ -426,16 +399,14 @@ export default function OrderConfirmationPage() {
                 href="/akun"
                 className="inline-flex h-[var(--control-h)] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
               >
-                <ReceiptLongOutlinedIcon style={{ fontSize: 16 }} aria-hidden="true" />
-                <span>Buka Pesanan Saya</span>
+                <span>Lihat pesanan saya</span>
               </Link>
             ) : (
               <Link
                 href={`/login?next=${encodeURIComponent(loginNext)}`}
                 className="inline-flex h-[var(--control-h)] items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] hover:bg-[var(--fg-rose-hover)]"
               >
-                <LoginRoundedIcon style={{ fontSize: 16 }} aria-hidden="true" />
-                <span>Masuk ke Akun</span>
+                <span>Masuk</span>
               </Link>
             )}
             <Link
@@ -451,10 +422,6 @@ export default function OrderConfirmationPage() {
   }
 
   const { order, paymentLogs = [], whatsappUrl, whatsappMessage } = data;
-  const orderMeta =
-    ORDER_STATUS_META[order.orderStatus] ?? ORDER_STATUS_META.Pending;
-  const paymentMeta =
-    PAYMENT_STATUS_META[order.paymentStatus] ?? PAYMENT_STATUS_META.Pending;
 
   const isDelivery = order.customer.deliveryMethod === "delivery";
   const shippingFeeValue =
@@ -486,34 +453,36 @@ export default function OrderConfirmationPage() {
             : order.orderStatus === "Ready"
               ? {
                   tone: "plum",
-                  text: isDelivery ? "Siap dikirim" : "Siap diambil di studio",
+                  text: isDelivery ? "Siap dikirim" : "Siap diambil",
                 }
               : order.orderStatus === "Processing"
                 ? { tone: "blue", text: "Sedang dirangkai" }
                 : order.paymentStatus === "Paid"
                   ? { tone: "green", text: "Pembayaran lunas" }
                   : order.paymentProof
-                    ? { tone: "blue", text: "Bukti terkirim · Menunggu dicek" }
+                    ? { tone: "blue", text: "Bukti sedang dicek" }
                     : { tone: "amber", text: "Menunggu pembayaran" };
 
   const statusGuidance =
     order.orderStatus === "Cancelled"
-      ? "Pesanan ini telah dibatalkan dan stok kado sudah dikembalikan. Hubungi admin via WhatsApp jika Anda membutuhkan bantuan atau ingin memesan ulang."
+      ? "Pesanan ini sudah dibatalkan."
       : order.paymentStatus === "Rejected"
-        ? "Pembayaran belum dapat kami terima. Anda dapat mengunggah ulang bukti transfer yang benar di atas atau hubungi admin via WhatsApp."
+        ? canUploadProof
+          ? "Bukti transfer belum sesuai. Unggah ulang atau tanyakan ke admin."
+          : "Bukti transfer belum sesuai. Tanyakan ke admin."
         : order.paymentStatus === "Refunded"
-          ? "Dana pembayaran untuk pesanan ini telah dikembalikan. Hubungi admin via WhatsApp jika ada pertanyaan."
+          ? "Dana sudah dikembalikan."
           : order.orderStatus === "Completed"
-            ? "Pesanan Anda sudah selesai. Terima kasih telah mempercayai FairyGift untuk momen spesial Anda."
+            ? "Terima kasih sudah memesan di FairyGift."
             : order.orderStatus === "Ready"
               ? isDelivery
-                ? "Kado Anda sudah siap! Tim kami akan berkoordinasi melalui WhatsApp saat kurir menjemput paket."
-                : "Kado Anda sudah siap diambil di studio FairyGift. Tunjukkan nomor pesanan ini kepada tim kami saat pengambilan."
+                ? "Kado sudah jadi. Admin mengabari lewat WhatsApp saat kurir menjemput."
+                : "Kado sudah jadi. Tunjukkan nomor pesanan ini saat mengambil."
               : order.paymentStatus === "Paid"
-                ? "Pembayaran sudah terverifikasi Lunas. Tim studio sedang merangkai kado Anda sesuai jadwal."
+                ? "Pembayaran diterima. Kado dirangkai sesuai jadwal."
                 : order.paymentProof
-                  ? "Bukti transfer Anda sudah tersimpan. Admin sedang mengecek mutasi (1–3 jam kerja). Gunakan tombol WhatsApp jika perlu menanyakan ongkir atau detail pengiriman."
-                  : "Langkah selanjutnya: 1) Klik tombol WhatsApp untuk konfirmasi ongkir & dapatkan nomor rekening, 2) Transfer sesuai total tagihan, 3) Unggah bukti transfer di halaman ini agar segera diproses.";
+                  ? "Admin sedang mengecek bukti transfer Anda."
+                  : "Minta nomor rekening lewat WhatsApp, transfer, lalu unggah buktinya di bawah.";
 
   const cancelledByLabel =
     order.cancelledBy === "system"
@@ -555,9 +524,6 @@ export default function OrderConfirmationPage() {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[length:var(--text-meta)] text-ink-11">
-              Nomor pesanan
-            </p>
             <h1 className="tabular-nums font-mono text-[length:var(--text-section)] font-semibold leading-[var(--leading-section)] text-ink-12">
               {order.orderNumber}
             </h1>
@@ -571,14 +537,14 @@ export default function OrderConfirmationPage() {
           <div className="flex flex-wrap items-center gap-1.5">
             <CopyPill
               text={order.orderNumber}
-              label="Salin nomor"
+              label="Nomor"
               copiedLabel="Disalin"
               ariaLabel="Salin nomor pesanan"
             />
             {trackingShareUrl ? (
               <CopyPill
                 text={trackingShareUrl}
-                label="Salin tautan"
+                label="Tautan"
                 copiedLabel="Disalin"
                 ariaLabel="Salin tautan pantau status pesanan"
               />
@@ -590,21 +556,10 @@ export default function OrderConfirmationPage() {
         {order.orderStatus === "Pending" &&
         order.paymentStatus === "Pending" &&
         order.paymentExpiresAt ? (
-          <div className="mt-4 flex items-start gap-2.5 rounded-[var(--radius-container)] bg-[var(--amber-3)] px-3.5 py-3 text-[length:var(--text-meta)] leading-relaxed text-[var(--amber-11)]">
-            <AccessTimeOutlinedIcon
-              style={{ fontSize: 17 }}
-              className="mt-0.5 shrink-0"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="font-semibold">
-                Batas pembayaran: {formatDateTimeId(order.paymentExpiresAt)}
-              </p>
-              <p className="mt-0.5">
-                Stok kado ditahan selama 24 jam. Jika melewati batas waktu tanpa pembayaran, pesanan otomatis dibatalkan agar stok tersedia kembali.
-              </p>
-            </div>
-          </div>
+          <p className="mt-4 rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3.5 py-2.5 text-[length:var(--text-body)] text-[var(--amber-11)]">
+            Bayar sebelum{" "}
+            <span className="font-semibold">{formatDateTimeId(order.paymentExpiresAt)}</span>, atau pesanan batal otomatis.
+          </p>
         ) : null}
 
         {/* Alasan Pembatalan */}
@@ -620,15 +575,33 @@ export default function OrderConfirmationPage() {
           </div>
         ) : null}
 
+        {/* Langkah berikutnya */}
+        <p className="mt-4 text-[length:var(--text-body)] leading-[var(--leading-body)] text-ink-11">
+          {statusGuidance}
+        </p>
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex h-[var(--control-h)] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
+        >
+          <ChatOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
+          <span>
+            {order.paymentStatus === "Pending" && order.orderStatus !== "Cancelled"
+              ? "Konfirmasi lewat WhatsApp"
+              : "Chat admin di WhatsApp"}
+          </span>
+        </a>
+
         {/* Ringkasan Tersimpan */}
-        <div className="hairline-frame mt-5 divide-y-[0.5px] divide-[var(--line)] rounded-[var(--radius-container)] bg-ink-2">
-          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[length:var(--text-body)]">
+        <div className="hairline-t mt-6 divide-y-[0.5px] divide-[var(--line)]">
+          <div className="flex items-center justify-between gap-3 py-2.5 text-[length:var(--text-body)]">
             <span className="text-ink-11">Pemesan</span>
             <span className="text-ink-12">{order.customer.buyerName}</span>
           </div>
 
-          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[length:var(--text-body)]">
-            <span className="text-ink-11">Metode &amp; jadwal</span>
+          <div className="flex items-start justify-between gap-6 py-2.5 text-[length:var(--text-body)]">
+            <span className="text-ink-11">Jadwal</span>
             <span className="tabular-nums text-right text-ink-12">
               {isDelivery ? "Diantar" : "Ambil di toko"} ·{" "}
               {formatDateId(order.customer.deliveryDate)}
@@ -638,29 +611,8 @@ export default function OrderConfirmationPage() {
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[length:var(--text-body)]">
-            <span className="text-ink-11">Status pesanan</span>
-            <StatusDot
-              tone={orderMeta.tone}
-              muted={order.orderStatus === "Cancelled"}
-              label={orderMeta.label}
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[length:var(--text-body)]">
-            <span className="text-ink-11">Status pembayaran</span>
-            <StatusDot
-              tone={paymentMeta.tone}
-              muted={order.paymentStatus === "Refunded"}
-              label={paymentMeta.label}
-            />
-          </div>
-
-          <div className="px-3.5 py-2.5 text-[length:var(--text-body)]">
-            <p className="text-[length:var(--text-meta)] text-ink-11">
-              Rincian pesanan
-            </p>
-            <ul className="mt-1.5 space-y-1.5">
+          <div className="py-3 text-[length:var(--text-body)]">
+            <ul className="space-y-1.5">
               {order.items.map((item, idx) => (
                 <li key={idx} className="text-ink-12">
                   <div className="flex items-start justify-between gap-2">
@@ -689,35 +641,24 @@ export default function OrderConfirmationPage() {
           </div>
 
           {/* Rincian Biaya Transparan */}
-          <div className="space-y-1.5 px-3.5 py-3 text-[length:var(--text-body)]">
-            <div className="flex items-center justify-between gap-3 text-[length:var(--text-meta)]">
-              <span className="text-ink-11">Subtotal produk</span>
-              <span className="tabular-nums text-ink-12">
-                {formatRupiah(order.totalPrice)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3 text-[length:var(--text-meta)]">
-              <span className="text-ink-11">Ongkos kirim</span>
+          <div className="space-y-2 pt-3 text-[length:var(--text-body)]">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-ink-11">Ongkir</span>
               <span className="tabular-nums text-ink-12">
                 {!isDelivery
-                  ? "Gratis (Ambil di toko)"
+                  ? "Gratis"
                   : shippingFeeValue !== null
                     ? shippingFeeValue === 0
                       ? "Gratis"
                       : formatRupiah(shippingFeeValue)
-                    : "Dikonfirmasi via WA"}
+                    : "Menyusul lewat WhatsApp"}
               </span>
             </div>
-            <div className="hairline-t flex items-baseline justify-between gap-3 pt-2">
-              <div>
-                <span className="font-medium text-ink-12">Total tagihan</span>
-                {isDelivery && shippingFeeValue === null ? (
-                  <p className="text-[length:var(--text-meta)] text-ink-10">
-                    Belum termasuk ongkir kurir
-                  </p>
-                ) : null}
-              </div>
-              <span className="tabular-nums text-[length:var(--text-title)] font-semibold text-[var(--fg-rose-text)]">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-medium text-ink-12">
+                {isDelivery && shippingFeeValue === null ? "Total sebelum ongkir" : "Total"}
+              </span>
+              <span className="tabular-nums text-[length:var(--text-section)] font-semibold text-ink-12">
                 {formatRupiah(grandTotal)}
               </span>
             </div>
@@ -728,14 +669,14 @@ export default function OrderConfirmationPage() {
         {(canUploadProof || order.paymentProof) ? (
           <section
             aria-labelledby="payment-proof-heading"
-            className="hairline-frame mt-5 rounded-[var(--radius-container)] bg-ink-2 p-4"
+            className="hairline-t mt-6 pt-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2
                 id="payment-proof-heading"
                 className="text-[length:var(--text-body)] font-semibold text-ink-12"
               >
-                Bukti transfer pembayaran
+                Bukti transfer
               </h2>
               {order.paymentProof ? (
                 <PillBadge
@@ -743,13 +684,13 @@ export default function OrderConfirmationPage() {
                 >
                   {order.paymentStatus === "Paid"
                     ? "Terverifikasi"
-                    : "Terkirim · Menunggu dicek"}
+                    : "Sedang dicek"}
                 </PillBadge>
               ) : null}
             </div>
 
             {order.paymentProof ? (
-              <div className="mt-3 flex items-start gap-3 rounded-[var(--radius-control)] bg-[var(--raised)] p-2.5">
+              <div className="mt-3 flex items-start gap-3">
                 <a
                   href={order.paymentProof.imageUrl}
                   target="_blank"
@@ -787,16 +728,13 @@ export default function OrderConfirmationPage() {
             {canUploadProof ? (
               profile ? (
                 <div className="mt-3 space-y-2.5">
-                  <p className="text-[length:var(--text-meta)] leading-relaxed text-ink-11">
-                    Sudah transfer sesuai instruksi admin? Unggah screenshot atau foto struk di sini agar admin dapat memverifikasi pembayaran lebih cepat.
-                  </p>
 
                   <div>
                     <label
                       htmlFor="proof-sender-name"
                       className="block text-[length:var(--text-meta)] text-ink-11"
                     >
-                      Nama pemilik rekening / e-wallet pengirim{" "}
+                      Nama pengirim{" "}
                       <span className="text-ink-10">(opsional)</span>
                     </label>
                     <input
@@ -804,7 +742,7 @@ export default function OrderConfirmationPage() {
                       type="text"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      placeholder="Contoh: Siti Rahma"
+                      placeholder="Sesuai nama rekening atau e-wallet"
                       maxLength={80}
                       className="mt-1 h-[var(--control-h-compact)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-meta)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
                     />
@@ -828,8 +766,8 @@ export default function OrderConfirmationPage() {
                       {uploadingProof
                         ? "Mengunggah bukti transfer…"
                         : order.paymentProof
-                          ? "Ganti foto bukti transfer"
-                          : "Unggah foto / screenshot transfer"}
+                          ? "Ganti bukti"
+                          : "Unggah bukti transfer"}
                     </span>
                     <input
                       type="file"
@@ -840,7 +778,7 @@ export default function OrderConfirmationPage() {
                     />
                   </label>
                   <p className="text-[length:var(--text-meta)] text-ink-10">
-                    Format JPG, PNG, atau WebP.
+                    JPG, PNG, atau WebP.
                   </p>
                 </div>
               ) : (
@@ -851,9 +789,9 @@ export default function OrderConfirmationPage() {
                     )}`}
                     className="font-medium text-[var(--fg-rose-text)] hover:underline"
                   >
-                    Masuk ke akun
+                    Masuk
                   </Link>{" "}
-                  untuk mengunggah bukti transfer langsung di sini, atau kirimkan melalui WhatsApp admin.
+                  untuk mengunggah bukti, atau kirim lewat WhatsApp.
                 </p>
               )
             ) : null}
@@ -863,17 +801,14 @@ export default function OrderConfirmationPage() {
         {/* Tracking Alur Pembayaran & Pesanan */}
         <section
           aria-labelledby="tracking-timeline-heading"
-          className="hairline-frame mt-5 rounded-[var(--radius-container)] bg-ink-2 px-4 py-3.5"
+          className="hairline-t mt-6 pt-5"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2
-              id="tracking-timeline-heading"
-              className="text-[length:var(--text-body)] font-semibold text-ink-12"
-            >
-              Pelacakan status pembayaran &amp; pesanan
-            </h2>
-            <span className="text-[length:var(--text-meta)] text-ink-10">Update otomatis</span>
-          </div>
+          <h2
+            id="tracking-timeline-heading"
+            className="text-[length:var(--text-body)] font-semibold text-ink-12"
+          >
+            Status
+          </h2>
 
           <ol className="mt-3.5 space-y-3.5">
             {trackingSteps.map((step, index) => {
@@ -926,9 +861,11 @@ export default function OrderConfirmationPage() {
                     >
                       {step.title}
                     </p>
-                    <p className="mt-0.5 text-[length:var(--text-meta)] leading-relaxed text-ink-11">
-                      {step.subtitle}
-                    </p>
+                    {step.subtitle ? (
+                      <p className="mt-0.5 text-[length:var(--text-meta)] leading-relaxed text-ink-11">
+                        {step.subtitle}
+                      </p>
+                    ) : null}
                   </div>
                 </li>
               );
@@ -940,13 +877,13 @@ export default function OrderConfirmationPage() {
         {paymentLogs.length > 0 ? (
           <section
             aria-labelledby="payment-logs-heading"
-            className="hairline-frame mt-4 rounded-[var(--radius-container)] bg-ink-2 px-4 py-3.5"
+            className="hairline-t mt-6 pt-5"
           >
             <h2
               id="payment-logs-heading"
-              className="text-[length:var(--text-meta)] font-medium text-ink-11"
+              className="text-[length:var(--text-body)] font-semibold text-ink-12"
             >
-              Riwayat verifikasi pembayaran
+              Riwayat pembayaran
             </h2>
             <ul className="mt-2.5 divide-y-[0.5px] divide-[var(--line)]">
               {paymentLogs.map((log) => {
@@ -959,7 +896,7 @@ export default function OrderConfirmationPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-[length:var(--text-meta)]">
                         <span className="text-ink-10">{fromLabel}</span>
-                        <span aria-hidden="true" className="text-ink-9">
+                        <span aria-hidden="true" className="text-ink-10">
                           →
                         </span>
                         <PillBadge tone={toMeta.tone}>{toMeta.label}</PillBadge>
@@ -980,29 +917,8 @@ export default function OrderConfirmationPage() {
           </section>
         ) : null}
 
-        <p className="mt-4 text-[length:var(--text-body)] leading-[var(--leading-body)] text-ink-11">
-          {statusGuidance}
-        </p>
-
-        {/* Primary CTA */}
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex h-[var(--control-h)] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--fg-rose)] px-4 text-[length:var(--text-body)] font-medium text-[var(--fg-rose-fg)] shadow-[var(--fg-cta-shadow)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--fg-rose-hover)] active:scale-[0.97]"
-        >
-          <ChatOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-          <span>
-            {order.paymentStatus === "Pending" && order.orderStatus !== "Cancelled"
-              ? isDelivery && shippingFeeValue === null
-                ? "Konfirmasi ongkir & bayar via WhatsApp"
-                : "Konfirmasi pesanan via WhatsApp"
-              : "Hubungi admin via WhatsApp"}
-          </span>
-        </a>
-
         {/* Secondary actions */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="hairline-t mt-6 pt-5 flex flex-wrap items-center justify-between gap-2">
           <CopyPill
             text={whatsappMessage}
             label="Salin pesan WhatsApp"
@@ -1016,7 +932,6 @@ export default function OrderConfirmationPage() {
                 onClick={() => setCancelModalOpen(true)}
                 className="inline-flex h-[var(--control-h-compact)] items-center gap-1 rounded-[var(--radius-control)] bg-[var(--red-3)] px-3 text-[length:var(--text-meta)] font-medium text-[var(--red-11)] transition-colors hover:opacity-90"
               >
-                <CancelOutlinedIcon style={{ fontSize: 14 }} aria-hidden="true" />
                 <span>Batalkan pesanan</span>
               </button>
             ) : null}
@@ -1026,12 +941,7 @@ export default function OrderConfirmationPage() {
             >
               Pesanan saya
             </Link>
-            <Link
-              href="/"
-              className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-3 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2"
-            >
-              Beranda
-            </Link>
+
           </div>
         </div>
       </div>
@@ -1065,7 +975,7 @@ export default function OrderConfirmationPage() {
       >
         <div className="space-y-3.5">
           <p className="text-[length:var(--text-body)] leading-relaxed text-ink-11">
-            Pesanan <strong className="font-mono text-ink-12">{order.orderNumber}</strong> akan dibatalkan dan seluruh stok produk/komponen akan otomatis dikembalikan.
+            Pesanan <strong className="font-mono text-ink-12">{order.orderNumber}</strong> akan dibatalkan.
           </p>
 
           <div>
@@ -1093,7 +1003,7 @@ export default function OrderConfirmationPage() {
               maxLength={250}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              placeholder="Atau tulis alasan singkat lainnya…"
+              placeholder="Atau tulis alasan lain…"
               aria-label="Alasan pembatalan pesanan"
               className="mt-2 min-h-16 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />

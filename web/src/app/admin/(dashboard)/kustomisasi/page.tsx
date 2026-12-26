@@ -561,7 +561,7 @@ export default function AdminCustomizationsPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[200px] flex-1 sm:max-w-[280px]">
             <SearchRoundedIcon
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-9"
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-10"
               style={{ fontSize: 16 }}
               aria-hidden="true"
             />
@@ -598,11 +598,6 @@ export default function AdminCustomizationsPage() {
         </div>
       </div>
 
-      {!configured ? (
-        <div className="mt-4 rounded-[var(--radius-container)] bg-[var(--amber-3)] p-4 text-[length:var(--text-body)] text-[var(--amber-11)]">
-          Mode uji coba aktif. Sambungkan layanan database terlebih dahulu untuk mengelola pilihan kado custom.
-        </div>
-      ) : null}
 
       {serverNote ? (
         <div className="mt-4 rounded-[var(--radius-container)] bg-[var(--red-3)] p-4 text-[length:var(--text-body)] text-[var(--red-11)]">
@@ -622,73 +617,67 @@ export default function AdminCustomizationsPage() {
             }
             description={
               packagings.length === 0
-                ? "Tambahkan kemasan seperti Box Eksklusif atau Bouquet Wrapping untuk halaman rangkai kado custom."
-                : "Coba ubah kata kunci pencarian."
+                ? "Tambah kemasan pertama lewat tombol di atas."
+                : "Coba kata kunci lain."
             }
           />
         ) : (
-          <div className="no-scrollbar mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] shadow-[var(--shadow-table)]">
-            <table className="w-full min-w-[860px] border-collapse text-left">
+          <div className="relative mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)]">
+            <table className="w-full min-w-[860px] border-collapse whitespace-nowrap text-left">
               <thead>
-                <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-12">
+                <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-11">
                   <th scope="col" className="px-3.5">Kemasan</th>
                   <th scope="col" className="px-3.5">Warna</th>
-                  <th scope="col" className="px-3.5">Varian desain</th>
-                  <th scope="col" className="px-3.5">Kapasitas &amp; Stok</th>
+                  <th scope="col" className="px-3.5">Desain</th>
+                  <th scope="col" className="px-3.5">Muat</th>
+                  <th scope="col" className="px-3.5">Stok</th>
                   <th scope="col" className="px-3.5">Harga</th>
                   <th scope="col" className="px-3.5">Status</th>
                   <th scope="col" className="px-3.5 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[length:var(--text-body)]">
-                {filteredPackagings.map((item, idx) => (
+                {filteredPackagings.map((item) => (
                   <tr
                     key={item.id}
-                    className={`min-h-[var(--row-h)] ${
-                      idx % 2 === 0 ? "bg-[var(--raised)]" : "bg-ink-2"
-                    }`}
+                    className="bg-[var(--raised)]"
                   >
                     <td className="px-3.5 py-2.5">
                       <div className="flex items-center gap-3">
                         <ResilientImage
                           src={item.imageUrl}
                           alt={item.name}
-                          className="size-8 shrink-0 rounded-[var(--radius-control)]"
+                          className="size-11 shrink-0 rounded-[var(--radius-control)]"
                         />
                         <div className="min-w-0">
-                          <p className="max-w-[26ch] truncate text-ink-12">{item.name}</p>
-                          {item.description ? (
-                            <p className="max-w-[30ch] truncate text-[length:var(--text-meta)] text-ink-10">
-                              {item.description}
-                            </p>
-                          ) : null}
+                          <p className="max-w-[26ch] truncate font-medium text-ink-12">{item.name}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-3.5">
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex gap-1.5">
                         {item.colors.map((col, ci) => (
                           <span
                             key={`${col.name}-${ci}`}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-ink-3 px-2 py-0.5 text-[length:var(--text-meta)] text-ink-12"
-                          >
-                            <span
-                              className="size-2.5 rounded-full border border-ink-6"
-                              style={{ backgroundColor: col.hex }}
-                              aria-hidden="true"
-                            />
-                            {col.name}
-                          </span>
+                            role="img"
+                            aria-label={col.name}
+                            title={col.name}
+                            className="size-5 rounded-full border border-ink-7"
+                            style={{ backgroundColor: col.hex }}
+                          />
                         ))}
                       </div>
                     </td>
-                    <td className="max-w-[24ch] truncate px-3.5 text-ink-11">
+                    <td
+                      className="max-w-[16ch] truncate px-3.5 text-ink-11"
+                      title={item.designs.join(", ")}
+                    >
                       {item.designs.join(", ")}
                     </td>
+                    <td className="tabular-nums px-3.5 text-ink-11">
+                      {item.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS} isi
+                    </td>
                     <td className="tabular-nums px-3.5">
-                      <p className="text-[length:var(--text-meta)] text-ink-11">
-                        Maks. {item.maxComponents ?? DEFAULT_PACKAGING_MAX_COMPONENTS} item
-                      </p>
                       {typeof item.stock === "number" ? (
                         <StatusDot
                           tone={
@@ -700,14 +689,14 @@ export default function AdminCustomizationsPage() {
                           }
                           label={
                             item.stock === 0
-                              ? "Habis (0)"
+                              ? "Habis"
                               : item.stock <= 5
-                                ? `${item.stock} (Menipis)`
-                                : `${item.stock} unit`
+                                ? `${item.stock}, menipis`
+                                : `${item.stock}`
                           }
                         />
                       ) : (
-                        <span className="text-[length:var(--text-meta)] text-ink-10">Stok belum diatur</span>
+                        <span className="text-[length:var(--text-meta)] text-ink-10">Belum diatur</span>
                       )}
                     </td>
                     <td className="tabular-nums px-3.5 text-ink-12">
@@ -757,15 +746,15 @@ export default function AdminCustomizationsPage() {
             }
             description={
               giftComponents.length === 0
-                ? "Tambahkan pilihan isi seperti bunga, cokelat, boneka, atau parfum untuk dirangkai pelanggan."
-                : "Coba ubah kata kunci atau pilih kategori lain."
+                ? "Tambah isi pertama, misalnya bunga atau cokelat."
+                : "Coba kata kunci atau kategori lain."
             }
           />
         ) : (
-          <div className="no-scrollbar mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] shadow-[var(--shadow-table)]">
-            <table className="w-full min-w-[780px] border-collapse text-left">
+          <div className="relative mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)]">
+            <table className="w-full min-w-[780px] border-collapse whitespace-nowrap text-left">
               <thead>
-                <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-12">
+                <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-11">
                   <th scope="col" className="px-3.5">Isi kado</th>
                   <th scope="col" className="px-3.5">Kategori</th>
                   <th scope="col" className="px-3.5">Harga</th>
@@ -775,27 +764,20 @@ export default function AdminCustomizationsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[length:var(--text-body)]">
-                {filteredComponents.map((item, idx) => (
+                {filteredComponents.map((item) => (
                   <tr
                     key={item.id}
-                    className={`min-h-[var(--row-h)] ${
-                      idx % 2 === 0 ? "bg-[var(--raised)]" : "bg-ink-2"
-                    }`}
+                    className="bg-[var(--raised)]"
                   >
                     <td className="px-3.5 py-2.5">
                       <div className="flex items-center gap-3">
                         <ResilientImage
                           src={item.imageUrl}
                           alt={item.name}
-                          className="size-8 shrink-0 rounded-[var(--radius-control)]"
+                          className="size-11 shrink-0 rounded-[var(--radius-control)]"
                         />
                         <div className="min-w-0">
-                          <p className="max-w-[28ch] truncate text-ink-12">{item.name}</p>
-                          {item.description ? (
-                            <p className="max-w-[32ch] truncate text-[length:var(--text-meta)] text-ink-10">
-                              {item.description}
-                            </p>
-                          ) : null}
+                          <p className="max-w-[28ch] truncate font-medium text-ink-12">{item.name}</p>
                         </div>
                       </div>
                     </td>
@@ -808,10 +790,10 @@ export default function AdminCustomizationsPage() {
                         tone={item.stock === 0 ? "red" : item.stock <= 5 ? "amber" : "green"}
                         label={
                           item.stock === 0
-                            ? "Habis (0 unit)"
+                            ? "Habis"
                             : item.stock <= 5
-                              ? `${item.stock} unit (Menipis)`
-                              : `${item.stock} unit`
+                              ? `${item.stock}, menipis`
+                              : `${item.stock}`
                         }
                       />
                     </td>
@@ -864,15 +846,15 @@ export default function AdminCustomizationsPage() {
           }
           description={
             cardDesigns.length === 0
-              ? "Tambahkan pilihan kartu ucapan gratis atau berbayar untuk langkah akhir rangkai kado custom."
-              : "Coba ubah kata kunci pencarian."
+              ? "Tambah kartu pertama lewat tombol di atas."
+              : "Coba kata kunci lain."
           }
         />
       ) : (
-        <div className="no-scrollbar mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] shadow-[var(--shadow-table)]">
-          <table className="w-full min-w-[680px] border-collapse text-left">
+        <div className="relative mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)]">
+          <table className="w-full min-w-[680px] border-collapse whitespace-nowrap text-left">
             <thead>
-              <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-12">
+              <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-11">
                 <th scope="col" className="px-3.5">Desain kartu</th>
                 <th scope="col" className="px-3.5">Biaya tambahan</th>
                 <th scope="col" className="px-3.5">Status</th>
@@ -880,27 +862,20 @@ export default function AdminCustomizationsPage() {
               </tr>
             </thead>
             <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[length:var(--text-body)]">
-              {filteredCards.map((item, idx) => (
+              {filteredCards.map((item) => (
                 <tr
                   key={item.id}
-                  className={`min-h-[var(--row-h)] ${
-                    idx % 2 === 0 ? "bg-[var(--raised)]" : "bg-ink-2"
-                  }`}
+                  className="bg-[var(--raised)]"
                 >
                   <td className="px-3.5 py-2.5">
                     <div className="flex items-center gap-3">
                       <ResilientImage
                         src={item.imageUrl}
                         alt={item.name}
-                        className="size-8 shrink-0 rounded-[var(--radius-control)]"
+                        className="size-11 shrink-0 rounded-[var(--radius-control)]"
                       />
                       <div className="min-w-0">
-                        <p className="max-w-[30ch] truncate text-ink-12">{item.name}</p>
-                        {item.description ? (
-                          <p className="max-w-[38ch] truncate text-[length:var(--text-meta)] text-ink-10">
-                            {item.description}
-                          </p>
-                        ) : null}
+                        <p className="max-w-[30ch] truncate font-medium text-ink-12">{item.name}</p>
                       </div>
                     </div>
                   </td>
@@ -1062,7 +1037,7 @@ export default function AdminCustomizationsPage() {
                 className="tabular-nums mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
               />
               <p className="mt-1 text-[length:var(--text-meta)] text-ink-10">
-                Batas maksimal total item isi kado yang muat dirangkai dalam kemasan ini (1–20 item).
+                1 sampai 20 isi per kemasan.
               </p>
             </div>
           ) : null}
@@ -1224,7 +1199,7 @@ export default function AdminCustomizationsPage() {
                   />
                 </label>
                 <p className="text-[length:var(--text-meta)] text-ink-10">
-                  Maksimal 2 MB. Atau masukkan tautan gambar di bawah.
+                  Maksimal 2 MB, atau tempel tautan di bawah.
                 </p>
               </div>
             </div>
@@ -1232,7 +1207,7 @@ export default function AdminCustomizationsPage() {
               type="text"
               value={form.imageUrl}
               onChange={(e) => updateField("imageUrl", e.target.value)}
-              placeholder="Tempel tautan foto (contoh: /images/catalog/card-design.svg)"
+              placeholder="Tautan foto"
               aria-label="Tautan gambar"
               className="mt-2 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
@@ -1250,7 +1225,7 @@ export default function AdminCustomizationsPage() {
               rows={2}
               value={form.description}
               onChange={(e) => updateField("description", e.target.value)}
-              placeholder="Detail ukuran, bahan, atau catatan singkat…"
+              placeholder="Ukuran, bahan, atau catatan"
               className="mt-1.5 min-h-16 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
@@ -1258,10 +1233,10 @@ export default function AdminCustomizationsPage() {
           <div className="flex items-center justify-between gap-3 rounded-[var(--radius-control)] bg-ink-2 p-3">
             <div>
               <p className="text-[length:var(--text-body)] text-ink-12">
-                Tampilkan di halaman Rangkai Kado Custom
+                Bisa dipilih pelanggan
               </p>
               <p className="text-[length:var(--text-meta)] text-ink-10">
-                Pilihan nonaktif disembunyikan sementara dari pelanggan.
+                Jika mati, pilihan ini disembunyikan.
               </p>
             </div>
             <TactileSwitch

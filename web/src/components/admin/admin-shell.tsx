@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import CardGiftcardOutlinedIcon from "@mui/icons-material/CardGiftcardOutlined";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
@@ -26,12 +26,12 @@ interface AdminShellProps {
   children: React.ReactNode;
 }
 
-const ROUTE_TITLES: Array<{ prefix: string; title: string; parent?: string }> = [
-  { prefix: "/admin/pesanan", title: "Pesanan", parent: "Operasional" },
-  { prefix: "/admin/pembayaran", title: "Pembayaran", parent: "Operasional" },
-  { prefix: "/admin/produk", title: "Produk", parent: "Katalog" },
-  { prefix: "/admin/kustomisasi", title: "Kemasan & Isi Kado", parent: "Katalog" },
-  { prefix: "/admin", title: "Beranda Admin", parent: "Ringkasan" },
+const ROUTE_TITLES: Array<{ prefix: string; title: string }> = [
+  { prefix: "/admin/pesanan", title: "Pesanan" },
+  { prefix: "/admin/pembayaran", title: "Pembayaran" },
+  { prefix: "/admin/produk", title: "Produk" },
+  { prefix: "/admin/kustomisasi", title: "Kado custom" },
+  { prefix: "/admin", title: "Beranda" },
 ];
 
 export function AdminShell({ children }: AdminShellProps) {
@@ -133,12 +133,9 @@ export function AdminShell({ children }: AdminShellProps) {
 
   const navGroups = [
     {
-      label: "Ringkasan",
-      items: [{ href: "/admin", label: "Beranda Admin", icon: DashboardOutlinedIcon }],
-    },
-    {
-      label: "Operasional",
+      label: "Toko",
       items: [
+        { href: "/admin", label: "Beranda", icon: DashboardOutlinedIcon },
         { href: "/admin/pesanan", label: "Pesanan", icon: ShoppingCartOutlinedIcon },
         {
           href: "/admin/pembayaran",
@@ -152,7 +149,7 @@ export function AdminShell({ children }: AdminShellProps) {
       label: "Katalog",
       items: [
         { href: "/admin/produk", label: "Produk", icon: Inventory2OutlinedIcon },
-        { href: "/admin/kustomisasi", label: "Kemasan & Isi Kado", icon: AutoAwesomeOutlinedIcon },
+        { href: "/admin/kustomisasi", label: "Kado custom", icon: CardGiftcardOutlinedIcon },
       ],
     },
   ];
@@ -182,17 +179,17 @@ export function AdminShell({ children }: AdminShellProps) {
       <div className="flex min-h-dvh items-center justify-center bg-[var(--ground)] px-4">
         <div className="surface-raised w-full max-w-[440px] rounded-[var(--radius-container)] bg-[var(--raised)] p-8 text-center shadow-[var(--shadow-card)]">
           <p className="text-[length:var(--text-title)] font-semibold text-ink-12">
-            Akses khusus Admin FairyGift
+            Halaman ini khusus admin
           </p>
           <p className="mt-2 text-[length:var(--text-body)] text-ink-11">
-            Akun Anda saat ini masuk sebagai pelanggan. Untuk melihat pesanan Anda, buka halaman Akun Saya atau keluar lalu masuk dengan akun admin.
+            Anda masuk sebagai pelanggan.
           </p>
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             <Link
               href="/akun"
               className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-[var(--primary-bg)] px-4 text-[length:var(--text-body)] text-[var(--primary-fg)] shadow-[var(--shadow-primary)] hover:bg-[var(--primary-hover)]"
             >
-              Ke Akun Saya
+              Ke akun saya
             </Link>
             <button
               type="button"
@@ -202,7 +199,7 @@ export function AdminShell({ children }: AdminShellProps) {
               }}
               className="inline-flex h-[var(--control-h)] items-center justify-center rounded-[var(--radius-control)] bg-ink-2 px-4 text-[length:var(--text-field)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
             >
-              Keluar &amp; Ganti Akun
+              Ganti akun
             </button>
           </div>
         </div>
@@ -231,7 +228,7 @@ export function AdminShell({ children }: AdminShellProps) {
           <nav aria-label="Navigasi Admin" className="mt-5 flex-1 space-y-5 overflow-y-auto pr-0.5">
             {navGroups.map((group) => (
               <div key={group.label}>
-                <p className="px-2.5 text-[length:var(--text-meta)] font-medium text-ink-9">
+                <p className="px-2.5 text-[length:var(--text-meta)] font-medium text-ink-10">
                   {group.label}
                 </p>
                 <div className="mt-1 flex flex-col gap-0.5">
@@ -256,7 +253,7 @@ export function AdminShell({ children }: AdminShellProps) {
                         <span className="inline-flex min-w-0 items-center gap-2.5">
                           <Icon
                             style={{ fontSize: 18 }}
-                            className={`shrink-0 ${active ? "text-ink-12" : "text-ink-9"}`}
+                            className={`shrink-0 ${active ? "text-ink-12" : "text-ink-10"}`}
                             aria-hidden="true"
                           />
                           <span className="truncate">{item.label}</span>
@@ -282,8 +279,8 @@ export function AdminShell({ children }: AdminShellProps) {
             className="inline-flex h-9 w-full items-center justify-between rounded-[var(--radius-container)] px-2.5 text-[length:var(--text-body)] text-ink-11 transition-colors duration-[var(--dur-hover)] hover:bg-ink-2 hover:text-ink-12"
           >
             <span className="inline-flex items-center gap-2.5">
-              <StorefrontOutlinedIcon style={{ fontSize: 18 }} className="shrink-0 text-ink-9" aria-hidden="true" />
-              <span>Lihat Toko</span>
+              <StorefrontOutlinedIcon style={{ fontSize: 18 }} className="shrink-0 text-ink-10" aria-hidden="true" />
+              <span>Lihat toko</span>
             </span>
           </Link>
 
@@ -295,11 +292,11 @@ export function AdminShell({ children }: AdminShellProps) {
           >
             <span className="inline-flex items-center gap-2.5">
               {theme === "dark" ? (
-                <LightModeOutlinedIcon style={{ fontSize: 18 }} className="shrink-0 text-ink-9" aria-hidden="true" />
+                <LightModeOutlinedIcon style={{ fontSize: 18 }} className="shrink-0 text-ink-10" aria-hidden="true" />
               ) : (
-                <DarkModeOutlinedIcon style={{ fontSize: 18 }} className="shrink-0 text-ink-9" aria-hidden="true" />
+                <DarkModeOutlinedIcon style={{ fontSize: 18 }} className="shrink-0 text-ink-10" aria-hidden="true" />
               )}
-              <span>{theme === "dark" ? "Mode Terang" : "Mode Gelap"}</span>
+              <span>{theme === "dark" ? "Mode terang" : "Mode gelap"}</span>
             </span>
           </button>
 
@@ -327,7 +324,7 @@ export function AdminShell({ children }: AdminShellProps) {
                       className="inline-flex h-9 w-full items-center gap-2 rounded-[8px] px-2.5 text-[13px] text-[var(--red-11)] transition-colors hover:bg-[var(--red-3)]"
                     >
                       <LogoutRoundedIcon style={{ fontSize: 17 }} className="shrink-0" aria-hidden="true" />
-                      <span>Keluar dari Admin</span>
+                      <span>Keluar</span>
                     </button>
                   </>
                 ) : null}
@@ -347,25 +344,19 @@ export function AdminShell({ children }: AdminShellProps) {
               <span className="flex min-w-0 items-center gap-2.5">
                 <span className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--raised)] text-ink-11">
                   <PersonOutlinedIcon style={{ fontSize: 17 }} aria-hidden="true" />
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-[var(--ground)] ${
-                      configured ? "bg-[var(--green-9)]" : "bg-[var(--amber-9)]"
-                    }`}
-                  />
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-[13px] font-medium leading-tight text-ink-12">
                     {accountName}
                   </span>
-                  <span className="mt-0.5 block truncate text-[length:var(--text-meta)] leading-tight text-ink-9">
+                  <span className="mt-0.5 block truncate text-[length:var(--text-meta)] leading-tight text-ink-10">
                     {accountSub}
                   </span>
                 </span>
               </span>
               <KeyboardArrowDownRoundedIcon
                 style={{ fontSize: 18 }}
-                className={`shrink-0 text-ink-9 transition-transform duration-150 ${
+                className={`shrink-0 text-ink-10 transition-transform duration-150 ${
                   accountMenuOpen ? "rotate-180 text-ink-12" : ""
                 }`}
                 aria-hidden="true"
@@ -381,9 +372,9 @@ export function AdminShell({ children }: AdminShellProps) {
           <Link href="/admin" aria-label="FairyGift Admin" className="shrink-0">
             <BrandLogo height={20} />
           </Link>
-          <span className="truncate text-[length:var(--text-meta)] text-ink-11">
-            / {currentMeta.title}
-          </span>
+          <h1 className="truncate text-[length:var(--text-body)] font-medium text-ink-12">
+            {currentMeta.title}
+          </h1>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -400,6 +391,7 @@ export function AdminShell({ children }: AdminShellProps) {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? "Tutup menu admin" : "Buka menu admin"}
+            aria-expanded={mobileMenuOpen}
             className="touch-target inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] bg-[var(--raised)] text-ink-12 shadow-[var(--shadow-button)]"
           >
             {mobileMenuOpen ? (
@@ -417,7 +409,7 @@ export function AdminShell({ children }: AdminShellProps) {
           <nav aria-label="Navigasi Admin Seluler" className="space-y-4">
             {navGroups.map((group) => (
               <div key={group.label}>
-                <p className="px-3 text-[length:var(--text-meta)] font-medium text-ink-9">{group.label}</p>
+                <p className="px-3 text-[length:var(--text-meta)] font-medium text-ink-10">{group.label}</p>
                 <div className="mt-1 flex flex-col gap-0.5">
                   {group.items.map((item) => {
                     const Icon = item.icon;
@@ -429,15 +421,16 @@ export function AdminShell({ children }: AdminShellProps) {
                       <Link
                         key={item.href}
                         href={item.href}
+                        aria-current={active ? "page" : undefined}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`inline-flex h-10 items-center justify-between rounded-[var(--radius-container)] px-3 text-[length:var(--text-body)] ${
+                        className={`inline-flex h-11 items-center justify-between rounded-[var(--radius-container)] px-3 text-[length:var(--text-body)] ${
                           active ? "bg-ink-3 font-medium text-ink-12" : "text-ink-11"
                         }`}
                       >
                         <span className="inline-flex items-center gap-2.5">
                           <Icon
                             style={{ fontSize: 18 }}
-                            className={active ? "text-ink-12" : "text-ink-9"}
+                            className={active ? "text-ink-12" : "text-ink-10"}
                             aria-hidden="true"
                           />
                           <span>{item.label}</span>
@@ -461,8 +454,8 @@ export function AdminShell({ children }: AdminShellProps) {
               onClick={() => setMobileMenuOpen(false)}
               className="inline-flex h-10 w-full items-center gap-2.5 rounded-[var(--radius-container)] px-3 text-[length:var(--text-body)] text-ink-11 hover:bg-ink-2 hover:text-ink-12"
             >
-              <StorefrontOutlinedIcon style={{ fontSize: 18 }} className="text-ink-9" aria-hidden="true" />
-              <span>Lihat Toko</span>
+              <StorefrontOutlinedIcon style={{ fontSize: 18 }} className="text-ink-10" aria-hidden="true" />
+              <span>Lihat toko</span>
             </Link>
 
             <div className="flex items-center justify-between gap-3 rounded-[var(--radius-feature)] bg-ink-2 px-3 py-2.5">
@@ -474,7 +467,7 @@ export function AdminShell({ children }: AdminShellProps) {
                   <p className="truncate text-[13px] font-medium leading-tight text-ink-12">
                     {accountName}
                   </p>
-                  <p className="mt-0.5 truncate text-[length:var(--text-meta)] leading-tight text-ink-9">
+                  <p className="mt-0.5 truncate text-[length:var(--text-meta)] leading-tight text-ink-10">
                     {accountSub}
                   </p>
                 </div>
@@ -500,14 +493,12 @@ export function AdminShell({ children }: AdminShellProps) {
       ) : null}
 
       {/* Main Floating Panel */}
-      <div className="surface-panel flex flex-1 flex-col bg-[var(--panel)] md:m-2 md:rounded-[var(--radius-container)] md:shadow-[var(--shadow-panel)]">
+      <div className="surface-panel flex min-w-0 flex-1 flex-col bg-[var(--panel)] md:m-2 md:rounded-[var(--radius-container)] md:shadow-[var(--shadow-panel)]">
         {/* Desktop Top Bar (56px) — Breadcrumb + Search Outside Sidebar */}
         <header className="hairline-b hidden h-14 items-center justify-between gap-4 px-6 md:flex">
-          <div className="flex min-w-0 items-center gap-1.5 text-[length:var(--text-body)]">
-            <span className="text-ink-10">{currentMeta.parent}</span>
-            <span className="text-ink-8">/</span>
-            <h1 className="truncate text-ink-12">{currentMeta.title}</h1>
-          </div>
+          <h1 className="min-w-0 truncate text-[length:var(--text-title)] font-semibold text-ink-12">
+            {currentMeta.title}
+          </h1>
 
           <div className="flex items-center gap-3">
             <button
@@ -517,23 +508,13 @@ export function AdminShell({ children }: AdminShellProps) {
               className="inline-flex h-[var(--control-h-compact)] w-64 items-center justify-between rounded-[var(--radius-control)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-10 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-3 hover:text-ink-12"
             >
               <span className="inline-flex items-center gap-2 truncate">
-                <SearchRoundedIcon style={{ fontSize: 15 }} className="shrink-0 text-ink-9" aria-hidden="true" />
-                <span className="truncate">Cari pesanan / pelanggan…</span>
+                <SearchRoundedIcon style={{ fontSize: 15 }} className="shrink-0 text-ink-10" aria-hidden="true" />
+                <span className="truncate">Cari pesanan…</span>
               </span>
               <kbd className="rounded-[var(--radius-xs)] bg-[var(--raised)] px-1.5 py-0.5 font-mono text-[length:var(--text-meta)] text-ink-10 shadow-[var(--shadow-button)]">
-                ⌘K
+                Ctrl K
               </kbd>
             </button>
-
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-2 px-2.5 py-1 text-[length:var(--text-meta)] text-ink-11">
-              <span
-                aria-hidden="true"
-                className={`size-1.5 rounded-full ${
-                  configured ? "bg-[var(--green-9)]" : "bg-[var(--amber-9)]"
-                }`}
-              />
-              <span>{configured ? "Toko Aktif" : "Mode Uji Coba"}</span>
-            </span>
           </div>
         </header>
 
@@ -541,7 +522,7 @@ export function AdminShell({ children }: AdminShellProps) {
           {!configured ? (
             <div className="mx-auto max-w-[1200px] px-4 pt-4 md:px-6">
               <div className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3.5 py-2.5 text-[length:var(--text-meta)] text-[var(--amber-11)]">
-                Mode uji coba aktif. Sambungkan layanan data dan penyimpanan foto terlebih dahulu agar perubahan admin tersimpan permanen.
+                Mode uji coba. Perubahan tidak tersimpan sampai Firebase dihubungkan.
               </div>
             </div>
           ) : null}
@@ -553,21 +534,22 @@ export function AdminShell({ children }: AdminShellProps) {
       <ModalSheet
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
-        title="Cari cepat & pintasan"
+        title="Cari pesanan"
         size="confirm"
       >
         <form onSubmit={handleSearchSubmit} className="space-y-4">
           <div className="relative">
             <SearchRoundedIcon
               style={{ fontSize: 17 }}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-9"
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-10"
               aria-hidden="true"
             />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Ketik no. pesanan (FG-2026-0001), nama, atau WhatsApp…"
+              aria-label="Cari pesanan"
+              placeholder="No. pesanan, nama, atau WhatsApp"
               className="h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 pr-3 pl-9 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
@@ -576,42 +558,8 @@ export function AdminShell({ children }: AdminShellProps) {
             type="submit"
             className="inline-flex h-[var(--control-h)] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--primary-bg)] px-4 text-[length:var(--text-body)] text-[var(--primary-fg)] shadow-[var(--shadow-primary)]"
           >
-            Cari di daftar pesanan
+            Cari
           </button>
-
-          <div className="hairline-t pt-3">
-            <p className="text-[length:var(--text-meta)] text-ink-10">Pintasan menu</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <Link
-                href="/admin/pembayaran"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
-              >
-                Antrean pembayaran
-              </Link>
-              <Link
-                href="/admin/pesanan?orderStatus=Processing"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
-              >
-                Sedang disiapkan
-              </Link>
-              <Link
-                href="/admin/produk"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
-              >
-                Kelola produk
-              </Link>
-              <Link
-                href="/admin/kustomisasi"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-[var(--control-h-compact)] items-center rounded-[var(--radius-control)] border-[0.5px] border-[var(--line)] bg-ink-2 px-3 text-[length:var(--text-meta)] text-ink-12 transition-colors hover:bg-ink-3"
-              >
-                Kemasan & isi kado
-              </Link>
-            </div>
-          </div>
         </form>
       </ModalSheet>
     </div>

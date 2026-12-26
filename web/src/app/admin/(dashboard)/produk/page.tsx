@@ -340,10 +340,10 @@ export default function AdminProductsPage() {
     <div className="mx-auto max-w-[1200px] p-4 md:p-6">
       {/* Toolbar & Primary Action */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[200px] flex-1 sm:max-w-[280px]">
+        <div className="flex min-w-full flex-1 flex-wrap items-center gap-2.5 sm:min-w-0">
+          <div className="relative min-w-full flex-1 sm:min-w-[200px] sm:max-w-[280px]">
             <SearchRoundedIcon
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-9"
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-10"
               style={{ fontSize: 16 }}
               aria-hidden="true"
             />
@@ -351,7 +351,7 @@ export default function AdminProductsPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari nama atau deskripsi produk…"
+              placeholder="Cari produk…"
               aria-label="Cari produk"
               className="h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 pr-3 pl-9 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
@@ -361,7 +361,7 @@ export default function AdminProductsPage() {
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filter kategori produk"
-            className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
+            className="h-[var(--control-h)] min-w-0 flex-1 sm:flex-none rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
           >
             <option value="all">Semua kategori</option>
             {categories.map((cat) => (
@@ -379,7 +379,7 @@ export default function AdminProductsPage() {
               )
             }
             aria-label="Filter status produk"
-            className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
+            className="h-[var(--control-h)] min-w-0 flex-1 sm:flex-none rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
           >
             <option value="all">Semua status</option>
             <option value="available">Tersedia</option>
@@ -399,11 +399,6 @@ export default function AdminProductsPage() {
         </button>
       </div>
 
-      {!configured ? (
-        <div className="mt-4 rounded-[var(--radius-container)] bg-[var(--amber-3)] p-4 text-[length:var(--text-body)] text-[var(--amber-11)]">
-          Mode uji coba aktif. Sambungkan layanan database terlebih dahulu untuk menyimpan dan mengubah katalog produk.
-        </div>
-      ) : null}
 
       {serverNote ? (
         <div className="mt-4 rounded-[var(--radius-container)] bg-[var(--red-3)] p-4 text-[length:var(--text-body)] text-[var(--red-11)]">
@@ -418,20 +413,15 @@ export default function AdminProductsPage() {
         <div className="mt-6 rounded-[var(--radius-container)] bg-ink-2 p-11 text-center">
           <p className="text-[length:var(--text-body)] text-ink-12">
             {products.length === 0
-              ? "Belum ada produk di katalog."
-              : "Tidak ada produk yang cocok dengan pencarian."}
-          </p>
-          <p className="mt-1 text-[length:var(--text-body)] text-ink-11">
-            {products.length === 0
-              ? "Klik tombol \"Tambah produk\" di kanan atas untuk mulai menambahkan produk ke toko."
-              : "Coba ubah kata kunci atau pilih kategori lain."}
+              ? "Belum ada produk. Tambah produk pertama lewat tombol di atas."
+              : "Tidak ada produk yang cocok. Coba filter atau kata kunci lain."}
           </p>
         </div>
       ) : (
-        <div className="no-scrollbar mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] shadow-[var(--shadow-table)]">
-          <table className="w-full min-w-[820px] border-collapse text-left">
+        <div className="relative mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)]">
+          <table className="w-full min-w-[820px] border-collapse whitespace-nowrap text-left">
             <thead>
-              <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-12">
+              <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-11">
                 <th scope="col" className="px-3.5">Produk</th>
                 <th scope="col" className="px-3.5">Kategori</th>
                 <th scope="col" className="px-3.5">Harga</th>
@@ -441,32 +431,25 @@ export default function AdminProductsPage() {
               </tr>
             </thead>
             <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[length:var(--text-body)]">
-              {filteredProducts.map((product, idx) => (
+              {filteredProducts.map((product) => (
                 <tr
                   key={product.id}
-                  className={`min-h-[var(--row-h)] ${
-                    idx % 2 === 0 ? "bg-[var(--raised)]" : "bg-ink-2"
-                  }`}
+                  className="bg-[var(--raised)]"
                 >
                   <td className="px-3.5 py-2.5">
                     <div className="flex items-center gap-3">
                       <ResilientImage
                         src={product.imageUrl}
                         alt={product.name}
-                        className="size-8 shrink-0 rounded-[var(--radius-control)]"
+                        className="size-11 shrink-0 rounded-[var(--radius-control)]"
                       />
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="max-w-[26ch] truncate text-ink-12">
-                            {product.name}
-                          </p>
-                          {product.isFeatured ? (
-                            <PillBadge tone="plum">Unggulan</PillBadge>
-                          ) : null}
-                        </div>
-                        <p className="max-w-[36ch] truncate text-[length:var(--text-meta)] text-ink-10">
-                          {product.description}
+                      <div className="flex min-w-0 items-center gap-2">
+                        <p className="max-w-[30ch] truncate font-medium text-ink-12" title={product.name}>
+                          {product.name}
                         </p>
+                        {product.isFeatured ? (
+                          <PillBadge tone="plum">Unggulan</PillBadge>
+                        ) : null}
                       </div>
                     </div>
                   </td>
@@ -486,10 +469,10 @@ export default function AdminProductsPage() {
                         }
                         label={
                           product.stock === 0
-                            ? "Habis (0)"
+                            ? "Habis"
                             : product.stock <= 5
-                              ? `${product.stock} (Menipis)`
-                              : `${product.stock} unit`
+                              ? `${product.stock}, menipis`
+                              : `${product.stock}`
                         }
                       />
                     ) : (
@@ -688,7 +671,7 @@ export default function AdminProductsPage() {
                   />
                 </label>
                 <p className="text-[length:var(--text-meta)] text-ink-10">
-                  Maksimal 2 MB. Atau masukkan tautan gambar langsung di bawah ini.
+                  Maksimal 2 MB, atau tempel tautan di bawah.
                 </p>
               </div>
             </div>
@@ -697,7 +680,7 @@ export default function AdminProductsPage() {
               type="text"
               value={form.imageUrl}
               onChange={(e) => updateField("imageUrl", e.target.value)}
-              placeholder="Tempel tautan foto produk (contoh: /images/catalog/box-gift.svg)"
+              placeholder="Tautan foto"
               aria-label="Tautan gambar produk"
               className="mt-2 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
@@ -708,7 +691,7 @@ export default function AdminProductsPage() {
               htmlFor="prod-desc"
               className="block text-[length:var(--text-body)] text-ink-12"
             >
-              Deskripsi produk
+              Deskripsi
             </label>
             <textarea
               id="prod-desc"
@@ -716,7 +699,7 @@ export default function AdminProductsPage() {
               required
               value={form.description}
               onChange={(e) => updateField("description", e.target.value)}
-              placeholder="Jelaskan isi, nuansa warna, dan cocok untuk momen apa…"
+              placeholder="Isi, warna, dan momen yang cocok"
               className="mt-1.5 min-h-20 w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 py-2 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
             />
           </div>
@@ -726,7 +709,7 @@ export default function AdminProductsPage() {
               htmlFor="prod-contents"
               className="block text-[length:var(--text-body)] text-ink-12"
             >
-              Daftar isi paket <span className="text-ink-10">(opsional, pisahkan dengan koma)</span>
+              Isi paket <span className="text-ink-10">(opsional, pisahkan dengan koma)</span>
             </label>
             <textarea
               id="prod-contents"
@@ -745,7 +728,7 @@ export default function AdminProductsPage() {
                   Tersedia untuk dipesan
                 </p>
                 <p className="text-[length:var(--text-meta)] text-ink-10">
-                  Produk nonaktif tetap tersimpan namun tidak bisa dibeli pelanggan.
+                  Jika mati, produk tetap tersimpan tapi tidak bisa dibeli.
                 </p>
               </div>
               <TactileSwitch
@@ -758,16 +741,13 @@ export default function AdminProductsPage() {
             <div className="hairline-t flex items-center justify-between gap-3 pt-3">
               <div>
                 <p className="text-[length:var(--text-body)] text-ink-12">
-                  Tampilkan di Produk Unggulan
-                </p>
-                <p className="text-[length:var(--text-meta)] text-ink-10">
-                  Muncul pada bagian unggulan di beranda toko.
+                  Tampilkan di beranda
                 </p>
               </div>
               <TactileSwitch
                 checked={form.isFeatured}
                 onCheckedChange={(v) => updateField("isFeatured", v)}
-                ariaLabel="Tampilkan di Produk Unggulan"
+                ariaLabel="Tampilkan di beranda"
               />
             </div>
           </div>
@@ -802,7 +782,7 @@ export default function AdminProductsPage() {
       >
         <p className="text-[length:var(--text-body)] text-ink-11">
           Produk{" "}
-          <span className="text-ink-12">{deleteTarget?.name}</span> akan dihapus permanen dari katalog. Tindakan ini tidak dapat dibatalkan.
+          <span className="text-ink-12">{deleteTarget?.name}</span> akan dihapus permanen.
         </p>
       </ModalSheet>
     </div>

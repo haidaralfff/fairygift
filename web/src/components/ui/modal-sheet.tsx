@@ -26,6 +26,13 @@ export function ModalSheet({
   const containerRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  // onClose sering berupa fungsi inline. Simpan di ref agar efek fokus di bawah
+  // tidak berjalan ulang (dan merebut fokus) pada setiap ketikan.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -34,16 +41,20 @@ export function ModalSheet({
     document.body.style.overflow = "hidden";
 
     const focusTimer = window.setTimeout(() => {
-      const focusable = containerRef.current?.querySelector<HTMLElement>(
-        'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      focusable?.focus();
+      // Pegangan geser disembunyikan di desktop, jadi lewati elemen yang tidak tampil.
+      Array.from(
+        containerRef.current?.querySelectorAll<HTMLElement>(
+          'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ) ?? []
+      )
+        .find((el) => el.getClientRects().length > 0)
+        ?.focus();
     }, 30);
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === "Tab" && containerRef.current) {
@@ -51,7 +62,7 @@ export function ModalSheet({
           containerRef.current.querySelectorAll<HTMLElement>(
             'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
           )
-        );
+        ).filter((el) => el.getClientRects().length > 0);
         if (focusables.length === 0) return;
         const first = focusables[0]!;
         const last = focusables[focusables.length - 1]!;
@@ -72,7 +83,7 @@ export function ModalSheet({
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   const widthClass =
     size === "confirm"

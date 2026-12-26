@@ -1,104 +1,60 @@
 import Link from "next/link";
-import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
-import CardGiftcardOutlinedIcon from "@mui/icons-material/CardGiftcardOutlined";
-import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
-import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { MAKE_TO_ORDER_LEAD_DAYS } from "@/lib/constants";
+
+const FOOTER_LINK_GROUPS = [
+  {
+    label: "Belanja",
+    links: [
+      { href: "/katalog", label: "Katalog" },
+      { href: "/custom-gift", label: "Kado Custom" },
+    ],
+  },
+  {
+    label: "Pesanan",
+    links: [
+      { href: "/cek-pesanan", label: "Cek Pesanan" },
+      { href: "/akun", label: "Akun" },
+    ],
+  },
+];
 
 export function StorefrontFooter() {
   return (
-    <footer className="hairline-t mt-20 bg-[var(--panel)]">
-      <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Brand summary */}
-          <div className="space-y-3 md:col-span-5">
-            <Link href="/" aria-label="Beranda FairyGift" className="inline-flex">
-              <BrandLogo height={26} />
-            </Link>
-            <p className="max-w-[44ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-ink-11">
-              Butik kurasi hadiah dan hampers personal untuk setiap momen berharga. Pilih paket siap kirim atau rangkai sendiri sesuai selera dengan rincian harga yang jelas sejak awal.
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fg-rose-soft)] px-2.5 py-1 text-[length:var(--text-meta)] text-[var(--fg-rose-text)]">
-                <CardGiftcardOutlinedIcon style={{ fontSize: 15 }} aria-hidden="true" />
-                <span>Pilihan Kemasan Eksklusif</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-2 px-2.5 py-1 text-[length:var(--text-meta)] text-ink-11">
-                <AccessTimeOutlinedIcon style={{ fontSize: 15 }} aria-hidden="true" />
-                <span>Dirangkai Fresh Min. {MAKE_TO_ORDER_LEAD_DAYS} Hari</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Navigation */}
-          <div className="space-y-3 md:col-span-3">
-            <p className="text-[length:var(--text-meta)] font-medium text-ink-12">
-              Belanja
-            </p>
-            <ul className="space-y-2 text-[length:var(--text-body)] font-normal text-ink-11">
-              <li>
-                <Link href="/katalog" className="transition-colors hover:text-ink-12">
-                  Katalog paket siap pesan
-                </Link>
-              </li>
-              <li>
-                <Link href="/custom-gift" className="transition-colors hover:text-ink-12">
-                  Rangkai kado custom
-                </Link>
-              </li>
-              <li>
-                <Link href="/keranjang" className="transition-colors hover:text-ink-12">
-                  Keranjang belanja
-                </Link>
-              </li>
-              <li>
-                <Link href="/checkout" className="transition-colors hover:text-ink-12">
-                  Selesaikan pesanan
-                </Link>
-              </li>
-              <li>
-                <Link href="/cek-pesanan" className="transition-colors hover:text-ink-12">
-                  Cek status pesanan (Wajib Akun)
-                </Link>
-              </li>
-              <li>
-                <Link href="/akun" className="transition-colors hover:text-ink-12">
-                  Akun &amp; riwayat pesanan
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="transition-colors hover:text-ink-12">
-                  Masuk / Buat akun
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Service guarantees */}
-          <div className="space-y-3 md:col-span-4">
-            <p className="text-[length:var(--text-meta)] font-medium text-ink-12">
-              Komitmen Layanan
-            </p>
-            <ul className="space-y-2.5 text-[length:var(--text-body)] text-ink-11">
-              <li className="flex items-start gap-2.5">
-                <VerifiedUserOutlinedIcon className="mt-0.5 shrink-0 text-[var(--fg-rose)]" style={{ fontSize: 17 }} aria-hidden="true" />
-                <span>Setiap pesanan tercatat rapi dengan bukti transaksi resmi untuk Anda.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <ChatOutlinedIcon className="mt-0.5 shrink-0 text-[var(--fg-rose)]" style={{ fontSize: 17 }} aria-hidden="true" />
-                <span>Konsultasi pesanan dan konfirmasi pembayaran cepat melalui WhatsApp.</span>
-              </li>
-            </ul>
-          </div>
+    <footer className="mt-20 bg-[var(--fg-footer)] text-[var(--fg-footer-text)] [--focus-ring:var(--fg-footer-text)]">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-3 gap-y-10 px-4 py-12 md:gap-x-5 md:px-6 md:py-16 lg:grid-cols-4">
+        <div className="col-span-2 flex flex-col justify-between gap-10">
+          <Link href="/" aria-label="Beranda FairyGift" className="inline-flex self-start">
+            <BrandLogo height={48} />
+          </Link>
+          <p className="hidden text-[14px] text-[var(--fg-footer-muted)] lg:block">
+            © {new Date().getFullYear()} FairyGift
+          </p>
         </div>
 
-        <div className="hairline-t mt-10 flex flex-col gap-3 pt-6 text-[length:var(--text-meta)] text-ink-10 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} FairyGift. Dirangkai khusus untuk setiap momen berharga.</p>
-          <p>Hadiah Personal · Pengiriman Aman &amp; Tepat Waktu</p>
-        </div>
+        <nav
+          aria-label="Navigasi footer"
+          className="col-span-2 grid grid-cols-2 gap-x-3 md:gap-x-5"
+        >
+          {FOOTER_LINK_GROUPS.map((group) => (
+            <ul key={group.label} aria-label={group.label} className="space-y-2">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="font-display inline-flex min-h-11 items-center text-[22px] font-medium leading-[1.2] tracking-[-0.02em] underline decoration-transparent decoration-1 underline-offset-[6px] transition-colors hover:decoration-current active:text-[var(--fg-footer-muted)] md:text-[28px]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </nav>
+
+        <p className="col-span-2 text-[14px] text-[var(--fg-footer-muted)] lg:hidden">
+          © {new Date().getFullYear()} FairyGift
+        </p>
       </div>
     </footer>
   );
 }
-

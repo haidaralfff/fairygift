@@ -28,7 +28,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FairyGift: Kado & Hampers Custom",
+  title: {
+    default: "FairyGift: Kado & Hampers Custom",
+    template: "%s | FairyGift",
+  },
   description:
     "Butik hadiah personal dan hampers siap pesan dengan pilihan kado custom serta konfirmasi mudah lewat WhatsApp.",
 };

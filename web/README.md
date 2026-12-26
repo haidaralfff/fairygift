@@ -96,7 +96,7 @@ Nilai kode internal di Firestore/API tetap dipertahankan untuk kompatibilitas da
 | --- | --- | --- |
 | **Status Pesanan** | `Pending` | Menunggu |
 | | `Processing` | Disiapkan |
-| | `Ready` | Siap Kirim / Diambil |
+| | `Ready` | Siap |
 | | `Completed` | Selesai |
 | | `Cancelled` | Dibatalkan |
 | **Status Pembayaran** | `Pending` | Belum Dibayar |

@@ -25,12 +25,11 @@ export function ResilientImage({
   if (!src || failed) {
     return (
       <div
-        role="img"
-        aria-label={alt}
-        className={`flex items-center justify-center rounded-[var(--radius-control)] bg-[var(--ink-3)] border border-[var(--line)] text-[var(--ink-8)] shadow-sm ${className}`}
+        role={alt ? "img" : undefined}
+        aria-label={alt || undefined}
+        className={`flex items-center justify-center rounded-[var(--radius-control)] bg-ink-3 text-ink-10 ${className}`}
       >
-        <CardGiftcardOutlinedIcon style={{ fontSize: 20, color: "var(--ink-11)" }} aria-hidden="true" />
-        <span className="ml-1 text-xs font-medium text-[var(--ink-11)]">Gambar gagal muat</span>
+        <CardGiftcardOutlinedIcon style={{ fontSize: 20 }} aria-hidden="true" />
       </div>
     );
   }
@@ -41,6 +40,7 @@ export function ResilientImage({
       src={src}
       alt={alt}
       loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       onError={() => setFailed(true)}
       className={`object-cover ${className}`}
     />

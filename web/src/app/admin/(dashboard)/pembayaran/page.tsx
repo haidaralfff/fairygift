@@ -113,6 +113,8 @@ export default function AdminPaymentsPage() {
     }
   }
 
+  const showVerifiedColumn = filter !== "Pending";
+
   return (
     <div className="mx-auto max-w-[1200px] p-4 md:p-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -121,10 +123,10 @@ export default function AdminPaymentsPage() {
           value={filter}
           onChange={setFilter}
           options={[
-            { value: "Pending", label: "Belum Dicek" },
+            { value: "Pending", label: "Belum dicek" },
             { value: "Paid", label: "Lunas" },
             { value: "Rejected", label: "Ditolak" },
-            { value: "Refunded", label: "Dana Dikembalikan" },
+            { value: "Refunded", label: "Dikembalikan" },
             { value: "Semua", label: "Semua" },
           ]}
         />
@@ -139,7 +141,7 @@ export default function AdminPaymentsPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari no. pesanan / nama / WA…"
+            placeholder="Cari nomor, nama, atau WA…"
             aria-label="Cari pembayaran"
             className="h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 pr-3 pl-8 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
           />
@@ -163,42 +165,38 @@ export default function AdminPaymentsPage() {
         <div className="mt-6 rounded-[var(--radius-container)] bg-ink-2 p-11 text-center">
           <p className="text-[length:var(--text-body)] text-ink-12">
             {filter === "Pending" && !query.trim()
-              ? "Semua pembayaran aktif sudah diperiksa."
-              : "Tidak ada data pembayaran yang cocok."}
-          </p>
-          <p className="mt-1 text-[length:var(--text-body)] text-ink-11">
-            {query.trim()
-              ? "Coba ubah kata kunci pencarian atau pilih filter status lain."
-              : "Pesanan baru akan berstatus Belum Dibayar sampai admin mengonfirmasi transfer pembeli lewat WhatsApp."}
+              ? "Semua pembayaran sudah dicek."
+              : "Tidak ada pembayaran yang cocok. Coba filter atau kata kunci lain."}
           </p>
         </div>
       ) : (
-        <div className="no-scrollbar mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] shadow-[var(--shadow-table)]">
-          <table className="w-full min-w-[820px] border-collapse text-left">
+        <div className="relative mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)]">
+          <table className="w-full min-w-[720px] border-collapse whitespace-nowrap text-left">
             <thead>
-              <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-12">
-                <th scope="col" className="px-3.5">No. Pesanan</th>
+              <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-11">
+                <th scope="col" className="px-3.5">Pesanan</th>
                 <th scope="col" className="px-3.5">Pelanggan</th>
-                <th scope="col" className="px-3.5">Jadwal</th>
                 <th scope="col" className="px-3.5">Total</th>
                 <th scope="col" className="px-3.5">Pembayaran</th>
-                <th scope="col" className="px-3.5">Pesanan</th>
-                <th scope="col" className="px-3.5">Terakhir diperiksa</th>
-                <th scope="col" className="px-3.5 text-right">Aksi</th>
+                {showVerifiedColumn ? (
+                  <th scope="col" className="px-3.5">Dicek</th>
+                ) : (
+                  <th scope="col" className="px-3.5">Jadwal</th>
+                )}
+                <th scope="col" className="px-3.5"><span className="sr-only">Aksi</span></th>
               </tr>
             </thead>
             <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[length:var(--text-body)]">
-              {orders.map((ord, idx) => {
+              {orders.map((ord) => {
                 const payMeta = PAYMENT_STATUS_META[ord.paymentStatus];
-                const ordMeta = ORDER_STATUS_META[ord.orderStatus];
                 return (
                   <tr
                     key={ord.id}
-                    className={`h-[var(--row-h)] ${
-                      idx % 2 === 0 ? "bg-[var(--raised)]" : "bg-ink-2"
-                    } ${ord.orderStatus === "Cancelled" ? "opacity-55" : ""}`}
+                    className={`h-12 bg-[var(--raised)] ${
+                      ord.orderStatus === "Cancelled" ? "opacity-55" : ""
+                    }`}
                   >
-                    <td className="tabular-nums px-3.5 font-mono text-ink-12">
+                    <td className="tabular-nums px-3.5 font-medium text-ink-12">
                       {ord.orderNumber}
                     </td>
                     <td
@@ -207,19 +205,12 @@ export default function AdminPaymentsPage() {
                     >
                       {ord.customer.buyerName}
                     </td>
-                    <td className="tabular-nums px-3.5 text-ink-11">
-                      {formatDateId(ord.customer.deliveryDate)}
-                    </td>
                     <td className="tabular-nums px-3.5 text-ink-12">
                       {formatRupiah(ord.totalPrice + (ord.shippingFee ?? 0))}
-                      {typeof ord.shippingFee === "number" && ord.shippingFee > 0 ? (
-                        <span className="block text-[length:var(--text-meta)] text-ink-10">
-                          incl. ongkir {formatRupiah(ord.shippingFee)}
-                        </span>
-                      ) : null}
+
                     </td>
                     <td className="px-3.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <StatusDot tone={payMeta.tone} label={payMeta.label} />
                         {ord.paymentProof &&
                         ord.paymentStatus === "Pending" &&
@@ -228,16 +219,12 @@ export default function AdminPaymentsPage() {
                         ) : null}
                       </div>
                     </td>
-                    <td className="px-3.5">
-                      <StatusDot
-                        tone={ordMeta.tone}
-                        label={ordMeta.label}
-                      />
-                    </td>
-                    <td className="tabular-nums px-3.5 text-[length:var(--text-meta)] text-ink-11">
-                      {ord.verifiedAt
-                        ? `${ord.verifiedBy || "Admin"} · ${formatDateTimeId(ord.verifiedAt)}`
-                        : "Belum diperiksa"}
+                    <td className="tabular-nums px-3.5 text-ink-11">
+                      {!showVerifiedColumn
+                        ? formatDateId(ord.customer.deliveryDate)
+                        : ord.verifiedAt
+                          ? `${ord.verifiedBy || "Admin"} · ${formatDateTimeId(ord.verifiedAt)}`
+                          : "Belum"}
                     </td>
                     <td className="px-3.5">
                       <div className="flex items-center justify-end gap-1.5">
@@ -258,7 +245,7 @@ export default function AdminPaymentsPage() {
                           }}
                           className="inline-flex h-[var(--control-h-inline)] items-center rounded-full bg-[var(--raised)] px-2.5 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-3"
                         >
-                          Konfirmasi bayar
+                          {ord.paymentStatus === "Pending" ? "Periksa" : "Ubah"}
                         </button>
                       </div>
                     </td>
@@ -301,12 +288,12 @@ export default function AdminPaymentsPage() {
               {saving
                 ? "Menyimpan…"
                 : nextStatus === "Paid"
-                  ? "Tandai Lunas"
+                  ? "Tandai lunas"
                   : nextStatus === "Rejected"
-                    ? "Tolak & Batalkan"
+                    ? "Tolak & batalkan"
                     : nextStatus === "Refunded"
-                      ? "Simpan Pengembalian Dana"
-                      : "Simpan Belum Dibayar"}
+                      ? "Simpan pengembalian"
+                      : "Simpan"}
             </button>
           </>
         }
@@ -350,7 +337,7 @@ export default function AdminPaymentsPage() {
                   className="inline-flex h-[var(--control-h-pill)] items-center gap-1 rounded-full bg-[var(--raised)] px-2.5 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-toggle)] hover:bg-ink-3"
                 >
                   <ChatOutlinedIcon style={{ fontSize: 14 }} aria-hidden="true" />
-                  <span>Chat WhatsApp</span>
+                  <span>Chat</span>
                 </a>
               </div>
             </div>
@@ -385,19 +372,19 @@ export default function AdminPaymentsPage() {
                     rel="noopener noreferrer"
                     className="font-medium text-[var(--fg-rose-text)] hover:underline"
                   >
-                    Lihat gambar penuh
+                    Buka gambar
                   </a>
                 </div>
               </div>
             ) : (
               <p className="rounded-[var(--radius-control)] bg-ink-2 px-3 py-2 text-[length:var(--text-meta)] text-ink-10">
-                Pelanggan belum mengunggah foto bukti transfer di halaman nota (cek bukti transfer melalui WhatsApp).
+                Belum ada bukti diunggah. Cek di WhatsApp.
               </p>
             )}
 
             {targetOrder.orderStatus === "Cancelled" ? (
               <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
-                Pesanan ini sudah dibatalkan. Anda dapat menandai pembayaran sebagai Ditolak atau Dana Dikembalikan; hindari menandai Lunas sebelum pesanan diaktifkan kembali.
+                Pesanan sudah dibatalkan. Jangan tandai Lunas sebelum pesanan diaktifkan lagi.
               </p>
             ) : null}
 
@@ -406,7 +393,7 @@ export default function AdminPaymentsPage() {
                 htmlFor="pay-status-select"
                 className="block text-[length:var(--text-body)] text-ink-12"
               >
-                Pilih status pembayaran
+                Status pembayaran
               </label>
               <select
                 id="pay-status-select"
@@ -414,16 +401,16 @@ export default function AdminPaymentsPage() {
                 onChange={(e) => setNextStatus(e.target.value as PaymentStatus)}
                 className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
               >
-                <option value="Paid">Lunas (Pembayaran sudah diterima)</option>
-                <option value="Rejected">Ditolak (Bukti tidak sesuai / batal)</option>
-                <option value="Refunded">Dana Dikembalikan (Sudah transfer balik)</option>
-                <option value="Pending">Belum Dibayar (Menunggu transfer)</option>
+                <option value="Paid">Lunas</option>
+                <option value="Rejected">Ditolak</option>
+                <option value="Refunded">Dana dikembalikan</option>
+                <option value="Pending">Belum dibayar</option>
               </select>
             </div>
 
             {nextStatus === "Rejected" || nextStatus === "Refunded" ? (
               <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
-                Pesanan akan otomatis Dibatalkan dan seluruh stok produk, kemasan, serta isi kado akan dikembalikan.
+                Pesanan ikut dibatalkan dan stok dikembalikan.
               </p>
             ) : null}
 
@@ -432,7 +419,7 @@ export default function AdminPaymentsPage() {
                 htmlFor="pay-note"
                 className="block text-[length:var(--text-body)] text-ink-12"
               >
-                Catatan verifikasi <span className="text-ink-10">(opsional)</span>
+                Catatan <span className="text-ink-10">(opsional)</span>
               </label>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {QUICK_NOTES.map((preset) => (

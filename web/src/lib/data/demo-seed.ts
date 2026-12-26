@@ -134,7 +134,7 @@ export const DEMO_PRODUCTS: Product[] = [
     categoryId: "cat-graduation",
     categoryName: "Graduation Gift",
     description:
-      "Buket unik bertema kopi dengan Luwak White Koffie, pita hitam elegan, dan kartu Happy Graduation—cocok untuk teman maupun pasangan.",
+      "Buket unik bertema kopi dengan Luwak White Koffie, pita hitam elegan, dan kartu Happy Graduation, cocok untuk teman maupun pasangan.",
     contents: [
       "10 sachet Luwak White Koffie Original",
       "Aksen pita satin hitam & wrapping cream transparan",

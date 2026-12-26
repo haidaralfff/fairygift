@@ -63,7 +63,7 @@ export function StorefrontHeader() {
             <BrandLogo height={26} />
           </Link>
 
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
             {navItems.map((item) => {
               const active = item.exact
                 ? pathname === item.href
@@ -147,7 +147,7 @@ export function StorefrontHeader() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={mobileMenuOpen}
-            className="touch-target inline-flex h-[var(--control-h-pill)] w-9 items-center justify-center rounded-full bg-[var(--raised)] text-ink-12 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-2 md:hidden"
+            className="touch-target inline-flex h-[var(--control-h-pill)] w-9 items-center justify-center rounded-full bg-[var(--raised)] text-ink-12 shadow-[var(--shadow-button)] transition-colors hover:bg-ink-2 lg:hidden"
           >
             {mobileMenuOpen ? (
               <CloseRoundedIcon style={{ fontSize: 18 }} aria-hidden="true" />
@@ -161,7 +161,7 @@ export function StorefrontHeader() {
       {mobileMenuOpen ? (
         <nav
           aria-label="Navigasi seluler"
-          className="hairline-t bg-[var(--panel)] px-4 py-3 md:hidden"
+          className="hairline-t bg-[var(--panel)] px-4 py-3 lg:hidden"
         >
           <div className="flex flex-col gap-1">
             {navItems.map((item) => {

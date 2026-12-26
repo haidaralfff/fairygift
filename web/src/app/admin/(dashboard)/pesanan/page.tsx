@@ -12,6 +12,7 @@ import { SegmentedToggle } from "@/components/ui/segmented-toggle";
 import { StatusDot } from "@/components/ui/status-dot";
 import { useToast } from "@/components/ui/toast";
 import {
+  DELIVERY_TIME_SLOT_META,
   ORDER_STATUS_LIST,
   ORDER_STATUS_META,
   PAYMENT_STATUS_LIST,
@@ -280,7 +281,7 @@ function OrdersContent() {
       window.dispatchEvent(new Event("fairygift:admin-refresh-overview"));
       showToast(
         data.autoCancelledFromPayment
-          ? `Pembayaran ${PAYMENT_STATUS_META[nextStatus].label} — pesanan otomatis Dibatalkan & stok dikembalikan.`
+          ? `Pembayaran ${PAYMENT_STATUS_META[nextStatus].label}. Pesanan otomatis dibatalkan & stok dikembalikan.`
           : `Status pembayaran diubah menjadi ${PAYMENT_STATUS_META[nextStatus].label}.`,
         "green"
       );
@@ -324,7 +325,7 @@ function OrdersContent() {
   return (
     <div className="mx-auto max-w-[1200px] p-4 md:p-6">
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col items-start gap-3">
           <SegmentedToggle
             ariaLabel="Filter status pesanan"
             value={statusFilter}
@@ -338,14 +339,14 @@ function OrdersContent() {
             ]}
           />
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2">
             <select
               aria-label="Filter status pembayaran"
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
+              className="h-[var(--control-h)] min-w-0 flex-1 sm:flex-none rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
             >
-              <option value="Semua">Semua status bayar</option>
+              <option value="Semua">Semua pembayaran</option>
               {PAYMENT_STATUS_LIST.map((ps) => (
                 <option key={ps} value={ps}>
                   {PAYMENT_STATUS_META[ps].label}
@@ -357,13 +358,13 @@ function OrdersContent() {
               aria-label="Urutkan pesanan"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "newest" | "deadline")}
-              className="h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
+              className="h-[var(--control-h)] min-w-0 flex-1 sm:flex-none rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
             >
               <option value="newest">Terbaru</option>
-              <option value="deadline">Jadwal kirim terdekat</option>
+              <option value="deadline">Jadwal terdekat</option>
             </select>
 
-            <div className="relative flex-1 sm:w-56 sm:flex-none">
+            <div className="relative min-w-full flex-1 sm:order-first sm:min-w-[200px] sm:max-w-[280px]">
               <SearchRoundedIcon
                 style={{ fontSize: 15 }}
                 className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-10"
@@ -373,7 +374,7 @@ function OrdersContent() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari no. pesanan / nama…"
+                placeholder="Cari nomor atau nama…"
                 aria-label="Cari pesanan"
                 className="h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 pr-3 pl-8 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
               />
@@ -409,12 +410,7 @@ function OrdersContent() {
       ) : pagedOrders.length === 0 ? (
         <div className="mt-6 rounded-[var(--radius-container)] bg-ink-2 p-11 text-center">
           <p className="text-[length:var(--text-body)] text-ink-12">
-            Tidak ada pesanan yang cocok.
-          </p>
-          <p className="mt-1 text-[length:var(--text-body)] text-ink-11">
-            {hasActiveFilter
-              ? "Coba ubah kata kunci pencarian atau hapus filter yang aktif."
-              : "Pesanan pelanggan yang masuk setelah pemesanan akan tampil di tabel ini."}
+            {hasActiveFilter ? "Tidak ada pesanan yang cocok." : "Belum ada pesanan masuk."}
           </p>
           {hasActiveFilter ? (
             <button
@@ -422,41 +418,41 @@ function OrdersContent() {
               onClick={resetFilters}
               className="mt-4 inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-4 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)]"
             >
-              Tampilkan semua pesanan
+              Tampilkan semua
             </button>
           ) : null}
         </div>
       ) : (
         <>
-          <div className="no-scrollbar mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)] shadow-[var(--shadow-table)]">
-            <table className="w-full min-w-[780px] border-collapse text-left">
+          <div className="relative mt-4 overflow-x-auto rounded-[var(--radius-container)] border-[0.5px] border-[var(--line)]">
+            <table className="w-full min-w-[780px] border-collapse whitespace-nowrap text-left">
               <thead>
-                <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-12">
+                <tr className="hairline-b h-[var(--row-h)] bg-ink-2 text-[length:var(--text-meta)] text-ink-11">
                   <th scope="col" className="sticky left-0 z-10 bg-ink-2 px-3.5">
-                    No. Pesanan
+                    Pesanan
                   </th>
                   <th scope="col" className="px-3.5">Pelanggan</th>
-                  <th scope="col" className="px-3.5">Tanggal Kirim/Ambil</th>
+                  <th scope="col" className="px-3.5">Jadwal</th>
                   <th scope="col" className="px-3.5">Total</th>
                   <th scope="col" className="px-3.5">Pembayaran</th>
-                  <th scope="col" className="px-3.5">Pesanan</th>
-                  <th scope="col" className="px-3.5 text-right">Aksi</th>
+                  <th scope="col" className="px-3.5">Status</th>
+                  <th scope="col" className="px-3.5"><span className="sr-only">Aksi</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[length:var(--text-body)]">
-                {pagedOrders.map((ord, idx) => {
+                {pagedOrders.map((ord) => {
                   const payMeta = PAYMENT_STATUS_META[ord.paymentStatus];
                   const ordMeta = ORDER_STATUS_META[ord.orderStatus];
-                  const rowBg = idx % 2 === 0 ? "bg-[var(--raised)]" : "bg-ink-2";
+
                   return (
                     <tr
                       key={ord.id}
-                      className={`h-[var(--row-h)] ${rowBg} ${
+                      className={`h-12 bg-[var(--raised)] ${
                         ord.orderStatus === "Cancelled" ? "opacity-55" : ""
                       }`}
                     >
                       <td
-                        className={`tabular-nums sticky left-0 z-10 px-3.5 font-mono text-ink-12 ${rowBg}`}
+                        className="tabular-nums sticky left-0 z-10 bg-[var(--raised)] px-3.5 font-medium text-ink-12"
                       >
                         {ord.orderNumber}
                       </td>
@@ -469,21 +465,17 @@ function OrdersContent() {
                       <td className="tabular-nums px-3.5 text-ink-11">
                         {formatDateId(ord.customer.deliveryDate)}
                         {ord.customer.deliveryTimeSlot ? (
-                          <span className="block text-[length:var(--text-meta)] text-ink-10">
-                            {formatTimeSlotLabel(ord.customer.deliveryTimeSlot)}
+                          <span className="text-ink-10">
+                            , {DELIVERY_TIME_SLOT_META[ord.customer.deliveryTimeSlot].label.toLowerCase()}
                           </span>
                         ) : null}
                       </td>
                       <td className="tabular-nums px-3.5 text-ink-12">
                         {formatRupiah(ord.totalPrice + (ord.shippingFee ?? 0))}
-                        {typeof ord.shippingFee === "number" && ord.shippingFee > 0 ? (
-                          <span className="block text-[length:var(--text-meta)] text-ink-10">
-                            incl. ongkir {formatRupiah(ord.shippingFee)}
-                          </span>
-                        ) : null}
+
                       </td>
                       <td className="px-3.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           <StatusDot tone={payMeta.tone} label={payMeta.label} />
                           {ord.paymentProof &&
                           ord.paymentStatus === "Pending" &&
@@ -517,7 +509,7 @@ function OrdersContent() {
           {/* Pager outside table */}
           <div className="mt-3 flex items-center justify-between gap-3 text-[length:var(--text-meta)] text-ink-11">
             <span className="tabular-nums">
-              Menampilkan {(page - 1) * PAGE_SIZE + 1}-
+              {(page - 1) * PAGE_SIZE + 1}-
               {Math.min(page * PAGE_SIZE, orders.length)} dari {orders.length}
             </span>
             <div className="flex items-center gap-2">
@@ -593,7 +585,7 @@ function OrdersContent() {
               {receiptFullUrl ? (
                 <CopyPill
                   text={receiptFullUrl}
-                  label="Salin tautan struk"
+                  label="Tautan nota"
                   copiedLabel="Tautan disalin"
                 />
               ) : null}
@@ -603,7 +595,7 @@ function OrdersContent() {
             selectedOrder.paymentStatus === "Pending" &&
             selectedOrder.paymentExpiresAt ? (
               <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
-                Batas bayar: {formatDateTimeId(selectedOrder.paymentExpiresAt)} (batal otomatis jika belum diverifikasi).
+                Batal otomatis {formatDateTimeId(selectedOrder.paymentExpiresAt)}
               </p>
             ) : null}
 
@@ -615,7 +607,7 @@ function OrdersContent() {
 
             {selectedOrder.stockRestored ? (
               <p className="rounded-[var(--radius-control)] bg-ink-2 px-3 py-2 text-[length:var(--text-meta)] text-ink-11">
-                Stok produk, kemasan, dan isi kado untuk pesanan ini sudah dikembalikan otomatis.
+                Stok sudah dikembalikan.
               </p>
             ) : null}
 
@@ -624,7 +616,7 @@ function OrdersContent() {
               <div className="hairline-frame rounded-[var(--radius-control)] bg-ink-2 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[length:var(--text-meta)] font-semibold text-ink-12">
-                    Bukti transfer pelanggan
+                    Bukti transfer
                   </p>
                   <a
                     href={selectedOrder.paymentProof.imageUrl}
@@ -632,7 +624,7 @@ function OrdersContent() {
                     rel="noopener noreferrer"
                     className="text-[length:var(--text-meta)] font-medium text-[var(--fg-rose-text)] hover:underline"
                   >
-                    Buka gambar penuh
+                    Buka gambar
                   </a>
                 </div>
                 <div className="mt-2 flex items-start gap-3">
@@ -669,12 +661,12 @@ function OrdersContent() {
             {/* Customer & Delivery */}
             <div className="hairline-frame divide-y-[0.5px] divide-[var(--line)] rounded-[var(--radius-control)] bg-ink-2 text-[length:var(--text-body)]">
               <div className="px-3.5 py-2.5">
-                <p className="text-[length:var(--text-meta)] text-ink-10">Pemesan &amp; Penerima</p>
+                <p className="text-[length:var(--text-meta)] text-ink-10">Pemesan</p>
                 <p className="mt-0.5 text-ink-12">
                   {selectedOrder.customer.buyerName}
                   {selectedOrder.customer.recipientName &&
                   selectedOrder.customer.recipientName !== selectedOrder.customer.buyerName
-                    ? ` (Untuk: ${selectedOrder.customer.recipientName})`
+                    ? `, untuk ${selectedOrder.customer.recipientName}`
                     : ""}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -693,14 +685,14 @@ function OrdersContent() {
                     className="inline-flex h-[var(--control-h-pill)] items-center gap-1 rounded-full bg-[var(--raised)] px-2.5 text-[length:var(--text-meta)] text-ink-12 shadow-[var(--shadow-toggle)] hover:bg-ink-3"
                   >
                     <ChatOutlinedIcon style={{ fontSize: 14 }} aria-hidden="true" />
-                    <span>Chat WhatsApp</span>
+                    <span>Chat</span>
                   </a>
                 </div>
               </div>
 
               <div className="px-3.5 py-2.5">
                 <p className="text-[length:var(--text-meta)] text-ink-10">
-                  Metode &amp; Jadwal
+                  Jadwal
                 </p>
                 <p className="mt-0.5 text-ink-12">
                   {selectedOrder.customer.deliveryMethod === "delivery"
@@ -768,7 +760,7 @@ function OrdersContent() {
                       <p>Desain kartu: {item.customization.cardDesignName}</p>
                       <div className="mt-1.5 rounded-[var(--radius-control)] bg-[var(--raised)] p-2.5 text-ink-12">
                         <p className="text-[length:var(--text-meta)] text-ink-10">
-                          Pesan kartu ucapan lengkap:
+                          Pesan kartu
                         </p>
                         <p className="mt-0.5 break-words">
                           {item.customization.greetingMessage || "(Tanpa pesan)"}
@@ -780,25 +772,25 @@ function OrdersContent() {
               ))}
               <div className="space-y-1 px-3.5 py-2.5">
                 <div className="flex items-center justify-between text-[length:var(--text-meta)]">
-                  <span className="text-ink-11">Subtotal produk</span>
+                  <span className="text-ink-11">Subtotal</span>
                   <span className="tabular-nums text-ink-12">
                     {formatRupiah(selectedOrder.totalPrice)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[length:var(--text-meta)]">
-                  <span className="text-ink-11">Ongkos kirim</span>
+                  <span className="text-ink-11">Ongkir</span>
                   <span className="tabular-nums text-ink-12">
                     {selectedOrder.customer.deliveryMethod === "pickup"
-                      ? "Gratis (Ambil di toko)"
+                      ? "Gratis"
                       : typeof selectedOrder.shippingFee === "number"
                         ? selectedOrder.shippingFee === 0
                           ? "Gratis"
                           : formatRupiah(selectedOrder.shippingFee)
-                        : "Belum diinput"}
+                        : "Belum diisi"}
                   </span>
                 </div>
                 <div className="hairline-t flex items-center justify-between pt-1.5">
-                  <span className="font-medium text-ink-12">Total tagihan</span>
+                  <span className="font-medium text-ink-12">Total</span>
                   <span className="tabular-nums text-[length:var(--text-title)] font-semibold text-ink-12">
                     {formatRupiah(
                       selectedOrder.totalPrice + (selectedOrder.shippingFee ?? 0)
@@ -816,7 +808,7 @@ function OrdersContent() {
                   htmlFor="detail-shipping-fee"
                   className="block text-[length:var(--text-body)] text-ink-12"
                 >
-                  Catat ongkos kirim (Rp)
+                  Ongkir (Rp)
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -835,11 +827,11 @@ function OrdersContent() {
                     onClick={() => void handleSaveShippingFee()}
                     className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-3.5 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2 disabled:opacity-45"
                   >
-                    {savingShippingFee ? "Menyimpan…" : "Simpan ongkir"}
+                    {savingShippingFee ? "Menyimpan…" : "Simpan"}
                   </button>
                 </div>
                 <p className="text-[length:var(--text-meta)] text-ink-10">
-                  Nominal ongkir akan langsung tampil di nota pelanggan agar total transfer transparan.
+                  Langsung tampil di nota pelanggan.
                 </p>
               </div>
             ) : null}
@@ -850,7 +842,7 @@ function OrdersContent() {
                 htmlFor="detail-order-status"
                 className="block text-[length:var(--text-body)] text-ink-12"
               >
-                Perbarui status pesanan
+                Status pesanan
               </label>
               <div className="flex items-center gap-2">
                 <select
@@ -873,9 +865,9 @@ function OrdersContent() {
                       <option key={st} value={st} disabled={isDisabled}>
                         {ORDER_STATUS_META[st].label}
                         {blockedByUnpaid
-                          ? " (Verifikasi Lunas dulu)"
+                          ? " (belum lunas)"
                           : blockedByCompleted
-                            ? " (Gunakan Refund)"
+                            ? " (sudah selesai)"
                             : ""}
                       </option>
                     );
@@ -887,13 +879,13 @@ function OrdersContent() {
                   onClick={handleSaveOrderStatus}
                   className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-3.5 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2 disabled:opacity-45"
                 >
-                  {savingStatus ? "Menyimpan…" : "Simpan status"}
+                  {savingStatus ? "Menyimpan…" : "Simpan"}
                 </button>
               </div>
 
               {!isPaymentPaid && selectedOrder.orderStatus !== "Cancelled" ? (
-                <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
-                  Status Diproses, Siap, dan Selesai terkunci hingga pembayaran diverifikasi Lunas. Klik &ldquo;Konfirmasi pembayaran&rdquo; di bawah setelah mutasi diterima.
+                <p className="text-[length:var(--text-meta)] text-ink-11">
+                  Konfirmasi pembayaran dulu untuk membuka status berikutnya.
                 </p>
               ) : null}
             </div>
@@ -901,11 +893,11 @@ function OrdersContent() {
             {/* Payment Verification History */}
             <div>
               <p className="text-[length:var(--text-meta)] text-ink-11">
-                Riwayat status pembayaran
+                Riwayat pembayaran
               </p>
               {paymentLogs.length === 0 ? (
                 <p className="mt-1 text-[length:var(--text-meta)] text-ink-10">
-                  Belum ada riwayat perubahan pembayaran.
+                  Belum ada perubahan.
                 </p>
               ) : (
                 <ul className="mt-2 space-y-1.5 text-[length:var(--text-meta)] text-ink-11">
@@ -957,7 +949,7 @@ function OrdersContent() {
               {verifying
                 ? "Menyimpan…"
                 : draftPaymentStatus === "Paid"
-                  ? "Tandai sudah dibayar"
+                  ? "Tandai lunas"
                   : draftPaymentStatus === "Rejected"
                     ? "Tolak & batalkan pesanan"
                     : draftPaymentStatus === "Refunded"
@@ -998,7 +990,7 @@ function OrdersContent() {
                   rel="noopener noreferrer"
                   className="font-medium text-[var(--fg-rose-text)] hover:underline"
                 >
-                  Lihat gambar penuh
+                  Buka gambar
                 </a>
               </div>
             </div>
@@ -1017,16 +1009,16 @@ function OrdersContent() {
               onChange={(e) => setDraftPaymentStatus(e.target.value as PaymentStatus)}
               className="mt-1.5 h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
             >
-              <option value="Paid">Lunas (Sudah dibayar)</option>
-              <option value="Rejected">Ditolak (Bukti tidak sesuai)</option>
-              <option value="Refunded">Dana Dikembalikan</option>
-              <option value="Pending">Belum Dibayar</option>
+              <option value="Paid">Lunas</option>
+              <option value="Rejected">Ditolak</option>
+              <option value="Refunded">Dana dikembalikan</option>
+              <option value="Pending">Belum dibayar</option>
             </select>
           </div>
 
           {draftPaymentStatus === "Rejected" || draftPaymentStatus === "Refunded" ? (
             <p className="rounded-[var(--radius-control)] bg-[var(--amber-3)] px-3 py-2 text-[length:var(--text-meta)] text-[var(--amber-11)]">
-              Pesanan akan otomatis diubah ke status Dibatalkan dan seluruh stok produk, kemasan, serta isi kado akan dikembalikan.
+              Pesanan ikut dibatalkan dan stok dikembalikan.
             </p>
           ) : null}
 
@@ -1035,7 +1027,7 @@ function OrdersContent() {
               htmlFor="verify-note"
               className="block text-[length:var(--text-body)] text-ink-12"
             >
-              Catatan verifikasi <span className="text-ink-10">(opsional, tampil di riwayat pelanggan)</span>
+              Catatan <span className="text-ink-10">(opsional, terlihat pelanggan)</span>
             </label>
             <textarea
               id="verify-note"

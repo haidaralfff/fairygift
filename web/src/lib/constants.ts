@@ -44,7 +44,7 @@ export const ORDER_STATUS_META: Record<
     barColor: "bg-[var(--blue-9)]",
   },
   Ready: {
-    label: "Siap Kirim / Diambil",
+    label: "Siap",
     tone: "plum",
     ping: true,
     barColor: "bg-[var(--plum-9)]",

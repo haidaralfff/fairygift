@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+@layer base {
+  :is(a[href], button, summary, select, label[for], [role="button"], [role="radio"], [role="switch"]) {
+    cursor: pointer;
+  }
+
+  :is(button, select, input, textarea):disabled {
+    cursor: not-allowed;
+  }
+}
+
 .font-display {
   font-family: var(--font-display);
   font-feature-settings: "kern" 1, "liga" 1;
@@ -49,6 +59,13 @@
    Does not affect /admin/* routes.
    ========================================================================== */
 .storefront-theme {
+  /* Footer marun, sama di tema terang dan gelap */
+  --fg-pattern: color-mix(in srgb, var(--fg-rose-border) 60%, transparent);
+  --fg-ribbon: #c9486d;
+  --fg-ribbon-deep: #9e294e;
+  --fg-footer: #3b0f20;
+  --fg-footer-text: #fdeef3;
+  --fg-footer-muted: #dba9ba;
   --fg-rose: #be3d62;
   --fg-rose-hover: #a93255;
   --fg-rose-fg: #ffffff;
@@ -56,7 +73,6 @@
   --fg-rose-tint: #fce8ef;
   --fg-rose-border: #f3c8d7;
   --fg-rose-text: #9e294e;
-  --fg-hero-glow: none;
   --fg-cta-shadow: 0 1px 2px 0 rgb(33 32 28 / 0.12), 0 0 0 1px rgb(190 61 98 / 0.3);
 }
 
@@ -68,7 +84,6 @@
   --fg-rose-tint: #361925;
   --fg-rose-border: #59283a;
   --fg-rose-text: #ff9ebc;
-  --fg-hero-glow: none;
   --fg-cta-shadow: 0 0 0 0.5px color-mix(in srgb, #f08ca9 45%, #000), 0 1px 2px 0 rgb(0 0 0 / 0.5);
 }
 
@@ -81,15 +96,10 @@
     --fg-rose-tint: #361925;
     --fg-rose-border: #59283a;
     --fg-rose-text: #ff9ebc;
-    --fg-hero-glow: none;
     --fg-cta-shadow: 0 0 0 0.5px color-mix(in srgb, #f08ca9 45%, #000), 0 1px 2px 0 rgb(0 0 0 / 0.5);
   }
 }
 
-.fg-hero-surface {
-  background-color: var(--panel);
-  background-image: var(--fg-hero-glow);
-}
 
 .storefront-theme ::selection {
   background: var(--fg-rose-tint);
@@ -101,10 +111,22 @@
   outline-offset: 2px;
 }
 
-.fg-faq-item summary::-webkit-details-marker {
-  display: none;
+/* Ornamen beranda: kertas kado, tepi renda, dan stempel. */
+.fg-wrap-pattern {
+  background-color: var(--fg-pattern);
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'112'%20height%3D'112'%20viewBox%3D'0%200%20112%20112'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%3E%3Cg%20transform%3D'translate(4%206)'%3E%3Cpath%20d%3D'M24%2020C18%2012%208%2012%209%2020c1%207%2010%205%2015%200%205%205%2014%207%2015%200%201-8-9-8-15%200Zm0%200c-3%207-6%2011-10%2015m10-15c3%207%206%2011%2010%2015'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D'translate(60%2062)'%3E%3Cpath%20d%3D'M24%2020C18%2012%208%2012%209%2020c1%207%2010%205%2015%200%205%205%2014%207%2015%200%201-8-9-8-15%200Zm0%200c-3%207-6%2011-10%2015m10-15c3%207%206%2011%2010%2015'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 112px 112px;
 }
 
-.fg-faq-item[open] .fg-faq-chevron {
-  transform: rotate(180deg);
+.fg-scallop {
+  height: 16px;
+  background: radial-gradient(circle at 50% 100%, currentColor 15.5px, transparent 16px) 50% 0 / 32px 16px repeat-x;
+}
+
+/* Lengkung setengah lingkaran untuk foto 5:8. */
+.fg-arch {
+  border-radius: 50% 50% var(--radius-feature) var(--radius-feature) / 31.25% 31.25% var(--radius-feature) var(--radius-feature);
+}
+
+.fg-seal {
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Ccircle%20cx%3D'50'%20cy%3D'50'%20r%3D'43'%2F%3E%3Ccircle%20cx%3D'91.00'%20cy%3D'50.00'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'87.88'%20cy%3D'65.69'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'78.99'%20cy%3D'78.99'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'65.69'%20cy%3D'87.88'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'50.00'%20cy%3D'91.00'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'34.31'%20cy%3D'87.88'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'21.01'%20cy%3D'78.99'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'12.12'%20cy%3D'65.69'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'9.00'%20cy%3D'50.00'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'12.12'%20cy%3D'34.31'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'21.01'%20cy%3D'21.01'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'34.31'%20cy%3D'12.12'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'50.00'%20cy%3D'9.00'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'65.69'%20cy%3D'12.12'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'78.99'%20cy%3D'21.01'%20r%3D'8.8'%2F%3E%3Ccircle%20cx%3D'87.88'%20cy%3D'34.31'%20r%3D'8.8'%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
 }
