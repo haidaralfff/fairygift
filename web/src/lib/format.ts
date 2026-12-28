@@ -24,6 +24,13 @@ export function formatDateId(isoOrDate: string): string {
   }).format(date);
 }
 
+/** Rentang tanggal. Spasi di dalam tiap tanggal dikunci supaya tidak terpotong baris. */
+export function formatDateRangeId(start: string, end: string): string {
+  const from = formatDateId(start).replace(/ /g, "\u00a0");
+  const to = formatDateId(end).replace(/ /g, "\u00a0");
+  return start === end ? from : `${from} sampai ${to}`;
+}
+
 export function formatDateTimeId(isoOrDate: string): string {
   const date = new Date(isoOrDate);
   if (Number.isNaN(date.getTime())) return isoOrDate;
@@ -133,7 +140,10 @@ export function buildWhatsAppOrderMessage(
     `Pemesan: ${order.customer.buyerName}`,
     `Penerima: ${order.customer.recipientName}`,
     `Metode: ${deliveryLabel}`,
-    `Jadwal: ${formatDateId(order.customer.deliveryDate)}, ${timeSlotLabel}`,
+    `${isPickup ? "Tanggal ambil" : "Tanggal kirim"}: ${formatDateId(order.customer.deliveryDate)}, ${timeSlotLabel}`,
+    order.customer.neededBy
+      ? `Dibutuhkan paling lambat: ${formatDateId(order.customer.neededBy)}`
+      : null,
     ``,
     `Rincian Pesanan:`,
     ...itemLines,

@@ -25,9 +25,31 @@ import {
   formatTimeSlotLabel,
   normalizeWhatsAppNumber,
 } from "@/lib/format";
-import type { Order, OrderStatus, PaymentLog, PaymentStatus } from "@/types/domain";
+import { shipmentUpdateSchema } from "@/lib/validators";
+import type {
+  Order,
+  OrderShipment,
+  OrderStatus,
+  PaymentLog,
+  PaymentStatus,
+} from "@/types/domain";
 
 const PAGE_SIZE = 20;
+
+const EMPTY_SHIPMENT = { courier: "", trackingNumber: "", etaStart: "", etaEnd: "" };
+
+function toShipmentDraft(order: Order): typeof EMPTY_SHIPMENT {
+  if (!order.shipment) return EMPTY_SHIPMENT;
+  const { courier, trackingNumber, etaStart, etaEnd } = order.shipment;
+  return { courier, trackingNumber, etaStart, etaEnd };
+}
+
+const SHIPMENT_FIELDS = [
+  { key: "courier", label: "Kurir", type: "text", placeholder: "Contoh: JNE", maxLength: 40 },
+  { key: "trackingNumber", label: "Nomor resi", type: "text", placeholder: "", maxLength: 60 },
+  { key: "etaStart", label: "Tiba paling cepat", type: "date", placeholder: "", maxLength: undefined },
+  { key: "etaEnd", label: "Tiba paling lambat", type: "date", placeholder: "", maxLength: undefined },
+] as const;
 
 function OrdersContent() {
   const searchParams = useSearchParams();
@@ -57,6 +79,10 @@ function OrdersContent() {
 
   const [draftShippingFee, setDraftShippingFee] = useState("");
   const [savingShippingFee, setSavingShippingFee] = useState(false);
+
+  const [draftShipment, setDraftShipment] = useState(EMPTY_SHIPMENT);
+  const [savingShipment, setSavingShipment] = useState(false);
+  const [shipmentError, setShipmentError] = useState<string | null>(null);
 
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [draftPaymentStatus, setDraftPaymentStatus] = useState<PaymentStatus>("Paid");
@@ -138,6 +164,8 @@ function OrdersContent() {
     setDraftShippingFee(
       typeof order.shippingFee === "number" ? String(order.shippingFee) : ""
     );
+    setDraftShipment(toShipmentDraft(order));
+    setShipmentError(null);
     setPaymentLogs([]);
     adminFetch(`/api/admin/orders/${encodeURIComponent(order.id)}`)
       .then((res) => (res.ok ? res.json() : null))
@@ -149,6 +177,7 @@ function OrdersContent() {
           setDraftShippingFee(
             typeof fresh.shippingFee === "number" ? String(fresh.shippingFee) : ""
           );
+          setDraftShipment(toShipmentDraft(fresh));
           setOrders((prev) => prev.map((o) => (o.id === fresh.id ? fresh : o)));
         }
         if (data?.paymentLogs) setPaymentLogs(data.paymentLogs);
@@ -240,6 +269,46 @@ function OrdersContent() {
       );
     } finally {
       setSavingShippingFee(false);
+    }
+  }
+
+  async function handleSaveShipment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedOrder) return;
+    const parsed = shipmentUpdateSchema.safeParse(draftShipment);
+    if (!parsed.success) {
+      setShipmentError(parsed.error.issues[0]?.message || "Data pengiriman belum lengkap.");
+      return;
+    }
+
+    setShipmentError(null);
+    setSavingShipment(true);
+    try {
+      const res = await adminFetch(
+        `/api/admin/orders/${encodeURIComponent(selectedOrder.id)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ shipment: parsed.data }),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.shipment) {
+        throw new Error(data.error || "Gagal menyimpan data pengiriman.");
+      }
+
+      const shipment = data.shipment as OrderShipment;
+      setOrders((prev) =>
+        prev.map((o) => (o.id === selectedOrder.id ? { ...o, shipment } : o))
+      );
+      setSelectedOrder((prev) => (prev ? { ...prev, shipment } : null));
+      showToast("Data pengiriman disimpan.", "green");
+    } catch (err) {
+      setShipmentError(
+        err instanceof Error ? err.message : "Gagal menyimpan data pengiriman."
+      );
+    } finally {
+      setSavingShipment(false);
     }
   }
 
@@ -696,13 +765,18 @@ function OrdersContent() {
                 </p>
                 <p className="mt-0.5 text-ink-12">
                   {selectedOrder.customer.deliveryMethod === "delivery"
-                    ? "Diantar ke alamat"
+                    ? "Dikirim ke alamat"
                     : "Ambil di toko"}{" "}
                   · {formatDateId(selectedOrder.customer.deliveryDate)}
                   {selectedOrder.customer.deliveryTimeSlot
                     ? ` · ${formatTimeSlotLabel(selectedOrder.customer.deliveryTimeSlot)}`
                     : ""}
                 </p>
+                {selectedOrder.customer.neededBy ? (
+                  <p className="mt-0.5 font-medium text-ink-12">
+                    Dibutuhkan paling lambat {formatDateId(selectedOrder.customer.neededBy)}
+                  </p>
+                ) : null}
                 {selectedOrder.customer.address ? (
                   <p className="mt-1 break-words text-[length:var(--text-meta)] text-ink-11">
                     {selectedOrder.customer.address}
@@ -834,6 +908,71 @@ function OrdersContent() {
                   Langsung tampil di nota pelanggan.
                 </p>
               </div>
+            ) : null}
+
+            {/* Resi & perkiraan tiba, setelah lunas */}
+            {selectedOrder.customer.deliveryMethod === "delivery" &&
+            selectedOrder.orderStatus !== "Cancelled" &&
+            isPaymentPaid ? (
+              <form
+                noValidate
+                aria-labelledby="detail-shipment-heading"
+                onSubmit={(e) => void handleSaveShipment(e)}
+                className="space-y-2.5"
+              >
+                <h3
+                  id="detail-shipment-heading"
+                  className="text-[length:var(--text-body)] font-medium text-ink-12"
+                >
+                  Pengiriman
+                </h3>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {SHIPMENT_FIELDS.map((field) => (
+                    <div key={field.key} className="space-y-1">
+                      <label
+                        htmlFor={`shipment-${field.key}`}
+                        className="block text-[length:var(--text-meta)] text-ink-11"
+                      >
+                        {field.label}
+                      </label>
+                      <input
+                        id={`shipment-${field.key}`}
+                        type={field.type}
+                        value={draftShipment[field.key]}
+                        placeholder={field.placeholder}
+                        maxLength={field.maxLength}
+                        autoComplete="off"
+                        aria-describedby={shipmentError ? "shipment-error" : undefined}
+                        onChange={(e) =>
+                          setDraftShipment((prev) => ({ ...prev, [field.key]: e.target.value }))
+                        }
+                        className="h-[var(--control-h)] w-full rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 placeholder:text-ink-10 focus:bg-ink-4 focus:outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+                {shipmentError ? (
+                  <p
+                    id="shipment-error"
+                    role="alert"
+                    className="text-[length:var(--text-meta)] text-[var(--red-11)]"
+                  >
+                    {shipmentError}
+                  </p>
+                ) : null}
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={savingShipment}
+                    className="inline-flex h-[var(--control-h)] items-center rounded-[var(--radius-control)] bg-[var(--raised)] px-3.5 text-[length:var(--text-body)] text-ink-12 shadow-[var(--shadow-button)] hover:bg-ink-2 disabled:opacity-45"
+                  >
+                    {savingShipment ? "Menyimpan…" : "Simpan pengiriman"}
+                  </button>
+                  <p className="text-[length:var(--text-meta)] text-ink-10">
+                    Langsung tampil di nota pelanggan.
+                  </p>
+                </div>
+              </form>
             ) : null}
 
             {/* Separate Order Status Control with State Machine Guard */}

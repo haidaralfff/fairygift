@@ -10,6 +10,16 @@ import { getMaxDeliveryDate, getMinDeliveryDate } from "@/lib/format";
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
+function isoDateSchema(message: string) {
+  return z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, message)
+    .refine((value) => {
+      const date = new Date(`${value}T00:00:00Z`);
+      return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+    }, message);
+}
+
 export const checkoutCustomerSchema = z
   .object({
     buyerName: z.string().trim().min(2, "Masukkan nama pemesan minimal 2 huruf."),
@@ -30,6 +40,10 @@ export const checkoutCustomerSchema = z
       .enum(["pagi", "siang", "sore"])
       .optional()
       .default("siang"),
+    neededBy: z
+      .union([z.literal(""), isoDateSchema("Tanggal dibutuhkan belum sesuai.")])
+      .optional()
+      .default(""),
     notes: z
       .string()
       .trim()
@@ -183,6 +197,26 @@ export const shippingFeeUpdateSchema = z.object({
     .min(0, "Ongkos kirim tidak boleh negatif.")
     .max(5_000_000, "Nominal ongkos kirim terlalu besar."),
 });
+
+export const shipmentUpdateSchema = z
+  .object({
+    courier: z
+      .string()
+      .trim()
+      .min(2, "Isi nama kurir, contoh: JNE.")
+      .max(40, "Nama kurir maksimal 40 karakter."),
+    trackingNumber: z
+      .string()
+      .trim()
+      .min(4, "Isi nomor resi minimal 4 karakter.")
+      .max(60, "Nomor resi maksimal 60 karakter."),
+    etaStart: isoDateSchema("Isi perkiraan tiba paling cepat."),
+    etaEnd: isoDateSchema("Isi perkiraan tiba paling lambat."),
+  })
+  .refine((data) => data.etaEnd >= data.etaStart, {
+    path: ["etaEnd"],
+    message: "Tanggal paling lambat tidak boleh sebelum tanggal paling cepat.",
+  });
 
 export const paymentVerificationSchema = z.object({
   paymentStatus: z.enum(["Pending", "Paid", "Rejected", "Refunded"]),

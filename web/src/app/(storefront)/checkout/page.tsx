@@ -16,7 +16,7 @@ import {
   MAX_ORDER_ADVANCE_DAYS,
   PAYMENT_EXPIRY_HOURS,
 } from "@/lib/constants";
-import { formatRupiah, getMaxDeliveryDate, getMinDeliveryDate } from "@/lib/format";
+import { formatDateId, formatRupiah, getMaxDeliveryDate, getMinDeliveryDate } from "@/lib/format";
 import { saveRecentOrder } from "@/lib/order-tracking";
 import { checkoutCustomerSchema } from "@/lib/validators";
 import type { DeliveryMethod, DeliveryTimeSlot } from "@/types/domain";
@@ -53,6 +53,7 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState("");
   const [deliveryDate, setDeliveryDate] = useState(minDate);
   const [deliveryTimeSlot, setDeliveryTimeSlot] = useState<DeliveryTimeSlot>("siang");
+  const [neededBy, setNeededBy] = useState("");
   const [notes, setNotes] = useState("");
 
   const [dateAvailability, setDateAvailability] = useState<DateAvailability | null>(null);
@@ -118,6 +119,10 @@ export default function CheckoutPage() {
     }
   }, []);
 
+  const neededByTooLate =
+    neededBy !== "" &&
+    (deliveryMethod === "delivery" ? neededBy <= deliveryDate : neededBy < deliveryDate);
+
   function validateSingleField(field: FieldName) {
     const result = checkoutCustomerSchema.safeParse({
       buyerName,
@@ -127,6 +132,7 @@ export default function CheckoutPage() {
       address,
       deliveryDate,
       deliveryTimeSlot,
+      neededBy,
       notes,
     });
 
@@ -164,6 +170,7 @@ export default function CheckoutPage() {
       address,
       deliveryDate,
       deliveryTimeSlot,
+      neededBy,
       notes,
     });
 
@@ -538,6 +545,9 @@ export default function CheckoutPage() {
             <div id="hint-deliveryDate" className="space-y-1 text-[length:var(--text-meta)]">
               <p className="text-ink-11">
                 Bisa dipilih {MAKE_TO_ORDER_LEAD_DAYS} sampai {MAX_ORDER_ADVANCE_DAYS} hari dari sekarang.
+                {deliveryMethod === "delivery"
+                  ? " Ini tanggal kirim, bukan tanggal tiba. Perkiraan tiba muncul di nota setelah paket dikirim."
+                  : ""}
               </p>
               {checkingDate ? (
                 <p className="text-ink-10">Mengecek ketersediaan…</p>
@@ -579,6 +589,37 @@ export default function CheckoutPage() {
               />
             </div>
 
+          </div>
+
+          {/* 6c. Tanggal acara (opsional) */}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="field-neededBy" className="text-[length:var(--text-body)] font-medium text-ink-12">
+              Dibutuhkan paling lambat <span className="font-normal text-ink-10">(opsional)</span>
+            </label>
+            <input
+              id="field-neededBy"
+              type="date"
+              readOnly={submitting}
+              value={neededBy}
+              onChange={(e) => setNeededBy(e.target.value)}
+              aria-describedby="hint-neededBy"
+              className="tabular-nums h-[var(--control-h)] rounded-[var(--radius-control)] border-0 bg-ink-3 px-3 text-[length:var(--text-field)] text-ink-12 focus:bg-ink-4 focus:outline-none"
+            />
+            <p
+              id="hint-neededBy"
+              aria-live="polite"
+              className={`text-[length:var(--text-meta)] ${
+                neededByTooLate ? "font-medium text-[var(--amber-11)]" : "text-ink-11"
+              }`}
+            >
+              {neededByTooLate
+                ? `Kado baru ${deliveryMethod === "delivery" ? "dikirim" : "bisa diambil"} ${formatDateId(deliveryDate)}, jadi bisa terlambat. ${
+                    deliveryDate > minDate
+                      ? `Pilih tanggal ${deliveryMethod === "delivery" ? "kirim" : "ambil"} yang lebih awal.`
+                      : "Ini sudah tanggal paling cepat."
+                  }`
+                : "Isi kalau kadonya untuk tanggal tertentu, misalnya ulang tahun."}
+            </p>
           </div>
 
           {/* 7. Catatan tambahan (opsional) */}

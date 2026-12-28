@@ -157,7 +157,16 @@ export interface CustomerCheckoutInfo {
   address: string;
   deliveryDate: string; // YYYY-MM-DD
   deliveryTimeSlot?: DeliveryTimeSlot;
+  neededBy?: string; // YYYY-MM-DD, "" kalau tidak diisi
   notes: string;
+}
+
+export interface OrderShipment {
+  courier: string;
+  trackingNumber: string;
+  etaStart: string; // YYYY-MM-DD
+  etaEnd: string; // YYYY-MM-DD
+  shippedAt: string;
 }
 
 export interface PaymentProof {
@@ -188,6 +197,7 @@ export interface Order {
   items: OrderItem[];
   totalPrice: number;
   shippingFee?: number;
+  shipment?: OrderShipment;
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentExpiresAt?: string;

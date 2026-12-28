@@ -20,6 +20,7 @@ import { useToast } from "@/components/ui/toast";
 import { PAYMENT_STATUS_META } from "@/lib/constants";
 import {
   formatDateId,
+  formatDateRangeId,
   formatDateTimeId,
   formatRupiah,
   formatTimeSlotLabel,
@@ -50,6 +51,16 @@ const CANCEL_REASON_PRESETS = [
   "Pesanan tercatat ganda",
   "Berubah pikiran",
 ];
+
+/** Paket sudah diserahkan ke kurir, tetapi pesanan belum selesai. */
+function isInTransit(order: OrderLookupResponse["order"]): boolean {
+  return (
+    Boolean(order.shipment) &&
+    order.paymentStatus === "Paid" &&
+    order.orderStatus !== "Completed" &&
+    order.orderStatus !== "Cancelled"
+  );
+}
 
 function buildTrackingSteps(
   order: OrderLookupResponse["order"]
@@ -104,8 +115,12 @@ function buildTrackingSteps(
                 state: "active",
               };
 
+  const inTransit = isInTransit(order);
+
   const processingState: StepState = isStopped
     ? "muted"
+    : inTransit
+      ? "done"
     : order.orderStatus === "Processing"
       ? "active"
       : order.orderStatus === "Ready" || order.orderStatus === "Completed"
@@ -114,7 +129,7 @@ function buildTrackingSteps(
 
   const readyState: StepState = isStopped
     ? "muted"
-    : order.orderStatus === "Ready"
+    : inTransit || order.orderStatus === "Ready"
       ? "active"
       : order.orderStatus === "Completed"
         ? "done"
@@ -149,9 +164,11 @@ function buildTrackingSteps(
       title:
         order.customer.deliveryMethod === "pickup"
           ? "Siap diambil"
-          : "Siap dikirim",
+          : inTransit
+            ? "Dalam pengiriman"
+            : "Siap dikirim",
       subtitle:
-        readyState === "done" || isStopped
+        readyState === "done" || isStopped || inTransit
           ? ""
           : `${formatDateId(order.customer.deliveryDate)}${slotSuffix}`,
       state: readyState,
@@ -450,6 +467,8 @@ export default function OrderConfirmationPage() {
           ? { tone: "neutral", text: "Dana dikembalikan" }
           : order.orderStatus === "Completed"
             ? { tone: "green", text: "Pesanan selesai" }
+            : isInTransit(order)
+              ? { tone: "plum", text: "Dalam pengiriman" }
             : order.orderStatus === "Ready"
               ? {
                   tone: "plum",
@@ -474,6 +493,8 @@ export default function OrderConfirmationPage() {
           ? "Dana sudah dikembalikan."
           : order.orderStatus === "Completed"
             ? "Terima kasih sudah memesan di FairyGift."
+            : isInTransit(order)
+              ? "Paket sudah diserahkan ke kurir."
             : order.orderStatus === "Ready"
               ? isDelivery
                 ? "Kado sudah jadi. Admin mengabari lewat WhatsApp saat kurir menjemput."
@@ -603,13 +624,22 @@ export default function OrderConfirmationPage() {
           <div className="flex items-start justify-between gap-6 py-2.5 text-[length:var(--text-body)]">
             <span className="text-ink-11">Jadwal</span>
             <span className="tabular-nums text-right text-ink-12">
-              {isDelivery ? "Diantar" : "Ambil di toko"} ·{" "}
+              {isDelivery ? "Dikirim" : "Ambil di toko"} ·{" "}
               {formatDateId(order.customer.deliveryDate)}
               {order.customer.deliveryTimeSlot
                 ? ` · ${formatTimeSlotLabel(order.customer.deliveryTimeSlot)}`
                 : ""}
             </span>
           </div>
+
+          {order.customer.neededBy ? (
+            <div className="flex items-start justify-between gap-6 py-2.5 text-[length:var(--text-body)]">
+              <span className="text-ink-11">Dibutuhkan paling lambat</span>
+              <span className="tabular-nums text-right text-ink-12">
+                {formatDateId(order.customer.neededBy)}
+              </span>
+            </div>
+          ) : null}
 
           <div className="py-3 text-[length:var(--text-body)]">
             <ul className="space-y-1.5">
@@ -664,6 +694,41 @@ export default function OrderConfirmationPage() {
             </div>
           </div>
         </div>
+
+        {/* Pengiriman, terisi setelah admin memasukkan resi */}
+        {order.shipment ? (
+          <section aria-labelledby="shipment-heading" className="hairline-t mt-6 pt-5">
+            <h2
+              id="shipment-heading"
+              className="text-[length:var(--text-body)] font-semibold text-ink-12"
+            >
+              Pengiriman
+            </h2>
+            <dl className="mt-3 space-y-2.5 text-[length:var(--text-body)]">
+              <div className="flex items-start justify-between gap-6">
+                <dt className="shrink-0 text-ink-11">Perkiraan tiba</dt>
+                <dd className="tabular-nums text-right font-medium text-ink-12">
+                  {formatDateRangeId(order.shipment.etaStart, order.shipment.etaEnd)}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-6">
+                <dt className="shrink-0 text-ink-11">Kurir</dt>
+                <dd className="min-w-0 break-words text-right text-ink-12">
+                  {order.shipment.courier}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-6">
+                <dt className="shrink-0 text-ink-11">Nomor resi</dt>
+                <dd className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                  <span className="min-w-0 break-all font-mono text-ink-12">
+                    {order.shipment.trackingNumber}
+                  </span>
+                  <CopyPill text={order.shipment.trackingNumber} label="Salin" />
+                </dd>
+              </div>
+            </dl>
+          </section>
+        ) : null}
 
         {/* Upload / Preview Bukti Transfer */}
         {(canUploadProof || order.paymentProof) ? (

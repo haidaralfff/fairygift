@@ -122,6 +122,7 @@ export async function GET(
         items: order.items,
         totalPrice: order.totalPrice,
         shippingFee: order.shippingFee,
+        shipment: order.shipment,
         orderStatus: order.orderStatus,
         paymentStatus: order.paymentStatus,
         paymentExpiresAt: order.paymentExpiresAt,

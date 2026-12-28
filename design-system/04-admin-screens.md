@@ -76,6 +76,7 @@ Membuka satu pesanan tanpa meninggalkan tabel:
 1. **Header Band:** Nomor pesanan (`FG-2026-0001`) + badge terpisah untuk **Payment Status** dan **Order Status**.
 2. **Body (`16px` padding, *raised card of rows*):**
    - **Informasi Pelanggan & Pengiriman:** Nama pemesan, penerima, nomor WhatsApp (dengan pill `"Salin"` & tautan langsung `"Chat WhatsApp"`), metode (`Pengiriman` / `Ambil sendiri`), alamat, tanggal, catatan.
+   - **Pengiriman (`shipment`):** Form kurir, nomor resi, dan rentang perkiraan tiba. Hanya untuk pesanan diantar yang sudah `Paid` dan belum dibatalkan, bisa diedit ulang, dan langsung tampil di nota pelanggan. Tanggal `Dibutuhkan paling lambat` tampil di bagian Jadwal.
    - **Detail Produk & Kustomisasi (PRD §4.9B):**
      - Jika Custom Gift: Jenis kemasan + warna + desain, daftar komponen isi hadiah + harga snapshot masing-masing, **Desain Kartu Ucapan + Pesan Kartu Ucapan lengkap** (tidak terpotong).
      - Total harga snapshot (`tabular-nums`).

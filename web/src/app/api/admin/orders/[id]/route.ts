@@ -16,9 +16,10 @@ import {
 import {
   orderStatusUpdateSchema,
   paymentVerificationSchema,
+  shipmentUpdateSchema,
   shippingFeeUpdateSchema,
 } from "@/lib/validators";
-import type { Order, PaymentLog } from "@/types/domain";
+import type { Order, OrderShipment, PaymentLog } from "@/types/domain";
 
 export async function GET(
   request: Request,
@@ -101,8 +102,9 @@ export async function PATCH(
   const hasOrderStatus = "orderStatus" in body;
   const hasPaymentStatus = "paymentStatus" in body;
   const hasShippingFee = "shippingFee" in body;
+  const hasShipment = "shipment" in body;
 
-  if (!hasOrderStatus && !hasPaymentStatus && !hasShippingFee) {
+  if (!hasOrderStatus && !hasPaymentStatus && !hasShippingFee && !hasShipment) {
     return NextResponse.json(
       { error: "Tidak ada perubahan yang dikirim." },
       { status: 400 }
@@ -143,6 +145,18 @@ export async function PATCH(
     );
   }
 
+  const parsedShipment = hasShipment
+    ? shipmentUpdateSchema.safeParse(body.shipment)
+    : null;
+  if (parsedShipment && !parsedShipment.success) {
+    return NextResponse.json(
+      {
+        error: parsedShipment.error.issues[0]?.message || "Data pengiriman belum lengkap.",
+      },
+      { status: 400 }
+    );
+  }
+
   const db = getAdminDb();
   const orderRef = db.collection(COLLECTIONS.orders).doc(id);
   const nowIso = new Date().toISOString();
@@ -171,6 +185,18 @@ export async function PATCH(
 
       if (!transition.valid) {
         throw new Error(transition.error);
+      }
+
+      if (parsedShipment?.success) {
+        if (currentOrder.customer.deliveryMethod === "pickup") {
+          throw new Error("Pesanan ini diambil di toko, jadi tidak memakai resi.");
+        }
+        if (transition.nextOrderStatus === "Cancelled") {
+          throw new Error("Pesanan ini sudah dibatalkan.");
+        }
+        if (transition.nextPaymentStatus !== "Paid") {
+          throw new Error("Konfirmasi pembayaran dulu sebelum mengisi resi.");
+        }
       }
 
       const {
@@ -260,6 +286,15 @@ export async function PATCH(
         }
       }
 
+      let nextShipment: OrderShipment | undefined = currentOrder.shipment;
+      if (parsedShipment?.success) {
+        nextShipment = {
+          ...parsedShipment.data,
+          shippedAt: currentOrder.shipment?.shippedAt || nowIso,
+        };
+        orderUpdate.shipment = nextShipment;
+      }
+
       tx.update(orderRef, orderUpdate);
 
       return {
@@ -270,6 +305,7 @@ export async function PATCH(
           typeof orderUpdate.shippingFee === "number"
             ? (orderUpdate.shippingFee as number)
             : currentOrder.shippingFee,
+        shipment: nextShipment,
         stockRestored: nextStockRestored,
         autoCancelledFromPayment,
         verifiedAt: parsedPaymentStatus?.success ? nowIso : currentOrder.verifiedAt,
@@ -298,6 +334,7 @@ export async function PATCH(
       orderStatus: result.orderStatus,
       paymentStatus: result.paymentStatus,
       shippingFee: result.shippingFee,
+      shipment: result.shipment,
       stockRestored: result.stockRestored,
       autoCancelledFromPayment: result.autoCancelledFromPayment,
       verifiedAt: result.verifiedAt,

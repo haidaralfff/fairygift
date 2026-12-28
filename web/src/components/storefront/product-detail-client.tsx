@@ -12,7 +12,7 @@ import { ResilientImage } from "@/components/ui/resilient-image";
 import { StatusDot } from "@/components/ui/status-dot";
 import { useToast } from "@/components/ui/toast";
 import { MAKE_TO_ORDER_LEAD_DAYS } from "@/lib/constants";
-import { formatRupiah } from "@/lib/format";
+import { formatDateId, formatRupiah, getMinDeliveryDate } from "@/lib/format";
 import type { Product } from "@/types/domain";
 
 export function ProductDetailClient({ product }: { product: Product }) {
@@ -123,7 +123,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
             <p className="text-[length:var(--text-body)] leading-[var(--leading-body)] text-ink-11">
               {isOrderable
-                ? `Pesan minimal ${MAKE_TO_ORDER_LEAD_DAYS} hari sebelumnya. Mau isi berbeda? `
+                ? `Bisa dikirim mulai ${formatDateId(getMinDeliveryDate(MAKE_TO_ORDER_LEAD_DAYS))}. Mau isi berbeda? `
                 : "Paket ini sedang tidak tersedia. "}
               <Link
                 href="/custom-gift"

@@ -154,6 +154,8 @@ Jika pengguna mengakses `/checkout` tanpa sesi login, sistem tidak menampilkan f
   4. **Metode penerimaan:** Segmented Toggle (`"Diantar ke alamat"` / `"Ambil di toko"`).
   5. **Alamat pengiriman:** Textarea wajib saat metode `"Diantar ke alamat"` aktif.
   6. **Tanggal pengiriman/pengambilan:** Kalender dengan batas minimal H+2 (sesuai `MAKE_TO_ORDER_LEAD_DAYS`).
+     Untuk pesanan diantar, ini tanggal **kirim**, bukan tanggal tiba; hint di bawah kolom menjelaskannya.
+     Kolom opsional **Dibutuhkan paling lambat** (`neededBy`) memberi peringatan `amber-11` yang tidak memblokir jika tanggalnya terlalu dekat.
   7. **Catatan tambahan:** Textarea opsional maksimal 300 karakter.
 - **Ringkasan Pesanan (Sticky Sidebar):** Menampilkan rincian paket, subtotal, dan penjelasan transparan bahwa pembayaran dilakukan via transfer manual setelah konfirmasi WhatsApp.
 - **Proteksi Idempotensi:** Token unik per sesi mencegah duplikasi pesanan jika tombol diklik berulang kali.
@@ -197,6 +199,8 @@ Pintu gerbang perlindungan privasi data antar pelanggan (*Customer Data Privacy 
 ---
 
 ## 3.9 Order Confirmation, Live Timeline & WhatsApp (`/pesanan/[orderNumber]`) (PRD §4.7)
+
+- **Pengiriman:** Muncul setelah admin mengisi resi: perkiraan tiba (rentang tanggal), kurir, dan nomor resi dengan tombol salin. Selama pesanan belum selesai, statusnya `"Dalam pengiriman"`, dibaca dari adanya `order.shipment` (bukan status pesanan baru).
 
 Halaman struk digital resmi yang dapat diakses publik dengan token akses aman atau sesi akun customer.
 

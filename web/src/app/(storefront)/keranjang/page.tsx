@@ -17,7 +17,7 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { ResilientImage } from "@/components/ui/resilient-image";
 import { useToast } from "@/components/ui/toast";
 import { MAKE_TO_ORDER_LEAD_DAYS } from "@/lib/constants";
-import { formatRupiah } from "@/lib/format";
+import { formatDateId, formatRupiah, getMinDeliveryDate } from "@/lib/format";
 import type { CartItem } from "@/types/domain";
 
 export default function KeranjangPage() {
@@ -318,7 +318,8 @@ export default function KeranjangPage() {
               {formatRupiah(totalPrice)}
             </p>
             <p className="mt-2 text-[length:var(--text-meta)] text-ink-11">
-              Belum termasuk ongkir. Kado siap paling cepat {MAKE_TO_ORDER_LEAD_DAYS} hari lagi.
+              Belum termasuk ongkir. Bisa dikirim mulai{" "}
+              {formatDateId(getMinDeliveryDate(MAKE_TO_ORDER_LEAD_DAYS))}.
             </p>
 
             {hasIssues ? (
