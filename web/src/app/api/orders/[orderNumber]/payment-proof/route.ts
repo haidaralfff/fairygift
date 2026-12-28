@@ -162,11 +162,12 @@ export async function POST(
   }
 
   const nowIso = new Date().toISOString();
+  // Firestore menolak nilai undefined, jadi kolom kosong tidak disertakan.
   const paymentProof: PaymentProof = {
     imageUrl,
-    senderName: metaParsed.data.senderName || undefined,
-    note: metaParsed.data.note || undefined,
     uploadedAt: nowIso,
+    ...(metaParsed.data.senderName ? { senderName: metaParsed.data.senderName } : {}),
+    ...(metaParsed.data.note ? { note: metaParsed.data.note } : {}),
   };
 
   if (orderDocRef) {

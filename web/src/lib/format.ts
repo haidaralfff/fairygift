@@ -16,6 +16,7 @@ export function formatDateId(isoOrDate: string): string {
   const date = new Date(isoOrDate);
   if (Number.isNaN(date.getTime())) return isoOrDate;
   return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -27,6 +28,7 @@ export function formatDateTimeId(isoOrDate: string): string {
   const date = new Date(isoOrDate);
   if (Number.isNaN(date.getTime())) return isoOrDate;
   return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
     day: "numeric",
     month: "short",
     hour: "2-digit",
